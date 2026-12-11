@@ -35,8 +35,13 @@
   .shopBtn { border:none; border-radius:10px; padding:8px 14px; font-weight:900; cursor:pointer; background:linear-gradient(180deg,#ffca28,#ff8f00); color:#3e2723; }
   .shopBtn.equipped { background:#43a047; color:#fff; }
   .achRow { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.12); }
-  .achRow.lockedAch { opacity:.45; }
+  .achRow.lockedAch { opacity:.55; }
   .achIcon { font-size:30px; width:44px; text-align:center; }
+  .achSummary { font-weight:900; font-size:16px; color:#ffe082; margin:2px 0 6px; }
+  .achCatTitle { font-weight:900; font-size:15px; margin:16px 0 2px; color:#90caf9; }
+  .achProgWrap { height:8px; background:rgba(255,255,255,.15); border-radius:5px; overflow:hidden; margin-top:5px; max-width:340px; }
+  .achProgFill { height:100%; background:linear-gradient(90deg,#29b6f6,#ffd54f); border-radius:5px; }
+  .achProgTxt { font-size:11px; color:#b0bec5; font-weight:800; margin-top:2px; }
   #speechBubble { position:absolute; left:50%; bottom:19%; transform:translateX(-50%); max-width:min(88vw,520px); background:rgba(255,255,255,.94); color:#263238; border-radius:16px; padding:10px 18px; font-weight:900; font-size:min(4.6vw,19px); box-shadow:0 6px 22px rgba(0,0,0,.45); text-align:center; }
   #coinHud { position:absolute; top:74px; left:50%; transform:translateX(-50%); font-weight:900; color:#ffe082; text-shadow:0 2px 5px rgba(0,0,0,.8); font-size:16px; }
   #resultReward { margin-top:12px; background:rgba(255,213,79,.14); border:2px solid #ffd54f; border-radius:14px; padding:10px; font-weight:900; color:#ffe082; line-height:1.7; }
@@ -432,7 +437,7 @@
             <div class="xpText" id="lobbyXpText">XP 0 / 500</div>
             <div id="walletBar" style="margin-top:9px;">
               <div class="walletChip" id="walletPt">🔧 チューンpt 0</div>
-              <div class="walletChip" id="walletAch">🏅 実績 0/12</div>
+              <div class="walletChip" id="walletAch">🏅 実績 0/50</div>
               <div class="walletChip" id="saveStatus">💾 セーブ確認中…</div>
               <div class="walletChip" id="walletDiff">🏁 難易度 ふつう</div>
             </div>
@@ -558,7 +563,7 @@
         <div class="fnCard"><h3>🎏 バナー</h3><div class="profGrid" id="bannerGrid"></div></div>
         <div class="fnCard"><h3>🏷️ 称号</h3><div id="titleList"></div></div>
         <div class="fnCard"><h3>📊 戦績</h3><div class="statGrid" id="profileStats"></div></div>
-        <div class="fnCard"><h3>🏅 実績</h3><div id="achList"></div></div>
+        <div class="fnCard"><h3>🏅 実績（全50個）</h3><div id="achList"></div></div>
       </div>
     </section>
     <!-- 設定 -->
@@ -807,6 +812,7 @@
       <b>🪙コイン</b>: コース上のコインを集めよう。ショップで色やパーツが買える。<br>
       <b>🤖NPCの難易度</b>: 🌱やさしい／🏁ふつう／🔥つよい／💀鬼。難しいほどNPCが速くて上手く、報酬のコイン・チューンptも増える（鬼は×2！）。<br>
       <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。ドリフトを続けるとタイヤが<b style="color:#40c4ff">青</b>→<b style="color:#ff7043">赤</b>→<b>虹色</b>に光ってブーストが溜まる！ 離した瞬間に段階に応じた<b>ドリフトブースト</b>発動（虹色は大ブースト）。深い角度ほど速く溜まり、ドリフト専用車はさらに速い。NPCも使うので、タイヤの色で相手の溜め具合が分かるよ。<br>
+      <b>🏅実績</b>: 全50個！ レース・アイテム・ドリフト・オンラインなどカテゴリ別に用意。プロフィール画面で進捗が見られて、解除するとコイン・チューンpt・XPボーナスがもらえる（XPはバトルパスも進む）。<br>
       <b>📯クラクション</b>: <b>Hキー</b>で鳴らすと前のNPCがびっくりして道を譲るかも。<br><br>
       <b>🌐オンライン対戦</b>: 友達と<b>同じHTMLファイル</b>を開き、どちらかが「部屋を作る」で発行される<b>6文字のルームコード</b>を共有。もう片方はコードを入力して参加（最大8人、足りない枠はNPC補充も選べる）。ホストがコースと周回数を決めて開始します。ネット接続が必要で、回線によっては相手の車が少し遅れて見えることがあります。名前はニックネームだけが相手に伝わります。
     </div>
@@ -988,19 +994,131 @@ var TUNE_DEFS = [
   { id:'armor',  name:'🛡️ アーマー', desc:'スピン時間-5%・吹っ飛び軽減/Lv' },
   { id:'luck',   name:'🍀 アイテム運', desc:'強いアイテムが出やすい/Lv' }
 ];
+/* 実績 全50個（既存12個を維持＋新規38個）。
+   prog: [現在値, 目標値] を返す関数。checkAchievements() が一括判定する。
+   既存統計から判定できるものは初回ロード時に遡って解除される。 */
+var ACH_CATS=[
+  { id:'race',    name:'🏁 レース' },
+  { id:'car',     name:'🚗 車種' },
+  { id:'item',    name:'💣 アイテム' },
+  { id:'drift',   name:'💨 ドリフト' },
+  { id:'collect', name:'⭐ コレクション' },
+  { id:'online',  name:'🌐 オンライン' },
+  { id:'challenge', name:'🔥 チャレンジ' }
+];
+function achStat(k){ return (profile.stats&&profile.stats[k])||0; }
+function achMap(k){ return (profile.stats&&profile.stats[k])||{}; }
+function achMapVal(k,id){ return achMap(k)[id]||0; }
+function achMapCount(k){ return Object.keys(achMap(k)).length; }
 var ACHIEVEMENTS = [
-  { id:'first_race', icon:'🏁', name:'初レース完走', desc:'レースを1回完走する', coins:100, pt:2 },
-  { id:'first_win', icon:'🏆', name:'初優勝！', desc:'1位でゴールする', coins:300, pt:4 },
-  { id:'podium', icon:'🥉', name:'表彰台', desc:'3位以内でゴールする', coins:150, pt:2 },
-  { id:'bomb3', icon:'💣', name:'爆弾魔', desc:'1レースで爆弾/ロケットで3台吹っ飛ばす', coins:250, pt:3 },
-  { id:'star_reverse', icon:'🌟', name:'超新星の逆転', desc:'6位以下でスターを使い、3つ以上順位を上げてゴール', coins:300, pt:4 },
-  { id:'drift60', icon:'💨', name:'ドリフト職人', desc:'ドリフト累計60秒', coins:200, pt:3 },
-  { id:'coin100', icon:'🪙', name:'コインコレクター', desc:'コース上のコインを累計100枚集める', coins:200, pt:2 },
-  { id:'gp_win', icon:'👑', name:'グランプリ王者', desc:'グランプリで総合優勝する', coins:800, pt:8 },
-  { id:'snow_win', icon:'❄️', name:'雪山の覇者', desc:'雪山ステージで優勝する', coins:300, pt:4 },
-  { id:'forest_win', icon:'🌲', name:'森林の覇者', desc:'森林ラリーで優勝する', coins:300, pt:4 },
-  { id:'tune_max', icon:'🔧', name:'フルチューン', desc:'どれか1項目をLv10にする', coins:300, pt:3 },
-  { id:'formula', icon:'🏎️', name:'フォーミュラ完走', desc:'F1風フォーミュラでレースを完走する', coins:0, pt:2 }
+  /* ---- 🏁 レース（既存＋新規） ---- */
+  { id:'first_race', cat:'race', icon:'🏁', name:'初レース完走', desc:'レースを1回完走する', coins:100, pt:2, xp:100,
+    prog:function(){ return [achStat('races'),1]; } },
+  { id:'first_win', cat:'race', icon:'🏆', name:'初優勝！', desc:'1位でゴールする', coins:300, pt:4, xp:150,
+    prog:function(){ return [achStat('wins'),1]; } },
+  { id:'podium', cat:'race', icon:'🥉', name:'表彰台', desc:'3位以内でゴールする', coins:150, pt:2, xp:100,
+    prog:function(){ return [Math.max(achStat('podiums'),profile.achievements.podium?1:0),1]; } },
+  { id:'gp_win', cat:'race', icon:'👑', name:'グランプリ王者', desc:'グランプリで総合優勝する', coins:800, pt:8, xp:300,
+    prog:function(){ return [achStat('gpWins'),1]; } },
+  { id:'snow_win', cat:'race', icon:'❄️', name:'雪山の覇者', desc:'雪山ステージで優勝する', coins:300, pt:4, xp:150,
+    prog:function(){ return [achMapVal('winsByCourse','snow'),1]; } },
+  { id:'forest_win', cat:'race', icon:'🌲', name:'森林の覇者', desc:'森林ラリーで優勝する', coins:300, pt:4, xp:150,
+    prog:function(){ return [achMapVal('winsByCourse','forest'),1]; } },
+  { id:'wins10', cat:'race', icon:'🏆', name:'常勝レーサー', desc:'累計10勝する', coins:600, pt:6, xp:250,
+    prog:function(){ return [achStat('wins'),10]; } },
+  { id:'races25', cat:'race', icon:'🎽', name:'ベテラン', desc:'レースを累計25回完走する', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('races'),25]; } },
+  { id:'podium10', cat:'race', icon:'🥈', name:'表彰台の主', desc:'3位以内で累計10回ゴールする', coins:500, pt:5, xp:200,
+    prog:function(){ return [achStat('podiums'),10]; } },
+  { id:'circuit_win', cat:'race', icon:'🏟️', name:'サーキットの覇者', desc:'サーキットで優勝する', coins:300, pt:4, xp:150,
+    prog:function(){ return [achMapVal('winsByCourse','circuit'),1]; } },
+  { id:'figure8_win', cat:'race', icon:'♾️', name:'8の字の覇者', desc:'8の字サーキットで優勝する', coins:400, pt:5, xp:200,
+    prog:function(){ return [achMapVal('winsByCourse','figure8'),1]; } },
+  { id:'all_courses_win', cat:'race', icon:'🗺️', name:'全コース制覇', desc:'4コースすべてで優勝する', coins:1000, pt:10, xp:400,
+    prog:function(){ return [achMapCount('winsByCourse'),4]; } },
+  { id:'gp3', cat:'race', icon:'👑', name:'グランプリ三冠', desc:'グランプリ総合優勝を3回達成する', coins:1200, pt:10, xp:400,
+    prog:function(){ return [achStat('gpWins'),3]; } },
+  /* ---- 🚗 車種 ---- */
+  { id:'formula', cat:'car', icon:'🏎️', name:'フォーミュラ完走', desc:'F1風フォーミュラでレースを完走する', coins:0, pt:2, xp:100,
+    prog:function(){ return [achMapVal('finishedCars','formula'),1]; } },
+  { id:'bus_win', cat:'car', icon:'🚌', name:'バスで優勝！？', desc:'バスで優勝する', coins:600, pt:6, xp:250,
+    prog:function(){ return [achMapVal('winsByCar','bus'),1]; } },
+  { id:'kei_win', cat:'car', icon:'🚙', name:'軽自動車の意地', desc:'軽自動車で優勝する', coins:500, pt:5, xp:200,
+    prog:function(){ return [achMapVal('winsByCar','kei'),1]; } },
+  { id:'cat_win', cat:'car', icon:'🐱', name:'ベル＆タピと優勝', desc:'ベル＆タピのねこカーで優勝する', coins:500, pt:5, xp:200,
+    prog:function(){ return [achMapVal('winsByCar','cat'),1]; } },
+  { id:'formula_win', cat:'car', icon:'🏎️', name:'フォーミュラで優勝', desc:'F1風フォーミュラで優勝する', coins:500, pt:5, xp:200,
+    prog:function(){ return [achMapVal('winsByCar','formula'),1]; } },
+  { id:'all_cars_finish', cat:'car', icon:'🚗', name:'全車種コンプリート', desc:'13車種すべてでレースを完走する', coins:1000, pt:10, xp:400,
+    prog:function(){ return [achMapCount('finishedCars'),13]; } },
+  /* ---- 💣 アイテム ---- */
+  { id:'bomb3', cat:'item', icon:'💣', name:'爆弾魔', desc:'1レースで爆弾/ロケットで3台吹っ飛ばす', coins:250, pt:3, xp:150,
+    prog:function(){ return [Math.min(3,(typeof raceStats!=='undefined'?raceStats.bombHits:0)),3]; } },
+  { id:'star_reverse', cat:'item', icon:'🌟', name:'超新星の逆転', desc:'6位以下でスターを使い、3つ以上順位を上げてゴール', coins:300, pt:4, xp:200 },
+  { id:'icbm_hit', cat:'item', icon:'☄️', name:'ICBM直撃', desc:'ICBMで相手を吹っ飛ばす', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('icbmHits'),1]; } },
+  { id:'hits10', cat:'item', icon:'🎯', name:'命中10回', desc:'爆弾/ロケット/ICBMを累計10回命中させる', coins:300, pt:3, xp:150,
+    prog:function(){ return [achStat('bombHits'),10]; } },
+  { id:'hits50', cat:'item', icon:'💥', name:'命中50回', desc:'爆弾/ロケット/ICBMを累計50回命中させる', coins:800, pt:8, xp:350,
+    prog:function(){ return [achStat('bombHits'),50]; } },
+  { id:'star_use', cat:'item', icon:'🌟', name:'超新星スター発動', desc:'超新星スターを使う', coins:200, pt:2, xp:100,
+    prog:function(){ return [achStat('starUses'),1]; } },
+  { id:'auto_rankup', cat:'item', icon:'🛸', name:'オートロケット大逆転', desc:'オートロケット中に3つ以上順位を上げる', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('autoRankups'),1]; } },
+  { id:'bomb_multi', cat:'item', icon:'🧨', name:'一網打尽', desc:'1回の爆発で3台以上を巻き込む', coins:600, pt:6, xp:250,
+    prog:function(){ return [achStat('bombMulti'),1]; } },
+  { id:'thunder_all', cat:'item', icon:'⚡', name:'雷雲パニック', desc:'雷雲で5台以上を小さくする（バリア破壊含む）', coins:500, pt:5, xp:250,
+    prog:function(){ return [achStat('thunderAll'),1]; } },
+  { id:'items50', cat:'item', icon:'🎁', name:'アイテム使い', desc:'アイテムを累計50回使う', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('itemsUsed'),50]; } },
+  /* ---- 💨 ドリフト ---- */
+  { id:'drift60', cat:'drift', icon:'💨', name:'ドリフト職人', desc:'ドリフト累計60秒', coins:200, pt:3, xp:150,
+    prog:function(){ return [Math.floor(achStat('driftTime')
+      +(typeof raceStats!=='undefined'?raceStats.drift:0)),60]; } },
+  { id:'rainbow_boost', cat:'drift', icon:'🌈', name:'虹色ブースト！', desc:'虹色ドリフトブーストを発動する', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('rainbowBoosts'),1]; } },
+  { id:'drift300', cat:'drift', icon:'🌀', name:'ドリフトマスター', desc:'ドリフト累計300秒', coins:700, pt:7, xp:300,
+    prog:function(){ return [Math.floor(achStat('driftTime')
+      +(typeof raceStats!=='undefined'?raceStats.drift:0)),300]; } },
+  { id:'driftboost10race', cat:'drift', icon:'🔥', name:'ブースト連発', desc:'1レースでドリフトブーストを10回発動する', coins:500, pt:5, xp:250,
+    prog:function(){ return [Math.min(10,(typeof raceStats!=='undefined'?raceStats.driftBoosts:0)),10]; } },
+  { id:'driftboost50', cat:'drift', icon:'🚀', name:'ドリフトブースト50回', desc:'ドリフトブーストを累計50回発動する', coins:600, pt:6, xp:250,
+    prog:function(){ return [achStat('driftBoosts'),50]; } },
+  /* ---- ⭐ コレクション ---- */
+  { id:'coin100', cat:'collect', icon:'🪙', name:'コインコレクター', desc:'コース上のコインを累計100枚集める', coins:200, pt:2, xp:100,
+    prog:function(){ return [achStat('coinsCollected'),100]; } },
+  { id:'tune_max', cat:'collect', icon:'🔧', name:'フルチューン', desc:'どれか1項目をLv10にする', coins:300, pt:3, xp:150,
+    prog:function(){ var m=0; TUNE_DEFS.forEach(function(d){ m=Math.max(m,tuneLv(d.id)); }); return [m,10]; } },
+  { id:'coin500', cat:'collect', icon:'💰', name:'コイン長者', desc:'コース上のコインを累計500枚集める', coins:600, pt:6, xp:250,
+    prog:function(){ return [achStat('coinsCollected'),500]; } },
+  { id:'bp10', cat:'collect', icon:'⭐', name:'バトルパス Tier10', desc:'バトルパス Tier10に到達する', coins:300, pt:3, xp:0,
+    prog:function(){ return [bpTier(profile.xp),10]; } },
+  { id:'bp30', cat:'collect', icon:'🌌', name:'バトルパス完全制覇', desc:'バトルパス Tier30に到達する', coins:1000, pt:10, xp:0,
+    prog:function(){ return [bpTier(profile.xp),30]; } },
+  { id:'level10', cat:'collect', icon:'🎖️', name:'レベル10到達', desc:'レベル10になる', coins:400, pt:4, xp:0,
+    prog:function(){ return [levelInfo(profile.xp).level,10]; } },
+  { id:'level20', cat:'collect', icon:'🏅', name:'レベル20到達', desc:'レベル20になる', coins:800, pt:8, xp:0,
+    prog:function(){ return [levelInfo(profile.xp).level,20]; } },
+  { id:'tune_all5', cat:'collect', icon:'🛠️', name:'全項目チューン', desc:'チューン全6項目をLv5以上にする', coins:700, pt:7, xp:300,
+    prog:function(){ var n=0; TUNE_DEFS.forEach(function(d){ if(tuneLv(d.id)>=5)n++; }); return [n,6]; } },
+  /* ---- 🌐 オンライン ---- */
+  { id:'online_first', cat:'online', icon:'🌐', name:'オンライン デビュー', desc:'オンライン対戦を1回完走する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achStat('onlineRaces'),1]; } },
+  { id:'online_win', cat:'online', icon:'🌐', name:'オンライン優勝', desc:'オンライン対戦で優勝する', coins:800, pt:8, xp:350,
+    prog:function(){ return [achStat('onlineWins'),1]; } },
+  { id:'online10', cat:'online', icon:'🤝', name:'オンライン常連', desc:'オンライン対戦を累計10回完走する', coins:600, pt:6, xp:250,
+    prog:function(){ return [achStat('onlineRaces'),10]; } },
+  /* ---- 🔥 チャレンジ ---- */
+  { id:'no_damage_win', cat:'challenge', icon:'🛡️', name:'無傷の優勝', desc:'アイテムで一度もやられずに優勝する', coins:700, pt:7, xp:300,
+    prog:function(){ return [achStat('noDamageWins'),1]; } },
+  { id:'comeback_win', cat:'challenge', icon:'📈', name:'大逆転優勝', desc:'7位以下まで落ちてから優勝する', coins:800, pt:8, xp:350,
+    prog:function(){ return [achStat('comebackWins'),1]; } },
+  { id:'rain_win', cat:'challenge', icon:'🌧️', name:'雨の王者', desc:'雨のレースで優勝する', coins:500, pt:5, xp:250,
+    prog:function(){ return [achStat('rainWins'),1]; } },
+  { id:'oni_win', cat:'challenge', icon:'💀', name:'鬼退治', desc:'NPC難易度「鬼」で優勝する', coins:1000, pt:10, xp:400,
+    prog:function(){ return [achStat('oniWins'),1]; } },
+  { id:'ta_best', cat:'challenge', icon:'👻', name:'自分超え', desc:'タイムアタックで自己ベストを更新する', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('taBestUpdates'),1]; } }
 ];
 
 /* ================= レベル・バトルパス・プロフィール =================
@@ -1018,7 +1136,8 @@ var PROFILE_ICONS=[
   { id:'forest', icon:'🌲', name:'森', ach:'forest_win' },
   { id:'rocket', icon:'🚀', name:'ロケット', bpTier:18 },
   { id:'gem', icon:'💎', name:'ダイヤ', bpTier:25 },
-  { id:'legend', icon:'🏆', name:'レジェンド', allAch:true }
+  { id:'legend', icon:'🏆', name:'レジェンド', achNeed:12 },
+  { id:'achmaster', icon:'🌌', name:'実績マスター', allAch:true }
 ];
 var PROFILE_BANNERS=[
   { id:'sunset', name:'夕焼け', css:'linear-gradient(160deg,#ff7043,#7e57c2 70%,#1a237e)' },
@@ -1040,7 +1159,8 @@ var PROFILE_TITLES=[
   { id:'bp10', name:'⭐ シーズン1の星', bpTier:10 },
   { id:'bp20', name:'💜 紫電のレーサー', bpTier:20 },
   { id:'bp30', name:'🌌 シーズン1コンプリート', bpTier:30 },
-  { id:'legend', name:'🏆 レジェンドレーサー', allAch:true }
+  { id:'legend', name:'🏆 レジェンドレーサー', achNeed:12 },
+  { id:'achmaster', name:'🌌 実績コンプリート', allAch:true }
 ];
 /* バトルパス報酬（ティア1〜30）。kind: coins/pt/color/icon/banner/title */
 var BP_REWARDS=[
@@ -1087,13 +1207,15 @@ function profileUnlocked(def){
   if(!def) return false;
   if(def.ach) return !!profile.achievements[def.ach];
   if(def.allAch) return achCount()>=ACHIEVEMENTS.length;
+  if(def.achNeed) return achCount()>=def.achNeed;
   if(def.bpTier) return bpTier(profile.xp)>=def.bpTier;
   return true;
 }
 function unlockHint(def){
   if(def.ach){ var a=ACHIEVEMENTS.filter(function(x){return x.id===def.ach;})[0];
     return '実績「'+(a?a.name:def.ach)+'」で解放'; }
-  if(def.allAch) return '実績全解除で解放';
+  if(def.allAch) return '実績全'+ACHIEVEMENTS.length+'個解除で解放';
+  if(def.achNeed) return '実績'+def.achNeed+'個解除で解放';
   if(def.bpTier) return 'バトルパス Tier '+def.bpTier+' で解放';
   return '';
 }
@@ -1145,6 +1267,7 @@ function claimBpTier(tier){
   }
   profile.bpClaimed.push(tier);
   saveProfile(); updateWalletUI(); buildHomeUI();
+  checkAchievements();
   return bpRewardLabel(r).name;
 }
 function defaultProfile(){
@@ -1154,7 +1277,12 @@ function defaultProfile(){
     part:{ spoiler:'normal', tire:'normal', neon:null },
     achievements:{}, xp:0, bpClaimed:[],
     profileUi:{ name:'', icon:'racer', banner:'sunset', title:'rookie' },
-    stats:{ races:0, wins:0, driftTime:0, coinsCollected:0, gpWins:0, bombHits:0 } };
+    stats:{ races:0, wins:0, driftTime:0, coinsCollected:0, gpWins:0, bombHits:0,
+      podiums:0, winsByCourse:{}, winsByCar:{}, finishedCars:{},
+      icbmHits:0, starUses:0, autoRankups:0, bombMulti:0, thunderAll:0,
+      itemsUsed:0, driftBoosts:0, rainbowBoosts:0,
+      onlineRaces:0, onlineWins:0, noDamageWins:0, comebackWins:0,
+      rainWins:0, oniWins:0, taBestUpdates:0 } };
 }
 var profile = defaultProfile();
 function validProfile(d){
@@ -1170,8 +1298,11 @@ if(savedProfile){
     if(!profile.tune || !isFinite(profile.tune[tk])){
       if(!profile.tune) profile.tune={}; profile.tune[tk]=dp.tune[tk]; } }
   for(var sk in dp.stats){
-    if(!profile.stats || !isFinite(profile.stats[sk])){
-      if(!profile.stats) profile.stats={}; profile.stats[sk]=dp.stats[sk]; } }
+    if(!profile.stats) profile.stats={};
+    if(dp.stats[sk] && typeof dp.stats[sk]==='object'){
+      if(!profile.stats[sk] || typeof profile.stats[sk]!=='object')
+        profile.stats[sk]={};
+    } else if(!isFinite(profile.stats[sk])) profile.stats[sk]=dp.stats[sk]; }
   if(!profile.part) profile.part=dp.part;
   if(!Array.isArray(profile.ownedColors)) profile.ownedColors=[];
   if(!Array.isArray(profile.ownedParts)) profile.ownedParts=[];
@@ -1181,6 +1312,7 @@ if(savedProfile){
     profile.achievements={};
 }
 migrateProfileExtras(!!savedProfile, !!(savedProfile && savedProfile.xp===undefined));
+ensureAchStats();
 function saveProfile(){ return saveSlot('race_gp_profile', profile); }
 /* 全データをまとめて保存（定期・ページ離脱・レース終了時） */
 function saveAll(){
@@ -1220,20 +1352,67 @@ function driftTierColor(tier, t){
   return new THREE.Color(DRIFT_TIERS[tier]?DRIFT_TIERS[tier].color:0xffffff);
 }
 var achToastQueue=[];
-function unlockAch(id){
+/* 旧セーブの統計補完＋既存実績から分かる記録の種付け（遡及解除用） */
+function ensureAchStats(){
+  var dp=defaultProfile();
+  if(!profile.stats || typeof profile.stats!=='object') profile.stats={};
+  for(var k in dp.stats){
+    if(dp.stats[k] && typeof dp.stats[k]==='object'){
+      if(!profile.stats[k] || typeof profile.stats[k]!=='object')
+        profile.stats[k]={};
+    } else if(!isFinite(profile.stats[k])) profile.stats[k]=dp.stats[k];
+  }
+  var st=profile.stats, ach=profile.achievements||{};
+  if(ach.snow_win) st.winsByCourse.snow=Math.max(st.winsByCourse.snow||0,1);
+  if(ach.forest_win) st.winsByCourse.forest=Math.max(st.winsByCourse.forest||0,1);
+  if(ach.formula) st.finishedCars.formula=Math.max(st.finishedCars.formula||0,1);
+  if(ach.podium) st.podiums=Math.max(st.podiums||0,1);
+}
+function unlockAch(id, opts){
   if(profile.achievements[id]) return false;
   var def=null;
   ACHIEVEMENTS.forEach(function(a){ if(a.id===id) def=a; });
   if(!def) return false;
   profile.achievements[id]=Date.now();
   profile.coins+=def.coins; profile.tunePt+=def.pt;
+  var xpBonus=def.xp||0;
+  if(xpBonus){
+    profile.xp+=xpBonus;
+    if(typeof raceStats!=='undefined') raceStats.achXp=(raceStats.achXp||0)+xpBonus;
+  }
   saveProfile(); updateWalletUI();
   achToastQueue.push(def);
-  if(race.state==='racing'||race.state==='finished')
-    showSubMsg('🏅 実績解除！ '+def.icon+' '+def.name+'（🪙+'+def.coins+' 🔧+'+def.pt+'pt）', 2600);
-  beep(1047,0.2,0.24,'triangle');
-  setTimeout(function(){ beep(1319,0.25,0.24,'triangle'); },120);
+  if(!(opts&&opts.silent)){
+    if(typeof race!=='undefined' && race
+       && (race.state==='racing'||race.state==='finished'))
+      showSubMsg('🏅 実績解除！ '+def.icon+' '+def.name
+        +'（🪙+'+def.coins+' 🔧+'+def.pt+'pt'
+        +(xpBonus?' ⭐+'+xpBonus:'')+'）', 2600);
+    beep(1047,0.2,0.24,'triangle');
+    setTimeout(function(){ beep(1319,0.25,0.24,'triangle'); },120);
+  }
   return true;
+}
+/* 進捗から判定できる実績を一括チェック。
+   XPボーナスでレベル/BPが上がって連鎖解除することもあるため数回回す。
+   戻り値: 今回解除した実績defの配列 */
+function checkAchievements(silent){
+  ensureAchStats();
+  var got=[];
+  for(var iter=0;iter<6;iter++){
+    var progressed=false;
+    ACHIEVEMENTS.forEach(function(a){
+      if(profile.achievements[a.id] || !a.prog) return;
+      var pr;
+      try{ pr=a.prog(); }catch(e){ return; }
+      if(pr && pr[0]>=pr[1]){
+        if(unlockAch(a.id,{ silent:!!silent })){ got.push(a); progressed=true; }
+      }
+    });
+    if(!progressed) break;
+  }
+  if(got.length){ saveProfile(); updateWalletUI(); }
+  return got;
 }
 function updateWalletUI(){
   var wc=$('walletCoins'); if(!wc) return;
@@ -1245,7 +1424,9 @@ function updateWalletUI(){
 /* レース中の記録（実績・報酬用） */
 var raceStats = { bombHits:0, drift:0, coins:0, starRank:null, honks:0 };
 function resetRaceStats(){
-  raceStats={ bombHits:0, drift:0, coins:0, coinCount:0, starRank:null, honks:0 };
+  raceStats={ bombHits:0, drift:0, coins:0, coinCount:0, starRank:null, honks:0,
+    achXp:0, damageTaken:0, worstRank:0, driftBoosts:0, rainbowBoosts:0,
+    autoStartRank:null, autoRankupDone:false };
 }
 
 
@@ -3336,6 +3517,165 @@ function noiseBurst(dur, vol, freq){
   src.connect(f); f.connect(g); g.connect(audio.master);
   src.start(); src.stop(ctx.currentTime+dur);
 }
+/* ================= ICBMサウンド（デモ承認済み仕様をWeb Audioで再現） =================
+   発射音: プシュン→点火爆発3層＋低音ドロップ70→28Hz→太いブースター轟音
+           ＋上昇ホイッスル→後半ほど歪み増加→最後に音割れ大爆発で締める
+   アラーム: 880Hzゆっくり→速く高い二連→直前高速連打→落下サイレン
+           （接近に合わせて間隔が短く・音程が高くなる） */
+var icbmSnd = { launchCount:0, lastLaunchVol:0, buses:[],
+  alarmCount:0, alarmActive:false, lastFreq:0, lastInterval:0, nextAt:0 };
+function icbmDistortionCurve(amount){
+  var n=512, curve=new Float32Array(n);
+  for(var i=0;i<n;i++){
+    var x=i/(n-1)*2-1;
+    curve[i]=(3+amount)*x*20*(Math.PI/180)/(Math.PI+amount*Math.abs(x));
+  }
+  return curve;
+}
+function stopIcbmSounds(){
+  icbmSnd.buses.forEach(function(b){ try{ b.disconnect(); }catch(e){} });
+  icbmSnd.buses=[];
+  icbmSnd.alarmActive=false; icbmSnd.nextAt=0;
+}
+function icbmLaunchSound(volScale){
+  if(!audio.ctx || !settings.sound) return;
+  var ctx=audio.ctx, t=ctx.currentTime;
+  var vol=clamp(volScale==null?1:volScale,0,1);
+  icbmSnd.launchCount++; icbmSnd.lastLaunchVol=Math.round(vol*100)/100;
+  // バス: コンプレッサーで破綻防止。歪みはドライ/ウェット並列で後半に増やす
+  var bus=ctx.createGain(); bus.gain.value=vol;
+  var comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-14; comp.knee.value=18; comp.ratio.value=8;
+  comp.attack.value=0.003; comp.release.value=0.24;
+  bus.connect(comp); comp.connect(audio.master);
+  icbmSnd.buses.push(bus);
+  setTimeout(function(){
+    var i=icbmSnd.buses.indexOf(bus);
+    if(i>=0) icbmSnd.buses.splice(i,1);
+    try{ bus.disconnect(); }catch(e){}
+  }, 4200);
+  var dry=ctx.createGain(); dry.gain.value=0.85; dry.connect(bus);
+  var shaper=ctx.createWaveShaper();
+  shaper.curve=icbmDistortionCurve(90); shaper.oversample='2x';
+  var wet=ctx.createGain();
+  wet.gain.setValueAtTime(0.12,t);
+  wet.gain.linearRampToValueAtTime(0.45,t+1.2);
+  wet.gain.linearRampToValueAtTime(1.15,t+2.15);   // 後半ほど音割れ強く
+  wet.gain.linearRampToValueAtTime(0.25,t+3.1);
+  shaper.connect(wet); wet.connect(bus);
+  function dest(){ return dry; }
+  function noiseAt(when,dur,vol2,type,f0,f1){
+    if(!audio.noiseBuf) return;
+    var src=ctx.createBufferSource(); src.buffer=audio.noiseBuf; src.loop=true;
+    var f=ctx.createBiquadFilter(); f.type=type; f.Q.value=0.7;
+    f.frequency.setValueAtTime(f0,when);
+    if(f1) f.frequency.exponentialRampToValueAtTime(Math.max(f1,20),when+dur);
+    var g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,when);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol2,0.0002),when+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    src.connect(f); f.connect(g); g.connect(dest()); g.connect(shaper);
+    src.start(when); src.stop(when+dur+0.05);
+  }
+  function toneAt(when,dur,vol2,type,f0,f1){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type;
+    o.frequency.setValueAtTime(f0,when);
+    if(f1) o.frequency.exponentialRampToValueAtTime(Math.max(f1,10),when+dur);
+    g.gain.setValueAtTime(0.0001,when);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol2,0.0002),when+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    o.connect(g); g.connect(dest()); g.connect(shaper);
+    o.start(when); o.stop(when+dur+0.05);
+  }
+  // 1) 小さなプシュン
+  noiseAt(t,0.22,0.14,'highpass',3200,5200);
+  // 2) 点火爆発3層＋低音ドロップ 70→28Hz
+  noiseAt(t+0.12,1.5,0.95,'lowpass',6500,160);
+  noiseAt(t+0.12,0.7,0.55,'bandpass',900,300);
+  toneAt(t+0.12,1.7,0.95,'sine',70,28);
+  toneAt(t+0.12,1.1,0.42,'triangle',140,52);
+  // 3) 太いブースター轟音（持続ノイズ、後半で歪みウェットが増える）
+  if(audio.noiseBuf){
+    var roar=ctx.createBufferSource(); roar.buffer=audio.noiseBuf; roar.loop=true;
+    var rf=ctx.createBiquadFilter(); rf.type='lowpass'; rf.Q.value=0.5;
+    rf.frequency.setValueAtTime(520,t+0.15);
+    rf.frequency.linearRampToValueAtTime(980,t+1.6);
+    rf.frequency.exponentialRampToValueAtTime(180,t+2.7);
+    var rg=ctx.createGain();
+    rg.gain.setValueAtTime(0.0001,t+0.12);
+    rg.gain.exponentialRampToValueAtTime(0.62,t+0.45);
+    rg.gain.setValueAtTime(0.58,t+1.9);
+    rg.gain.exponentialRampToValueAtTime(0.0001,t+2.75);
+    roar.connect(rf); rf.connect(rg); rg.connect(dest()); rg.connect(shaper);
+    roar.start(t+0.12); roar.stop(t+2.85);
+  }
+  // 上昇ホイッスル
+  toneAt(t+0.25,2.0,0.075,'sine',620,2450);
+  toneAt(t+0.25,2.0,0.03,'triangle',1240,4900);
+  // バリバリという破裂音（後半ほど大きく）
+  for(var ci=0;ci<14;ci++){
+    var ct=t+0.35+ci*0.14+Math.random()*0.05;
+    noiseAt(ct,0.07,0.10+ci*0.016,'bandpass',700+Math.random()*900,300);
+  }
+  // 4) 締めの大爆発（音割れ全開）
+  noiseAt(t+2.15,1.15,1.05,'lowpass',8200,90);
+  toneAt(t+2.15,1.2,1.0,'sine',92,24);
+  toneAt(t+2.15,0.8,0.5,'triangle',184,46);
+}
+function beepAt(freq,dur,vol,type,when){
+  if(!audio.ctx || !settings.sound) return;
+  var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||'square'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.exponentialRampToValueAtTime(vol,when+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,when+dur);
+  o.connect(g); g.connect(audio.master);
+  o.start(when); o.stop(when+dur+0.03);
+}
+/* ロックオン アラーム: intensity(0..1) が上がるほど間隔が短く音程が高くなる。
+   中盤は二連ビープ、直前は高速連打＋落下サイレン */
+function icbmAlarmStep(pr, intensity){
+  if(!audio.ctx || !settings.sound || !pr){
+    icbmSnd.alarmActive=false; icbmSnd.nextAt=0; return;
+  }
+  icbmSnd.alarmActive=true;
+  var now=audio.ctx.currentTime;
+  if(now<icbmSnd.nextAt) return;
+  var interval, freq;
+  if(pr.phase==='up'){
+    var upFrac=clamp(pr.t/1.5,0,1);
+    interval=0.55-upFrac*0.21;              // 0.55→0.34秒
+    freq=880+upFrac*220;                    // 880→1100Hz
+  } else {
+    var hFrac=clamp((pr.y-pr.target.pos.y)/78,0,1);
+    interval=0.07+hFrac*0.23;               // 0.30→0.07秒
+    freq=1760-hFrac*580;                    // 1180→1760Hz
+    if(hFrac<0.28 && !pr.alarmSirenDone){
+      pr.alarmSirenDone=true;
+      // 落下サイレン
+      var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(1650,now);
+      o.frequency.exponentialRampToValueAtTime(480,now+0.5);
+      g.gain.setValueAtTime(0.0001,now);
+      g.gain.exponentialRampToValueAtTime(0.16,now+0.04);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.55);
+      o.connect(g); g.connect(audio.master);
+      o.start(now); o.stop(now+0.6);
+    }
+  }
+  var vol=0.13+intensity*0.10;
+  beepAt(freq,0.09,vol,'square',now);
+  icbmSnd.alarmCount++;
+  if(intensity>0.62 && interval>0.12){
+    beepAt(freq*1.12,0.09,vol,'square',now+0.11);   // 二連ビープ
+    icbmSnd.alarmCount++;
+  }
+  icbmSnd.lastFreq=Math.round(freq);
+  icbmSnd.lastInterval=Math.round(interval*1000)/1000;
+  icbmSnd.nextAt=now+interval;
+}
 function fanfare(){
   [523,659,784,1047,784,1047].forEach(function(f,i){
     setTimeout(function(){ beep(f,0.34,0.28,'triangle'); }, i*150);
@@ -3876,6 +4216,13 @@ function stepCar(car, inp, dt){
       speedF+=rd.kick*rFac;
       addBoost(car, rd.gauge);
       if(car.isPlayer){
+        raceStats.driftBoosts=(raceStats.driftBoosts||0)+1;
+        profile.stats.driftBoosts++;
+        if(relTier===3){
+          raceStats.rainbowBoosts=(raceStats.rainbowBoosts||0)+1;
+          profile.stats.rainbowBoosts++;
+        }
+        checkAchievements();
         showSubMsg(rd.icon+' ドリフトブースト'+rd.name+'！',950);
         beep([0,990,1320,1760][relTier],0.2,0.22,'sawtooth');
         if(relTier===3) noiseBurst(0.35,0.22,2600);
@@ -4367,6 +4714,7 @@ function hitCar(car, source, knockX, knockZ, power){
   if(knockX!=null){ car.vx+=knockX*armorMul; car.vz+=knockZ*armorMul; }
   car.vy=Math.max(car.vy||0, 5.5); car.airborne=true;
   if(car.isPlayer){
+    raceStats.damageTaken=(raceStats.damageTaken||0)+1;
     shake=Math.max(shake,0.85);
     showSubMsg('💫 やられた！',1200);
     noiseBurst(0.3,0.4,600);
@@ -4665,6 +5013,7 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
       if(effects[ei].kind==='explosion'){ effects[ei].shakeAmp=amp; break; }
   }
   // 車へのダメージ＋吹っ飛び（威力は従来通り。fxScaleは使わない）
+  var explosionHits=0;
   cars.forEach(function(car){
     if(car.isRemote) return;   // 相手の車の被弾は本人の画面で判定し状態同期で届く
     var dx=car.pos.x-x, dz=car.pos.z-z;
@@ -4680,7 +5029,9 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
       }
       var hit=hitCar(car, owner, nx*power, nz*power, 0.8+fall*0.9);
       if(hit && owner && owner.isPlayer && !car.isPlayer){
+        explosionHits++;
         raceStats.bombHits++; profile.stats.bombHits++;
+        if(opts && opts.kind==='icbm') profile.stats.icbmHits++;
         if(raceStats.bombHits>=3) unlockAch('bomb3');
       }
       if(hit){ car.vy=8+fall*13; car.airborne=true; }
@@ -4689,6 +5040,8 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
       }
     }
   });
+  if(owner && owner.isPlayer && explosionHits>=3) profile.stats.bombMulti=1;
+  if(owner && owner.isPlayer && explosionHits>0) checkAchievements();
   // 看板・丸太・岩を衝撃波で大きく吹き飛ばす（見た目のみ、広範囲）
   (courseShakeables[courseId]||[]).forEach(function(sh){
     var dx=sh.mesh.position.x-x, dz=sh.mesh.position.z-z;
@@ -4887,6 +5240,13 @@ function useItem(car, slotIdx){
   if(!item) return false;
   car.items[slotIdx]=null; car.lastUsed=item;
   itemStats.lastItem=item;
+  if(car.isPlayer){
+    profile.stats.itemsUsed++;
+    if(item==='star') profile.stats.starUses++;
+    if(item==='autorocket'){
+      raceStats.autoStartRank=car.rank; raceStats.autoRankupDone=false;
+    }
+  }
   if(car.isPlayer) itemStats.playerUses++; else itemStats.npcUses++;
   var fx=Math.sin(car.heading), fz=Math.cos(car.heading);
   if(item==='bomb'){
@@ -4973,6 +5333,7 @@ function useItem(car, slotIdx){
   } else if(item==='thunder'){
     thunderSound();
     flashLevel=Math.max(flashLevel,0.55);
+    var thunderAffected=0;
     cars.forEach(function(o){
       if(o===car||o.finished) return;
       // 落雷の稲妻ライン
@@ -4999,13 +5360,18 @@ function useItem(car, slotIdx){
       effects.push({ kind:'lightning', mesh:strikeGlow, t:0, dur:0.4 });
       spawnParticles(o.pos.x,o.pos.y+1.4,o.pos.z,16,7,
         [[1,0.9,0.3],[0.55,0.8,1],[1,0.75,0.2]],1);
-      if(o.barrier){ o.barrier=false; o.invulnTimer=1.2; }
+      if(o.barrier){ o.barrier=false; o.invulnTimer=1.2; thunderAffected++; }
       else if(o.invincTimer<=0 && o.starTimer<=0){
         o.shrinkTimer=5; o.giantTimer=0;
         o.vx*=0.45; o.vz*=0.45;
-        if(o.isPlayer) showSubMsg('⚡ 雷で小さくなった！',1600);
+        thunderAffected++;
+        if(o.isPlayer){
+          raceStats.damageTaken=(raceStats.damageTaken||0)+1;
+          showSubMsg('⚡ 雷で小さくなった！',1600);
+        }
       }
     });
+    if(car.isPlayer && thunderAffected>=5) profile.stats.thunderAll=1;
   } else if(item==='star'){
     car.starTimer=8; car.starMax=8; car.shrinkTimer=0;
     if(car.isPlayer && raceStats.starRank==null) raceStats.starRank=car.rank;
@@ -5068,8 +5434,14 @@ function useItem(car, slotIdx){
       owner:car, target:icbmTarget, phase:'up', warnT:0,
       x:iMesh.position.x, y:iMesh.position.y, z:iMesh.position.z,
       vx:car.vx*0.3, vy:16, vz:car.vz*0.3, t:0, life:12 });
-    noiseBurst(0.9,0.4,1800);
-    beep(196,0.7,0.3,'sawtooth');
+    // 発射音（自分はフル、NPCは距離で減衰）
+    var launchVol=1;
+    if(!car.isPlayer){
+      var pcL=playerCar();
+      var distL=pcL?Math.hypot(car.pos.x-pcL.pos.x,car.pos.z-pcL.pos.z):80;
+      launchVol=clamp(1.05-distL/130,0.14,0.72);
+    }
+    icbmLaunchSound(launchVol);
     if(car.isPlayer && icbmTarget)
       showSubMsg('☄️ ICBM発射！ 標的は'+icbmTarget.rank+'位 '+icbmTarget.name+'！',2200);
     if(icbmTarget && icbmTarget.isPlayer)
@@ -5094,7 +5466,7 @@ function useItem(car, slotIdx){
     if(car.isPlayer) beep(520,0.35,0.2,'sine');
   }
   announce(car, ITEMS[item].icon+' '+ITEMS[item].name+'！');
-  if(car.isPlayer) updateItemSlot();
+  if(car.isPlayer){ updateItemSlot(); checkAchievements(); }
   if(typeof NET!=='undefined' && NET.active && NET.racing && race.mode==='online' && !NET.applying &&
      (car.kind==='local' || (NET.isHost && car.kind==='npc'))){
     netBroadcast({ t:'item', from:car.netId, item:item,
@@ -5371,15 +5743,8 @@ function updateItems(dt){
             pr.marker.scale.set(pulse,pulse,1);
             pr.marker.material.opacity=0.65+Math.abs(Math.sin(tNow*10))*0.35;
           }
-          // 標的がプレイヤーなら警告音（近づくほど速く）
-          if(itgt.isPlayer){
-            pr.warnT-=dt;
-            if(pr.warnT<=0){
-              var hFrac=clamp((pr.y-itgt.pos.y)/78,0,1);
-              pr.warnT=0.12+hFrac*0.24;
-              beep(1568,0.09,0.2,'square');
-            }
-          }
+          // 警告アラームは updateIcbmWarn の icbmAlarmStep が担当
+          // （接近連動で間隔・音程が変わる）
         }
         pr.vy=Math.max(pr.vy-95*dt, -88);
         pr.x+=pr.vx*dt; pr.y+=pr.vy*dt; pr.z+=pr.vz*dt;
@@ -5398,7 +5763,7 @@ function updateItems(dt){
           pr.y<itgt.pos.y+4.5;
         if(pr.y<=iground+1.2 || nearTarget || pr.t>4){
           // 核爆弾級の爆発（爆弾より少し強め、自分は巻き込まれない）
-          explodeAt(pr.x,iground,pr.z,pr.owner,1.28,{ ownerImmune:true });
+          explodeAt(pr.x,iground,pr.z,pr.owner,1.28,{ ownerImmune:true, kind:'icbm' });
           if(pr.owner.isPlayer && itgt)
             showSubMsg('☄️ ICBM着弾！ '+itgt.name+'を爆撃！',2000);
           scene.remove(pr.mesh);
@@ -5520,6 +5885,21 @@ function updateRanks(){
     return b.progress-a.progress;
   });
   sorted.forEach(function(c,i){ c.rank=i+1; });
+  if(typeof race!=='undefined' && race.state==='racing'
+     && typeof raceStats!=='undefined'){
+    var pcR=playerCar();
+    if(pcR && race.mode!=='ta'){
+      if(race.time>8 && pcR.rank>(raceStats.worstRank||0))
+        raceStats.worstRank=pcR.rank;
+      if(pcR.autoTimer>0 && raceStats.autoStartRank!=null
+         && !raceStats.autoRankupDone
+         && pcR.rank<=raceStats.autoStartRank-3){
+        raceStats.autoRankupDone=true;
+        profile.stats.autoRankups++;
+        checkAchievements();
+      }
+    }
+  }
   return sorted;
 }
 function checkLap(car){
@@ -5555,6 +5935,7 @@ function onPlayerFinish(){
   var best=loadBest(), key=courseId+'_laps'+race.totalLaps;
   var rec=best[key]||{};
   var isNewBest=false;
+  race.hadBestBefore=(rec.bestLap!=null || rec.bestTotal!=null);
   if(pc.bestLap!=null && (rec.bestLap==null || pc.bestLap<rec.bestLap)){ rec.bestLap=pc.bestLap; isNewBest=true; }
   if(rec.bestTotal==null || pc.finishTime<rec.bestTotal){ rec.bestTotal=pc.finishTime; isNewBest=true; }
   best[key]=rec; saveBest(best);
@@ -6010,6 +6391,7 @@ function updateCoins(dt){
       raceStats.coins+=5; raceStats.coinCount++;
       profile.stats.coinsCollected++;
       if(profile.stats.coinsCollected>=100) unlockAch('coin100');
+      checkAchievements();
       beep(1568,0.12,0.2,'triangle');
       setTimeout(function(){ beep(2093,0.16,0.18,'triangle'); },60);
       spawnParticles(c.x,c.baseY,c.z,10,4,[[1,0.85,0.25],[1,1,0.7]],0.7);
@@ -6122,6 +6504,8 @@ function gpStandings(){
 function awardRewards(pc, sorted){
   if(race.rewarded) return race.rewardText||'';
   race.rewarded=true;
+  ensureAchStats();
+  var lvBeforeAll=levelInfo(profile.xp).level, tierBeforeAll=bpTier(profile.xp);
   var coinsByRank=[300,220,170,130,100,80,60,40];
   var ptByRank=[6,5,4,3,2,2,1,1];
   var rewardCoins, rewardPt;
@@ -6163,7 +6547,25 @@ function awardRewards(pc, sorted){
   profile.tunePt+=rewardPt;
   profile.stats.races++;
   profile.stats.driftTime+=raceStats.drift;
-  if(pc.rank===1 && race.mode!=='ta') profile.stats.wins++;
+  profile.stats.finishedCars[pc.type.id]=1;
+  if(race.mode!=='ta' && pc.rank<=3) profile.stats.podiums++;
+  if(race.mode==='online'){
+    profile.stats.onlineRaces++;
+    if(pc.rank===1) profile.stats.onlineWins++;
+  }
+  if(pc.rank===1 && race.mode!=='ta'){
+    profile.stats.wins++;
+    profile.stats.winsByCourse[courseId]
+      =(profile.stats.winsByCourse[courseId]||0)+1;
+    profile.stats.winsByCar[pc.type.id]
+      =(profile.stats.winsByCar[pc.type.id]||0)+1;
+    if(!raceStats.damageTaken) profile.stats.noDamageWins++;
+    if((raceStats.worstRank||0)>=7) profile.stats.comebackWins++;
+    if(weatherCur==='rain') profile.stats.rainWins++;
+    if(settings.difficulty==='oni') profile.stats.oniWins++;
+  }
+  if(race.mode==='ta' && race.newBest && race.hadBestBefore)
+    profile.stats.taBestUpdates++;
   // 実績チェック
   unlockAch('first_race');
   if(race.mode!=='ta'){
@@ -6178,6 +6580,7 @@ function awardRewards(pc, sorted){
   }
   if(pc.type.id==='formula') unlockAch('formula');
   if(profile.stats.driftTime>=60) unlockAch('drift60');
+  checkAchievements();
   // XP獲得（レベル＋バトルパス共通）
   var xpByRank=[300,240,200,160,130,110,90,70];
   var xpGain=(race.mode==='ta')?180:(xpByRank[pc.rank-1]||70);
@@ -6187,8 +6590,9 @@ function awardRewards(pc, sorted){
     + raceStats.coins*2;
   if(race.mode==='gp' && gp.finished && gpStandings()[0]
      && gpStandings()[0].name==='あなた') xpGain+=400;
-  var lvBefore=levelInfo(profile.xp).level, tierBefore=bpTier(profile.xp);
   profile.xp+=xpGain;
+  checkAchievements();   // レベル/BP到達系（XPボーナス連鎖もここで判定）
+  var lvBefore=lvBeforeAll, tierBefore=tierBeforeAll;
   var lvAfter=levelInfo(profile.xp), tierAfter=bpTier(profile.xp);
   race.xpGain=xpGain;
   saveAll(); updateWalletUI();
@@ -6196,7 +6600,9 @@ function awardRewards(pc, sorted){
     +'（順位報酬 '+rewardCoins+' ＋ コース上 '+raceStats.coins+'）'
     +(diffMul!==1?'　'+diffDef().label+' 報酬×'+diffMul:''));
   lines.push('🔧 チューンpt +'+rewardPt+'　→ ガレージで強化しよう！');
-  lines.push('⭐ XP +'+xpGain+'　→ Lv.'+lvAfter.level
+  lines.push('⭐ XP +'+(xpGain+(raceStats.achXp||0))
+    +(raceStats.achXp?'（レース '+xpGain+' ＋ 実績ボーナス '+raceStats.achXp+'）':'')
+    +'　→ Lv.'+lvAfter.level
     +'（'+lvAfter.cur.toLocaleString()+' / '+lvAfter.need.toLocaleString()+' XP）'
     +'　バトルパス Tier '+tierAfter+' / '+BP_MAX_TIER);
   if(lvAfter.level>lvBefore)
@@ -6631,6 +7037,7 @@ function allocTune(id, dir){
     if(lv>=10 || profile.tunePt<=0) return false;
     profile.tune[id]=lv+1; profile.tunePt--;
     if(lv+1>=10) unlockAch('tune_max');
+    checkAchievements();
     beep(990,0.12,0.2,'triangle');
   } else {
     if(lv<=0) return false;
@@ -6661,17 +7068,50 @@ function buyOrEquipShop(id){
 }
 function renderAchievements(){
   var list=$('achList'); list.innerHTML='';
-  ACHIEVEMENTS.forEach(function(a){
-    var got=!!profile.achievements[a.id];
-    var row=document.createElement('div');
-    row.className='achRow'+(got?'':' lockedAch');
-    row.innerHTML='<div class="achIcon">'+(got?a.icon:'🔒')+'</div>'
-      +'<div style="flex:1;"><div style="font-weight:900;">'+a.name
-      +(got?' ✓':'')+'</div><div style="font-size:12px;color:#b0bec5;">'
-      +a.desc+'</div></div>'
-      +'<div style="font-size:12px;color:#ffe082;font-weight:800;">🪙+'+a.coins
-      +'<br>🔧+'+a.pt+'pt</div>';
-    list.appendChild(row);
+  var got=achCount(), total=ACHIEVEMENTS.length;
+  var sum=document.createElement('div');
+  sum.className='achSummary';
+  sum.textContent='🏅 '+got+' / '+total+' 解除'
+    +(got>=total?'　🌌 全実績コンプリート！':'');
+  list.appendChild(sum);
+  var sumBar=document.createElement('div');
+  sumBar.className='achProgWrap';
+  sumBar.innerHTML='<div class="achProgFill" style="width:'
+    +Math.round(got/total*100)+'%"></div>';
+  list.appendChild(sumBar);
+  ACH_CATS.forEach(function(cat){
+    var items=ACHIEVEMENTS.filter(function(a){ return a.cat===cat.id; });
+    if(!items.length) return;
+    var catGot=items.filter(function(a){
+      return !!profile.achievements[a.id]; }).length;
+    var h=document.createElement('div');
+    h.className='achCatTitle';
+    h.textContent=cat.name+'　'+catGot+' / '+items.length;
+    list.appendChild(h);
+    items.forEach(function(a){
+      var has=!!profile.achievements[a.id];
+      var progHtml='';
+      if(a.prog){
+        var pr=null;
+        try{ pr=a.prog(); }catch(e){}
+        if(pr && pr[1]>1){
+          var cur=Math.min(pr[0],pr[1]);
+          progHtml='<div class="achProgWrap"><div class="achProgFill" style="width:'
+            +Math.round(cur/pr[1]*100)+'%"></div></div>'
+            +'<div class="achProgTxt">'+cur.toLocaleString()
+            +' / '+pr[1].toLocaleString()+'</div>';
+        }
+      }
+      var row=document.createElement('div');
+      row.className='achRow'+(has?'':' lockedAch');
+      row.innerHTML='<div class="achIcon">'+(has?a.icon:'🔒')+'</div>'
+        +'<div style="flex:1;"><div style="font-weight:900;">'+a.name
+        +(has?' ✓':'')+'</div><div style="font-size:12px;color:#b0bec5;">'
+        +a.desc+'</div>'+progHtml+'</div>'
+        +'<div style="font-size:12px;color:#ffe082;font-weight:800;">🪙+'+a.coins
+        +'<br>🔧+'+a.pt+'pt'+(a.xp?'<br>⭐+'+a.xp:'')+'</div>';
+      list.appendChild(row);
+    });
   });
 }
 function updateBestInfo(){
@@ -6893,7 +7333,7 @@ $('skySelect').addEventListener('change', function(){
   settings.sky=this.value; saveSettings(); applySkyMode(); applyWeatherVisual();
 });
 bindToggle('fpsToggle','fpsCounter');
-bindToggle('soundToggle','sound', function(){ if(settings.sound) initAudio(); });
+bindToggle('soundToggle','sound', function(){ if(settings.sound) initAudio(); else stopIcbmSounds(); });
 bindToggle('bgmToggle','bgm', function(){
   if(settings.bgm){ initAudio(); if(audio.ctx&&audio.ctx.state==='suspended') audio.ctx.resume(); }
   applyBgmSettings();
@@ -7078,6 +7518,7 @@ function updateIcbmWarn(){
   // フェードインは速め、フェードアウトはゆっくり
   icbmWarnFade=clamp(icbmWarnFade + (active?dt*2.6:-dt*1.7), 0, 1);
   if(icbmWarnFade<=0.01 && !active){
+    icbmAlarmStep(null,0);
     if(!el.classList.contains('hidden')) el.classList.add('hidden');
     return;
   }
@@ -7088,6 +7529,8 @@ function updateIcbmWarn(){
     else intensity=0.65+0.35*(1-clamp((pr.y-pr.target.pos.y)/78,0,1));
   }
   intensity=clamp(intensity,0,1);
+  // 黄黒テープ＋赤警告と連動するロックオン アラーム
+  if(active) icbmAlarmStep(pr,intensity); else icbmAlarmStep(null,0);
   var tSec=nowMs/1000;
   // 赤みの脈動: 近づくほど速く・強く往復する
   var pulseRate=2.2+intensity*5.5;
@@ -7851,6 +8294,17 @@ saveAll();  // 起動直後に二重スロットへ書き直し、旧形式デ�
 setupCars();
 buildHomeUI();
 updateWalletUI();
+/* 新実績の遡及解除: 既存統計で条件を満たすものを初回ロード時に解除する */
+(function(){
+  var retro=checkAchievements(true);
+  if(retro.length){
+    achToastQueue=[];
+    updateWalletUI(); renderLobbyMeta();
+    showSubMsg('🏅 新実績 '+retro.length+'個を遡って解除！ '
+      +retro.map(function(a){ return a.icon+' '+a.name; }).join('、')
+      +'（報酬も付与済み）', 5200);
+  }
+})();
 applyWeatherVisual();
 syncSettingsUI();
 syncGodUI();
@@ -7982,6 +8436,22 @@ window.__RACE__={
     raceBpm:Math.round(bgm.race.bpm*10)/10,
     bgmOn:settings.bgm, bgmVol:settings.bgmVol }; },
   icbmWarnVisible:function(){ return !$('icbmWarn').classList.contains('hidden'); },
+  icbmSound:function(){ return { launchCount:icbmSnd.launchCount,
+    lastLaunchVol:icbmSnd.lastLaunchVol, alarmCount:icbmSnd.alarmCount,
+    alarmActive:icbmSnd.alarmActive, lastFreq:icbmSnd.lastFreq,
+    lastInterval:icbmSnd.lastInterval, soundOn:settings.sound }; },
+  setSound:function(b){ settings.sound=!!b;
+    if(settings.sound) initAudio(); else stopIcbmSounds();
+    saveSettings(); syncSettingsUI(); return settings.sound; },
+  npcIcbmAtPlayer:function(){
+    var pc=playerCar(); if(!pc) return null;
+    var npc=null;
+    for(var i=0;i<cars.length;i++) if(!cars[i].isPlayer){ npc=cars[i]; break; }
+    if(!npc) return null;
+    pc.rank=1; npc.rank=2;
+    npc.items[0]='icbm'; npc.rouletteT=0;
+    return useItem(npc,0);
+  },
   giveNpcItem:function(item){
     for(var i=0;i<cars.length;i++) if(!cars[i].isPlayer){
       var sl=freeSlot(cars[i]); if(sl<0)sl=0; cars[i].items[sl]=item; cars[i].rouletteT=0; cars[i].itemThink[sl]=2.4; return cars[i].name; }
@@ -8017,6 +8487,15 @@ window.__RACE__={
   addCoins:function(n){ profile.coins+=n; saveProfile(); updateWalletUI(); buildHomeUI(); },
   buyShop:function(id){ return buyOrEquipShop(id); },
   horn:horn,
+  achievements:function(){
+    return { total:ACHIEVEMENTS.length, got:achCount(),
+      ids:Object.keys(profile.achievements),
+      list:ACHIEVEMENTS.map(function(a){
+        var pr=null; try{ pr=a.prog?a.prog():null; }catch(e){}
+        return { id:a.id, cat:a.cat, name:a.name,
+          got:!!profile.achievements[a.id], prog:pr }; }) };
+  },
+  checkAch:function(){ return checkAchievements(true).map(function(a){ return a.id; }); },
   saveAll:saveAll,
   exportSave:exportSaveCode,
   importSave:importSaveCode,
