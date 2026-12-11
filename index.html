@@ -116,8 +116,13 @@
   #standings div { display:flex; gap:7px; align-items:center; padding:1.5px 0; font-weight:700; }
   #standings .dot { width:11px; height:11px; border-radius:50%; border:1.5px solid #fff; flex:none; }
   #standings .me { color:#ffd54f; }
-  #minimapWrap { position:absolute; left:12px; bottom:12px; background:rgba(8,14,34,.5); border-radius:12px; padding:6px; }
-  #minimap { display:block; width:min(30vw,150px); height:min(30vw,150px); }
+  /* ミニマップは爆風・フラッシュ・ICBM警告より前面（z35）に固定し常時読める */
+  #minimapWrap { position:fixed; left:14px; bottom:32px; z-index:35; pointer-events:none;
+    background:rgba(4,10,28,.85); border:2px solid rgba(255,255,255,.7);
+    border-radius:14px; padding:7px; box-shadow:0 4px 22px rgba(0,0,0,.65); }
+  #minimap { display:block; width:min(36vw,208px); height:min(36vw,208px); }
+  #minimapWrap[data-size="small"] #minimap { width:min(26vw,142px); height:min(26vw,142px); }
+  #minimapWrap[data-size="large"] #minimap { width:min(50vw,292px); height:min(50vw,292px); }
   #hudBottomRight { position:absolute; right:16px; bottom:14px; text-align:right; text-shadow:0 2px 5px rgba(0,0,0,.7); }
   #speedDisplay { font-size:min(13vw,64px); font-weight:900; font-style:italic; line-height:1; font-variant-numeric:tabular-nums; }
   #speedDisplay small { font-size:.3em; color:#ffd54f; }
@@ -300,7 +305,7 @@
   }
   @media (max-height:500px) {
     #btnLeft,#btnRight { bottom:120px; } #btnGas { bottom:126px; } #btnBrake { bottom:106px; }
-    #btnBoost { bottom:228px; } #btnDrift { bottom:196px; } #minimapWrap { display:none; }
+    #btnBoost { bottom:228px; } #btnDrift { bottom:196px; } #minimap { width:min(30vw,150px); height:min(30vw,150px); }
   }
   /* ---------- 結果 ---------- */
   #resultScreen { background:rgba(5,10,30,.55); }
@@ -693,7 +698,7 @@
     <div id="autoLabel">🛸 オートロケット！</div>
     <div id="autoBarOuter"><div id="autoBar"></div></div>
   </div>
-  <div id="minimapWrap"><canvas id="minimap" width="300" height="300"></canvas></div>
+  <div id="minimapWrap" data-size="normal"><canvas id="minimap" width="440" height="440"></canvas></div>
   <div id="hudBottomRight">
     <div id="speedDisplay">0<small> km/h</small></div>
     <div id="boostWrap"><div id="boostBar"></div></div>
@@ -844,6 +849,10 @@
     <div class="setRow"><span>🎵 BGM</span><button class="toggleBtn" id="bgmToggle">ON</button></div>
     <div class="setRow"><span>BGM音量</span><input type="range" id="bgmVolSlider" min="0" max="100" step="1" style="flex:1;"><span class="val" id="bgmVolVal"></span></div>
     <div class="setRow"><span>タッチボタン</span><button class="toggleBtn" id="touchToggle">OFF</button></div>
+    <div class="setRow"><span>🗺️ ミニマップの大きさ</span>
+      <select id="minimapSelect">
+        <option value="small">小</option><option value="normal">標準（大きめ）</option><option value="large">特大</option>
+      </select></div>
     <button class="closeBtn" data-close="settingsModal">閉じる</button>
   </div>
 </div>
@@ -904,7 +913,8 @@
       <b>🌦️天候</b>: 雨は滑って水しぶき、霧は視界が悪い。雪山は吹雪。<br>
       <b>🪙コイン</b>: コース上のコインを集めよう。ショップで色やパーツが買える。<br>
       <b>🤖NPCの難易度</b>: 🌱やさしい／🏁ふつう／🔥つよい／💀鬼。難しいほどNPCが速くて上手く、報酬のコイン・チューンptも増える（鬼は×2！）。<br>
-      <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。ドリフトを続けるとタイヤが<b style="color:#40c4ff">青</b>→<b style="color:#ff7043">赤</b>→<b>虹色</b>に光ってブーストが溜まる！ 離した瞬間に段階に応じた<b>ドリフトブースト</b>発動（虹色は大ブースト）。深い角度ほど速く溜まり、ドリフト専用車はさらに速い。NPCも使うので、タイヤの色で相手の溜め具合が分かるよ。<br>
+      <b>🚀スタートダッシュ</b>: カウントダウンの「<b>2</b>」のタイミングでアクセルを踏み始め、そのままGOまで踏み続けるとスタートブースト！ ジャストタイミングなら大ブースト。早すぎ・遅すぎ・踏みっぱなしは通常スタートだよ。<br>
+      <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。ドリフトを続けるとタイヤが<b style="color:#40c4ff">青</b>→<b style="color:#ff7043">赤</b>→<b>虹色</b>に光ってブーストが溜まる！ 離した瞬間に段階に応じた<b>ドリフトブースト</b>発動（虹色は大ブースト）。溜まり方は<b>角度重視</b>！ ヘアピンの深いドリフトなら一瞬で虹色、浅いドリフトでは長く続けても青止まり。深く滑らせるほど速く溜まり、ドリフト専用車はさらに速い。NPCも使うので、タイヤの色で相手の溜め具合が分かるよ。<br>
       <b>🏅実績</b>: 全50個！ レース・アイテム・ドリフト・オンラインなどカテゴリ別に用意。プロフィール画面で進捗が見られて、解除するとコイン・チューンpt・XPボーナスがもらえる（XPはバトルパスも進む）。<br>
       <b>📯クラクション</b>: <b>Hキー</b>で鳴らすと前のNPCがびっくりして道を譲るかも。<br><br>
       <b>🌐オンライン対戦</b>: 友達と<b>同じHTMLファイル</b>を開き、どちらかが「部屋を作る」で発行される<b>6文字のルームコード</b>を共有。もう片方はコードを入力して参加（最大8人、足りない枠はNPC補充も選べる）。ホストがコースと周回数を決めて開始します。ネット接続が必要で、回線によっては相手の車が少し遅れて見えることがあります。名前はニックネームだけが相手に伝わります。
@@ -1037,7 +1047,7 @@ function loadSlot(key, validate){
   return null;
 }
 var settings = { fpsCap:60, quality:'high', shadows:true, fpsCounter:false, sound:true, bgm:true, bgmVol:0.5, difficulty:'normal',
-                 reflect:true, bloom:true, sky:'sunset', autoQuality:true,
+                 reflect:true, bloom:true, sky:'sunset', autoQuality:true, minimapSize:'normal',
                  touch: ((window.matchMedia && window.matchMedia('(pointer:coarse)').matches)
                          || ('ontouchstart' in window)) };
 var god = { topSpeed:1, accel:1, npc:1, grip:1, boost:1, explosion:1 };
@@ -1127,8 +1137,8 @@ var ACHIEVEMENTS = [
     prog:function(){ return [achMapVal('winsByCourse','circuit'),1]; } },
   { id:'figure8_win', cat:'race', icon:'♾️', name:'8の字の覇者', desc:'8の字サーキットで優勝する', coins:400, pt:5, xp:200,
     prog:function(){ return [achMapVal('winsByCourse','figure8'),1]; } },
-  { id:'all_courses_win', cat:'race', icon:'🗺️', name:'全コース制覇', desc:'4コースすべてで優勝する', coins:1000, pt:10, xp:400,
-    prog:function(){ return [achMapCount('winsByCourse'),4]; } },
+  { id:'all_courses_win', cat:'race', icon:'🗺️', name:'全コース制覇', desc:'5コースすべてで優勝する（ロング含む）', coins:1000, pt:10, xp:400,
+    prog:function(){ return [achMapCount('winsByCourse'),5]; } },
   { id:'gp3', cat:'race', icon:'👑', name:'グランプリ三冠', desc:'グランプリ総合優勝を3回達成する', coins:1200, pt:10, xp:400,
     prog:function(){ return [achStat('gpWins'),3]; } },
   /* ---- 🚗 車種 ---- */
@@ -1554,7 +1564,35 @@ var COURSES = [
           [0,0,0],[-48,62,0.5],[-105,104,1],[-168,112,2],[-200,72,2],
           [-212,14,2],[-200,-58,2.5],[-160,-112,3],[-100,-100,4.5],
           [-45,-48,7.5],[0,0,10],[45,48,7.5],[92,92,5],[140,62,4],
-          [178,96,3],[204,52,2.5]] }
+          [178,96,3],[204,52,2.5]] },
+  { id:'long', name:'ロンググランツーリスモ', emoji:'🛣️',
+    desc:'1周約3.3kmの大周回！ 約740mのロングストレート・S字・ヘアピン・山登り・橋・トンネル。<br>1周で完結する大冒険',
+    grip:1.0, offLimit:23, jumpFracs:[], samples:2160,
+    fogColor:0xf6c390, fogNear:380, fogFar:1900, hemi:0.82, sun:1.32,
+    ctrl:[[-430,-320,2],
+          [-210,-320,2],
+          [30,-320,2],
+          [310,-320,3],
+          [480,-265,6],
+          [540,-140,9],
+          [507,-12,13],
+          [413,65,17],
+          [354,165,21],
+          [407,266,25],
+          [324,354,22],
+          [189,324,18],
+          [112,378,14],
+          [0,336,17],
+          [-83,384,21],
+          [-195,336,25],
+          [-277,378,20],
+          [-389,319,15],
+          [-354,206,11],
+          [-442,124,8],
+          [-378,30,6],
+          [-454,-65,4],
+          [-389,-159,3],
+          [-460,-242,2]] }
 ];
 var N = 720;                 // サンプル数
 var HALF_W = 7;              // 路面の半幅(m)
@@ -1565,29 +1603,30 @@ var track = null;
 var buildGroup = null;                    // 建築中のコースグループ
 var courseGroups = {}, courseTracks = {}, courseColliders = {},
     courseShakeables = {}, courseTreeSets = {};
-function computeTrack(ctrl){
-  var tr = { pts:[], tan:[], nor:[], kappa:[], head:[], length:0, ds:0 };
+function computeTrack(ctrl, samples){
+  var NN = samples||720;
+  var tr = { pts:[], tan:[], nor:[], kappa:[], head:[], length:0, ds:0, n:NN };
   var v3 = ctrl.map(function(p){ return new THREE.Vector3(p[0], p[2], p[1]); });
   var curve = new THREE.CatmullRomCurve3(v3, true, 'catmullrom', 0.6);
   var i;
-  for(i=0;i<N;i++) tr.pts.push(curve.getPointAt(i/N));
-  for(i=0;i<N;i++){
-    var a = tr.pts[(i-1+N)%N], b = tr.pts[(i+1)%N];
+  for(i=0;i<NN;i++) tr.pts.push(curve.getPointAt(i/NN));
+  for(i=0;i<NN;i++){
+    var a = tr.pts[(i-1+NN)%NN], b = tr.pts[(i+1)%NN];
     var t = new THREE.Vector3().subVectors(b,a); t.y = 0; t.normalize();
     tr.tan.push(t);
     tr.nor.push(new THREE.Vector3(t.z, 0, -t.x)); // 右方向
     tr.head.push(Math.atan2(t.x, t.z));
   }
   var len = 0;
-  for(i=0;i<N;i++) len += tr.pts[i].distanceTo(tr.pts[(i+1)%N]);
-  tr.length = len; tr.ds = len/N;
+  for(i=0;i<NN;i++) len += tr.pts[i].distanceTo(tr.pts[(i+1)%NN]);
+  tr.length = len; tr.ds = len/NN;
   var raw = [];
-  for(i=0;i<N;i++){
-    var dh = angleWrap(tr.head[(i+6)%N] - tr.head[(i-6+N)%N]);
+  for(i=0;i<NN;i++){
+    var dh = angleWrap(tr.head[(i+6)%NN] - tr.head[(i-6+NN)%NN]);
     raw.push(dh / (12*tr.ds));
   }
-  for(i=0;i<N;i++){
-    var sm=0; for(var j=-8;j<=8;j++) sm += raw[(i+j+N)%N];
+  for(i=0;i<NN;i++){
+    var sm=0; for(var j=-8;j<=8;j++) sm += raw[(i+j+NN)%NN];
     tr.kappa.push(sm/17);
   }
   return tr;
@@ -1622,7 +1661,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 var scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xa8d8f0, 340, 1500);
-var camera = new THREE.PerspectiveCamera(62, 1, 0.1, 2000);
+var camera = new THREE.PerspectiveCamera(62, 1, 0.1, 3200);
 
 var hemi = new THREE.HemisphereLight(0xcfe8ff, 0x5a8f4a, 0.85);
 scene.add(hemi);
@@ -2076,8 +2115,8 @@ window.addEventListener('resize', function(){
 /* 地面 */
 (function buildGround(){
   var tex=grassTexture();
-  tex.repeat.set(48,48);
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),
+  tex.repeat.set(76,76);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(2900,2900),
     new THREE.MeshStandardMaterial({ map:tex, bumpMap:tex, bumpScale:0.18,
       roughness:1, metalness:0 }));
   ground.rotation.x = -Math.PI/2; ground.position.y = -0.08;
@@ -2198,12 +2237,14 @@ function buildCircuitTrees(cid){
   var treeGroup = new THREE.Group(); buildGroup.add(treeGroup);
   var treeTrunks=null, treeTops=null, treeTotal=0;
   var positions=[];
+  var isLong=(cid==='long');
+  var treeTarget=isLong?820:460;
   var tries=0;
-  while(positions.length<460 && tries<6000){
+  while(positions.length<treeTarget && tries<(isLong?14000:6000)){
     tries++;
-    var x=(Math.random()-0.5)*760, z=(Math.random()-0.5)*620+40;
+    var x=(Math.random()-0.5)*(isLong?1250:760), z=(Math.random()-0.5)*(isLong?980:620)+40;
     var ok=true;
-    for(var i=0;i<N;i+=8){
+    for(var i=0;i<N;i+=(isLong?24:8)){
       var dx=x-track.pts[i].x, dz=z-track.pts[i].z;
       if(dx*dx+dz*dz < 26*26){ ok=false; break; }
     }
@@ -2255,7 +2296,7 @@ var clouds=[];
     scene.add(cl); clouds.push(cl);
   }
   // 山（高さグラデーション＋フラットシェーディング）
-  [[-520,-320,190,150],[480,-380,230,180],[60,-560,280,210],[-620,180,210,160],[600,260,240,170]].forEach(function(m){
+  [[-780,-480,230,170],[720,-560,270,200],[90,-830,330,240],[-920,270,250,185],[900,390,290,200]].forEach(function(m){
     var geo=new THREE.ConeGeometry(m[2],m[3],26,6);
     var jp=geo.attributes.position;
     for(var jv=0;jv<jp.count;jv++){
@@ -2325,7 +2366,7 @@ function buildCircuitScenery(cid){
   // 遠くのビル群
   var bColors=[0xb8c6d4,0x9fb4c8,0xcdd8e2,0xa8bccb];
   for(var b=0;b<26;b++){
-    var ang=Math.random()*Math.PI*2, dist=560+Math.random()*220;
+    var ang=Math.random()*Math.PI*2, dist=(cid==='long'?860:560)+Math.random()*240;
     var bh=30+Math.random()*80;
     var bTex=buildingTexture().clone();
     bTex.repeat.set(1,Math.max(1,Math.round(bh/34))); bTex.needsUpdate=true;
@@ -3089,20 +3130,178 @@ function buildFigure8Bridge(){
   buildGroup.add(pit);
 }
 
+/* ロングコース追加景色: 橋・トンネル風アーチ・海岸・山岳ゲート */
+function buildLongExtras(){
+  var pillarMat=new THREE.MeshStandardMaterial({ color:0x546e7a, roughness:0.7 });
+  var concreteMat=new THREE.MeshStandardMaterial({ color:0x9aa5ad, roughness:0.85 });
+  function at(frac,lat){ return trackPoint(Math.floor(frac*N), lat||0); }
+  function headAt(frac){ return track.head[Math.floor(frac*N)%N]; }
+  /* --- 橋区間（frac 0.30〜0.40）: 水面+橋脚+主塔ケーブル風 --- */
+  var water=new THREE.Mesh(new THREE.PlaneGeometry(560,300),
+    new THREE.MeshStandardMaterial({ color:0x1e7fa8, metalness:0.65, roughness:0.16,
+      transparent:true, opacity:0.92, envMapIntensity:1.6 }));
+  var wp=at(0.35,90);
+  water.rotation.x=-Math.PI/2; water.position.set(wp.x,-1.2,wp.z);
+  water.rotation.z=-headAt(0.35);
+  buildGroup.add(water);
+  for(var bf=0.305;bf<=0.40;bf+=0.016){
+    var bp=at(bf,0);
+    [-1,1].forEach(function(sd){
+      var pp=at(bf,sd*(RAIL_D+1.2));
+      var pil=new THREE.Mesh(new THREE.BoxGeometry(1.1,bp.y+2,1.1),concreteMat);
+      pil.position.set(pp.x,(bp.y-2)/2,pp.z); buildGroup.add(pil);
+    });
+  }
+  [0.33,0.375].forEach(function(frac){
+    var tp=at(frac,0), th=headAt(frac);
+    var tower=new THREE.Group();
+    [-1,1].forEach(function(sd){
+      var leg=new THREE.Mesh(new THREE.BoxGeometry(1.3,34,1.3),pillarMat);
+      leg.position.set(sd*(RAIL_D+1.6),15,0); leg.castShadow=true; tower.add(leg);
+    });
+    var beam=new THREE.Mesh(new THREE.BoxGeometry((RAIL_D+1.6)*2,1.4,1.2),pillarMat);
+    beam.position.y=31; tower.add(beam);
+    tower.position.set(tp.x,tp.y-2,tp.z); tower.rotation.y=th;
+    buildGroup.add(tower);
+    /* 斜張ケーブル風ライン */
+    var cableMat=new THREE.LineBasicMaterial({ color:0xe8f2f8, transparent:true, opacity:0.75 });
+    [-1,1].forEach(function(sd){
+      for(var ci=-3;ci<=3;ci++){
+        if(ci===0) continue;
+        var ep=at(frac+ci*0.011,sd*(RAIL_D+0.6));
+        var geo=new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(tp.x+Math.cos(th)*sd*(RAIL_D+1.6),tp.y+29,tp.z-Math.sin(th)*sd*(RAIL_D+1.6)),
+          new THREE.Vector3(ep.x,ep.y+0.8,ep.z)]);
+        buildGroup.add(new THREE.Line(geo,cableMat));
+      }
+    });
+  });
+  /* --- トンネル風アーチ区間（frac 0.58〜0.66） --- */
+  var tunnelMat=new THREE.MeshStandardMaterial({ color:0x6d7c86, roughness:0.9,
+    side:THREE.DoubleSide });
+  for(var tf=0.58;tf<=0.66;tf+=0.008){
+    var tp2=at(tf,0);
+    var arch=new THREE.Mesh(new THREE.TorusGeometry(RAIL_D+2.6,0.85,8,18,Math.PI),tunnelMat);
+    arch.position.set(tp2.x,tp2.y-0.4,tp2.z);
+    arch.rotation.y=headAt(tf)+Math.PI/2;
+    arch.castShadow=true; buildGroup.add(arch);
+  }
+  /* トンネル内照明 */
+  for(var lf=0.585;lf<=0.66;lf+=0.012){
+    var lp=at(lf,0);
+    var lamp=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.18,0.5),
+      new THREE.MeshBasicMaterial({ color:0xfff2b0 }));
+    lamp.position.set(lp.x,lp.y+RAIL_D+1.4,lp.z);
+    lamp.rotation.y=headAt(lf);
+    buildGroup.add(lamp);
+  }
+  /* --- 山岳ゲート（frac 0.80）+ 海岸の灯台（frac 0.12） --- */
+  [0.80,0.47].forEach(function(frac){
+    var gp=at(frac,0), gh=headAt(frac);
+    var gate=new THREE.Group();
+    [-1,1].forEach(function(sd){
+      var pil=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.7,11,10),
+        new THREE.MeshStandardMaterial({ color:0xb03a2e, roughness:0.6 }));
+      pil.position.set(sd*(RAIL_D+1.4),5.5,0); pil.castShadow=true; gate.add(pil);
+    });
+    var top=new THREE.Mesh(new THREE.BoxGeometry((RAIL_D+1.4)*2+2,1.1,0.9),
+      new THREE.MeshStandardMaterial({ color:0xb03a2e, roughness:0.6 }));
+    top.position.y=11.2; gate.add(top);
+    var top2=new THREE.Mesh(new THREE.BoxGeometry((RAIL_D+1.4)*2-1,0.8,0.8),
+      new THREE.MeshStandardMaterial({ color:0x8e2f25, roughness:0.6 }));
+    top2.position.y=9.4; gate.add(top2);
+    gate.position.set(gp.x,gp.y,gp.z); gate.rotation.y=gh;
+    buildGroup.add(gate);
+  });
+  var lhp=at(0.12,55);
+  var lighthouse=new THREE.Group();
+  for(var ls=0;ls<5;ls++){
+    var seg=new THREE.Mesh(new THREE.CylinderGeometry(3.4-ls*0.32,3.7-ls*0.32,5.4,14),
+      new THREE.MeshStandardMaterial({ color:ls%2?0xd23b2e:0xf6f7f8, roughness:0.6 }));
+    seg.position.y=2.7+ls*5.4; seg.castShadow=true; lighthouse.add(seg);
+  }
+  var lampRoom=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,3,12),
+    new THREE.MeshBasicMaterial({ color:0xfff2b0 }));
+  lampRoom.position.y=28.6; lighthouse.add(lampRoom);
+  var roof=new THREE.Mesh(new THREE.ConeGeometry(2.9,3.2,12),
+    new THREE.MeshStandardMaterial({ color:0x37474f, roughness:0.6 }));
+  roof.position.y=31.6; lighthouse.add(roof);
+  lighthouse.position.set(lhp.x,0,lhp.z);
+  buildGroup.add(lighthouse);
+  /* --- ロングストレート（南辺 約740m）: フラッグ列+中間ガントリー --- */
+  var flagCols=[0xd23b2e,0xffd54f,0x1e88e5,0x43a047,0xec407a];
+  for(var ff=0.015;ff<=0.205;ff+=0.011){
+    [-1,1].forEach(function(sd,si){
+      var fp=at(ff,sd*(RAIL_D+3.2));
+      var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,7.5,6),pillarMat);
+      pole.position.set(fp.x,fp.y+3.75,fp.z); buildGroup.add(pole);
+      var flag=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.5),
+        new THREE.MeshBasicMaterial({ color:flagCols[(Math.round(ff*1000)+si)%5],
+          side:THREE.DoubleSide }));
+      flag.position.set(fp.x+Math.cos(headAt(ff))*sd*1.2,fp.y+6.6,fp.z-Math.sin(headAt(ff))*sd*1.2);
+      flag.rotation.y=headAt(ff);
+      buildGroup.add(flag);
+    });
+  }
+  [0.07,0.145].forEach(function(frac){
+    var gp2=at(frac,0), gh2=headAt(frac);
+    var gantry=new THREE.Group();
+    [-1,1].forEach(function(sd){
+      var pil=new THREE.Mesh(new THREE.BoxGeometry(0.8,9,0.8),pillarMat);
+      pil.position.set(sd*(RAIL_D+1),4.5,0); pil.castShadow=true; gantry.add(pil);
+    });
+    var c2=document.createElement('canvas'); c2.width=1024; c2.height=110;
+    var g2=c2.getContext('2d');
+    g2.fillStyle='#6a1b9a'; g2.fillRect(0,0,1024,110);
+    g2.fillStyle='#fff'; g2.font='900 58px sans-serif';
+    g2.textAlign='center'; g2.textBaseline='middle';
+    g2.fillText('💨 LONG STRAIGHT 💨',512,58);
+    var tex2=new THREE.CanvasTexture(c2); tex2.encoding=THREE.sRGBEncoding;
+    var banner=new THREE.Mesh(new THREE.BoxGeometry((RAIL_D+1)*2,2.2,0.45),
+      [pillarMat,pillarMat,pillarMat,pillarMat,
+       new THREE.MeshBasicMaterial({map:tex2}),new THREE.MeshBasicMaterial({map:tex2})]);
+    banner.position.y=8.6; gantry.add(banner);
+    gantry.position.set(gp2.x,gp2.y,gp2.z); gantry.rotation.y=gh2;
+    buildGroup.add(gantry);
+  });
+  /* 距離標識（1km/2km/3km） */
+  [0.30,0.61,0.91].forEach(function(frac,i){
+    var sp=at(frac,RAIL_D+4.5);
+    var c=document.createElement('canvas'); c.width=256; c.height=256;
+    var g=c.getContext('2d');
+    g.fillStyle='#10204a'; g.fillRect(0,0,256,256);
+    g.strokeStyle='#ffd54f'; g.lineWidth=10; g.strokeRect(10,10,236,236);
+    g.fillStyle='#fff'; g.font='900 92px sans-serif';
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillText((i+1)+'km',128,118);
+    g.font='700 44px sans-serif'; g.fillText('LONG GP',128,196);
+    var tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+    var board=new THREE.Mesh(new THREE.BoxGeometry(6.5,6.5,0.35),
+      [pillarMat,pillarMat,pillarMat,pillarMat,
+       new THREE.MeshBasicMaterial({map:tex}),new THREE.MeshBasicMaterial({map:tex})]);
+    board.position.set(sp.x,sp.y+4.2,sp.z);
+    board.rotation.y=headAt(frac);
+    board.castShadow=true; buildGroup.add(board);
+    registerShakeable('long',board);
+  });
+}
+
 /* コース構築と切替 */
 function initCourses(){
   COURSES.forEach(function(course){
-    track=computeTrack(course.ctrl);
+    N=course.samples||720;
+    track=computeTrack(course.ctrl, N);
     courseTracks[course.id]=track;
     buildGroup=new THREE.Group();
     courseGroups[course.id]=buildGroup;
     scene.add(buildGroup);
     activeCourse=course;
-    if(course.id==='circuit' || course.id==='figure8'){
+    if(course.id==='circuit' || course.id==='figure8' || course.id==='long'){
       var isFig8=(course.id==='figure8');
       buildCircuitRoad(isFig8); buildCircuitRails();
       buildCircuitTrees(course.id); buildCircuitScenery(course.id);
       if(isFig8) buildFigure8Bridge();
+      if(course.id==='long') buildLongExtras();
       courseColliders[course.id]=[];
     } else if(course.id==='forest') {
       buildForestGround(); buildForestRoad(); buildForestFence();
@@ -3118,6 +3317,7 @@ function activateCourse(id){
   courseId=id;
   activeCourse=COURSES.filter(function(c){ return c.id===id; })[0];
   track=courseTracks[id];
+  N=track.n||720;
   COURSES.forEach(function(c){
     if(courseGroups[c.id]) courseGroups[c.id].visible=(c.id===id);
   });
@@ -3186,7 +3386,7 @@ var CAR_TYPES = [
     aff:{circuit:1.02,forest:1.1,snow:1.05},
     stats:[0.58,0.82,0.9,0.8,0.4,1.0], bodyH:0.6, bodyW:1.9, len:4.3, spoiler:0.3, wheelR:0.37 }
 ];
-CAR_TYPES.forEach(function(t){ if(t.aff && t.aff.figure8===undefined) t.aff.figure8=t.aff.circuit; });
+CAR_TYPES.forEach(function(t){ if(t.aff && t.aff.figure8===undefined) t.aff.figure8=t.aff.circuit; if(t.aff && t.aff.long===undefined) t.aff.long=t.aff.circuit; });
 var PLAYER_COLORS = [0xe53935,0x1e88e5,0xfdd835,0x43a047,0xfb8c00,0x8e24aa,0xf5f5f5,0x212121];
 var EXTRA_COLORS = [
   { hex:0xffd700, name:'ゴールド', price:500 },
@@ -3220,296 +3420,705 @@ function carUnlocked(type){
 }
 
 
+/* ================= 車両モデリング（v16 大幅刷新） =================
+   横プロファイル押し出しで車種ごとのシルエットを作り、近距離でも
+   それらしく見えるディテールを画質設定に応じて段階的に付ける。
+   low=シルエット+主要部のみ / mid=+造形ディテール / high以上=+細部 */
+var _carGeoCache={}, _carTexCache={};
+function carGeo(key, make){
+  if(!_carGeoCache[key]) _carGeoCache[key]=make();
+  return _carGeoCache[key];
+}
+function carTextTexture(text, bg, fg){
+  var key=text+'|'+bg+'|'+fg;
+  if(_carTexCache[key]) return _carTexCache[key];
+  var c=document.createElement('canvas'); c.width=256; c.height=96;
+  var g=c.getContext('2d');
+  g.fillStyle=bg; g.fillRect(0,0,256,96);
+  g.fillStyle=fg; g.font='900 52px sans-serif';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(text,128,52);
+  var tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  _carTexCache[key]=tex; return tex;
+}
+function carCarbonTexture(){
+  if(_carTexCache.carbon) return _carTexCache.carbon;
+  var tex=canvasTexture(128,128,function(g,w,h){
+    g.fillStyle='#15181c'; g.fillRect(0,0,w,h);
+    for(var y=0;y<8;y++)for(var x=0;x<8;x++){
+      g.fillStyle=((x+y)%2)?'#232830':'#0d0f12';
+      g.fillRect(x*16,y*16,16,16);
+      g.fillStyle='rgba(255,255,255,.14)';
+      g.fillRect(x*16,y*16,16,3);
+    }
+  },[3,3]);
+  _carTexCache.carbon=tex; return tex;
+}
+function carFlakeTexture(){
+  if(_carTexCache.flake) return _carTexCache.flake;
+  var tex=canvasTexture(256,256,function(g,w,h){
+    g.fillStyle='#8a8a8a'; g.fillRect(0,0,w,h);
+    for(var i=0;i<5200;i++){
+      var v=110+Math.floor(Math.random()*110);
+      g.fillStyle='rgb('+v+','+v+','+v+')';
+      g.fillRect(Math.random()*w,Math.random()*h,1.6,1.6);
+    }
+  },[2,2]);
+  _carTexCache.flake=tex; return tex;
+}
+
 function buildCarMesh(type, colorHex, opts){
   opts=opts||{};
-  var car = new THREE.Group();
+  var car=new THREE.Group();
   var envMul=gfxEnvMul();
-  var bodyMat = new THREE.MeshPhysicalMaterial({ color:colorHex, metalness:0.72,
-    roughness:0.27, clearcoat:1, clearcoatRoughness:0.06,
-    envMapIntensity:2.2*envMul });
-  bodyMat.userData.envBase=2.2;
-  var darkMat = new THREE.MeshStandardMaterial({ color:0x1a2027, metalness:0.35, roughness:0.55 });
-  var glassMat = new THREE.MeshPhysicalMaterial({ color:0x142c3a, metalness:0.85,
-    roughness:0.06, clearcoat:1, clearcoatRoughness:0.04,
-    transparent:true, opacity:0.92, envMapIntensity:2.0*envMul });
-  glassMat.userData.envBase=2.0;
-  var whiteMat = new THREE.MeshStandardMaterial({ color:0xf5f5f5, metalness:0.2, roughness:0.4 });
-  var L=type.len, W=type.bodyW, H=type.bodyH, WR=type.wheelR||0.37;
-  var baseY=WR; // 車体の基準高さ（タイヤ半径）
-  function box(w,h,l,mat,x,y,z,rx){
-    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l), mat);
-    m.position.set(x,y,z); if(rx) m.rotation.x=rx;
-    m.castShadow=true; car.add(m); return m;
-  }
+  var detail=opts.detail!=null?opts.detail:
+    (settings.quality==='low'?1:((settings.quality==='ultra'||settings.quality==='god')?3:2));
   var shape=type.shape||'sport';
-  if(shape==='bus'){
-    box(W,H,L,bodyMat,0,baseY+H/2,0);
-    box(W*0.94,H*0.34,0.1,glassMat,0,baseY+H*0.72,L/2+0.02);
-    for(var wi=0;wi<5;wi++){
-      box(0.08,H*0.3,0.95,glassMat,-W/2-0.02,baseY+H*0.72,L/2-1.1-wi*1.25);
-      box(0.08,H*0.3,0.95,glassMat, W/2+0.02,baseY+H*0.72,L/2-1.1-wi*1.25);
+  var L=type.len, W=type.bodyW, WR=type.wheelR||0.37;
+  /* 車種ごとの実寸感（全高・車高・ホイールベース比） */
+  var DIM={
+    sport:{top:1.18,base:0.30,wb:0.66}, super:{top:1.08,base:0.24,wb:0.68},
+    rally:{top:1.42,base:0.34,wb:0.64}, kei:{top:1.72,base:0.30,wb:0.72},
+    formula:{top:0.98,base:0.22,wb:0.72}, monster:{top:2.35,base:1.18,wb:0.64},
+    pickup:{top:1.78,base:0.48,wb:0.66}, bus:{top:2.95,base:0.42,wb:0.68},
+    police:{top:1.42,base:0.32,wb:0.66}, taxi:{top:1.48,base:0.32,wb:0.65},
+    classic:{top:1.42,base:0.36,wb:0.66}, drift:{top:1.24,base:0.28,wb:0.66},
+    cat:{top:1.38,base:0.32,wb:0.64}
+  }[shape]||{top:1.3,base:0.32,wb:0.66};
+  var TOP=DIM.top, BASE=DIM.base;
+  var wheelZ=L*DIM.wb/2;
+  /* ---- マテリアル ---- */
+  var flake=detail>=2?carFlakeTexture():null;
+  var bodyMat=new THREE.MeshPhysicalMaterial({ color:colorHex, metalness:0.55,
+    roughness:0.32, roughnessMap:flake, clearcoat:1, clearcoatRoughness:0.07,
+    envMapIntensity:2.1*envMul });
+  bodyMat.userData.envBase=2.1;
+  var darkMat=new THREE.MeshStandardMaterial({ color:0x171c22, metalness:0.35, roughness:0.58 });
+  var trimMat=new THREE.MeshStandardMaterial({ color:0x232a31, metalness:0.2, roughness:0.72 });
+  var glassMat=new THREE.MeshPhysicalMaterial({ color:0x10262f, metalness:0.9,
+    roughness:0.05, clearcoat:1, clearcoatRoughness:0.03,
+    transparent:true, opacity:0.94, envMapIntensity:2.1*envMul });
+  glassMat.userData.envBase=2.1;
+  var chromeMat=new THREE.MeshStandardMaterial({ color:0xe8eef2, metalness:1,
+    roughness:0.13, envMapIntensity:1.9*envMul });
+  chromeMat.userData.envBase=1.9;
+  var whiteMat=new THREE.MeshStandardMaterial({ color:0xf6f7f8, metalness:0.15, roughness:0.38 });
+  var carbonMat=new THREE.MeshStandardMaterial({ map:detail>=2?carCarbonTexture():null,
+    color:0xffffff, metalness:0.45, roughness:0.42, envMapIntensity:1.1*envMul });
+  var redLensMat=new THREE.MeshBasicMaterial({ color:0xd81f26 });
+  var amberMat=new THREE.MeshBasicMaterial({ color:0xff9d1c });
+  var headMat=new THREE.MeshBasicMaterial({ color:0xfff6cf });
+  var pinkMat=new THREE.MeshStandardMaterial({ color:0xffa4c0, roughness:0.55 });
+  /* ---- ヘルパー ---- */
+  function add(mesh,x,y,z){ mesh.position.set(x,y,z); mesh.castShadow=true; car.add(mesh); return mesh; }
+  function box(w,h,l,mat,x,y,z,rx,ry,rz){
+    var key='b'+[w,h,l].map(function(v){return v.toFixed(3);}).join('_');
+    var m=new THREE.Mesh(carGeo(key,function(){ return new THREE.BoxGeometry(w,h,l); }),mat);
+    if(rx)m.rotation.x=rx; if(ry)m.rotation.y=ry; if(rz)m.rotation.z=rz;
+    return add(m,x,y,z);
+  }
+  function cyl(r1,r2,len,mat,x,y,z,rx,ry,rz,seg){
+    seg=seg||(detail>=2?16:10);
+    var key='c'+[r1,r2,len,seg].map(function(v){return (+v).toFixed(3);}).join('_');
+    var m=new THREE.Mesh(carGeo(key,function(){ return new THREE.CylinderGeometry(r1,r2,len,seg); }),mat);
+    if(rx)m.rotation.x=rx; if(ry)m.rotation.y=ry; if(rz)m.rotation.z=rz;
+    return add(m,x,y,z);
+  }
+  function sph(r,mat,x,y,z,sx,sy,sz){
+    var m=new THREE.Mesh(carGeo('s'+r.toFixed(3)+(detail>=2?'h':'l'),function(){
+      return new THREE.SphereGeometry(r,detail>=2?18:10,detail>=2?12:8); }),mat);
+    m.scale.set(sx||1,sy||1,sz||1);
+    return add(m,x,y,z);
+  }
+  /* 横プロファイル（[z,y]の列、前=+z）を幅方向に押し出す */
+  function profile(pts,width,mat,bevel){
+    bevel=bevel==null?0.045:bevel;
+    var key='p'+width.toFixed(3)+'_'+bevel+'_'+pts.map(function(p){
+      return p[0].toFixed(2)+','+p[1].toFixed(2); }).join(';');
+    var geo=carGeo(key,function(){
+      var s=new THREE.Shape();
+      pts.forEach(function(p,i){ if(i===0)s.moveTo(p[0],p[1]); else s.lineTo(p[0],p[1]); });
+      s.closePath();
+      var g=new THREE.ExtrudeGeometry(s,{ depth:Math.max(0.05,width-bevel*2),
+        bevelEnabled:bevel>0, bevelThickness:bevel, bevelSize:bevel*0.85,
+        bevelSegments:detail>=2?2:1, steps:1 });
+      return g;
+    });
+    var m=new THREE.Mesh(geo,mat);
+    m.rotation.y=-Math.PI/2;         // shapeのx(前方)→worldの+z、押し出し→-x
+    m.position.x=width/2-bevel;
+    m.castShadow=true; m.receiveShadow=true;
+    car.add(m); return m;
+  }
+  function plate(z,y,flip){
+    if(detail<2) return;
+    var tex=carTextTexture('RACE GP','#f8fafc','#17365d');
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.23),
+      new THREE.MeshBasicMaterial({ map:tex }));
+    m.position.set(0,y,z); if(flip)m.rotation.y=Math.PI;
+    car.add(m);
+  }
+  function roundLight(x,y,z,r,mat,ring){
+    cyl(r,r,0.07,mat,x,y,z,Math.PI/2);
+    if(ring&&detail>=2){
+      var t=new THREE.Mesh(new THREE.TorusGeometry(r*1.12,r*0.22,8,20),chromeMat);
+      t.position.set(x,y,z+0.03); car.add(t);
     }
-    box(W*0.9,0.16,L*0.96,whiteMat,0,baseY+H+0.06,0);
-    box(W*0.96,0.22,L*0.98,whiteMat,0,baseY+H*0.32,0);
-  } else if(shape==='formula'){
-    box(W*0.55,H,L*0.82,bodyMat,0,baseY+H/2,-L*0.04);
-    box(W*0.34,H*0.6,L*0.42,bodyMat,0,baseY+H*0.3,L*0.36,0.06); // 長いノーズ
-    box(W*1.25,0.09,0.7,darkMat,0,baseY+0.14,L/2-0.2);          // フロントウイング
-    box(W*0.5,0.42,L*0.3,glassMat,0,baseY+H+0.18,-L*0.08);      // コックピット
-    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.06,8,18), darkMat);
-    halo.rotation.x=Math.PI/2.4; halo.position.set(0,baseY+H+0.42,L*0.02); car.add(halo);
-    box(W*0.16,0.5,L*0.3,bodyMat,0,baseY+H+0.32,-L*0.3);        // エンジンカバー
-  } else if(shape==='kei'){
-    box(W,H,L,bodyMat,0,baseY+H/2,0);
-    box(W*0.9,H*0.42,0.1,glassMat,0,baseY+H*0.74,L/2+0.02);
-    box(W*0.92,0.12,L*0.9,whiteMat,0,baseY+H+0.05,0);
-    box(W*0.8,H*0.3,0.08,glassMat,0,baseY+H*0.72,-L/2-0.02);
-  } else if(shape==='pickup' || shape==='monster'){
-    var lift=shape==='monster'?0.55:0.18;
-    box(W,H,L,bodyMat,0,baseY+lift+H/2,0);
-    box(W*0.86,0.62,L*0.34,glassMat,0,baseY+lift+H+0.3,L*0.16);
-    box(W*0.9,0.1,L*0.36,bodyMat,0,baseY+lift+H+0.64,L*0.16);
-    // 荷台の壁
-    box(0.1,0.5,L*0.42,bodyMat,-W/2+0.08,baseY+lift+H+0.2,-L*0.26);
-    box(0.1,0.5,L*0.42,bodyMat, W/2-0.08,baseY+lift+H+0.2,-L*0.26);
-    box(W,0.5,0.1,bodyMat,0,baseY+lift+H+0.2,-L/2+0.06);
-    box(W*0.92,H*0.5,L*0.24,bodyMat,0,baseY+lift+H*0.3,L*0.44,0.05);
-    if(shape==='monster'){
-      // ロールバー＋ライトバー
-      [-0.6,0.6].forEach(function(off){
-        var bar=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,1.1,8), darkMat);
-        bar.position.set(off*W*0.62,baseY+lift+H+0.55,-L*0.05);
-        bar.rotation.x=0.35; car.add(bar);
+  }
+  function doorLines(zs,y0,y1){
+    if(detail<2) return;
+    [-1,1].forEach(function(sd){
+      zs.forEach(function(z){
+        box(0.025,y1-y0,0.035,darkMat,sd*(W/2+0.012),(y0+y1)/2,z);
       });
-      box(W*0.7,0.14,0.14,darkMat,0,baseY+lift+H+0.78,L*0.3);
-      for(var li=-2;li<=2;li++)
-        box(0.2,0.2,0.08,new THREE.MeshBasicMaterial({color:0xfff9c4}),
-            li*W*0.16,baseY+lift+H+0.78,L*0.3+0.1);
+      box(0.03,0.05,0.34,chromeMat,sd*(W/2+0.03),y1-0.14,zs[0]-0.42); // ドアハンドル
+    });
+  }
+  function mirrors(y,z,big){
+    [-1,1].forEach(function(sd){
+      box(0.2,0.045,0.045,darkMat,sd*(W/2+0.08),y,z);
+      var m=box(big?0.1:0.09,big?0.34:0.19,big?0.22:0.3,bodyMat,sd*(W/2+0.22),y+(big?-0.05:0.02),z);
+      m.rotation.y=sd*0.18;
+      if(detail>=2) box(0.02,big?0.28:0.14,big?0.17:0.24,chromeMat,
+        sd*(W/2+0.275),y+(big?-0.05:0.02),z-0.01);
+    });
+  }
+  function archDiscs(wzList){
+    /* ホイールアーチの影（黒円盤）でタイヤが埋まって見えないように */
+    var geo=carGeo('arch'+WR.toFixed(3),function(){
+      return new THREE.CircleGeometry(WR*1.22,detail>=2?24:14); });
+    [-1,1].forEach(function(sd){
+      wzList.forEach(function(z){
+        var m=new THREE.Mesh(geo,darkMat);
+        m.position.set(sd*(W/2+0.015),WR,z);
+        m.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
+        car.add(m);
+      });
+    });
+  }
+  var exhaustX=W*0.3, exhaustY=BASE*0.75;
+  /* ================= 車種別ボディ ================= */
+  if(shape==='kei'){
+    /* 軽自動車: 背の高い箱型、短いボンネット、ほぼ垂直の前後面 */
+    profile([[-L/2+0.06,BASE],[-L/2+0.02,TOP-0.34],[-L/2+0.14,TOP-0.06],
+      [-L/2+0.42,TOP],[L/2-0.62,TOP],[L/2-0.34,TOP-0.1],[L/2-0.14,1.06],
+      [L/2-0.02,0.92],[L/2,BASE+0.1],[L/2-0.1,BASE]],W,bodyMat,0.05);
+    /* 大きなガラス面（フロント/サイド/リア） */
+    profile([[L/2-0.6,TOP-0.05],[L/2-0.36,TOP-0.13],[L/2-0.18,1.1],
+      [L/2-0.52,1.08]],W*0.86,glassMat,0.02);
+    [-1,1].forEach(function(sd){
+      box(0.04,0.62,L*0.34,glassMat,sd*(W/2+0.01),TOP-0.42,L*0.16);
+      box(0.04,0.58,L*0.3,glassMat,sd*(W/2+0.01),TOP-0.44,-L*0.24);
+      box(0.05,0.66,0.09,bodyMat,sd*(W/2+0.02),TOP-0.42,-L*0.02);   // Bピラー
+      if(detail>=2){
+        box(0.03,0.035,L*0.42,darkMat,sd*(W/2+0.02),1.02,-L*0.2);  // スライドドアレール
+        box(0.04,0.3,L*0.9,trimMat,sd*(W/2+0.01),BASE+0.12,0);      // 下部プロテクター
+      }
+    });
+    box(W*0.8,0.6,0.05,glassMat,0,TOP-0.42,-L/2-0.01);
+    box(W*0.94,0.07,L*0.86,whiteMat,0,TOP+0.03,-0.06);              // 白ルーフ
+    if(detail>=3){ [-1,1].forEach(function(sd){                       // ルーフレール
+      cyl(0.03,0.03,L*0.62,chromeMat,sd*W*0.34,TOP+0.12,-0.06,Math.PI/2); }); }
+    /* 前面: 大きな丸目+小さなグリル+バンパー */
+    [-1,1].forEach(function(sd){
+      roundLight(sd*W*0.3,0.88,L/2+0.03,0.17,headMat,true);
+      box(0.2,0.09,0.05,amberMat,sd*W*0.42,0.62,L/2+0.03);
+      box(0.24,0.3,0.06,redLensMat,sd*W*0.36,0.95,-L/2-0.03);
+    });
+    box(W*0.44,0.2,0.06,darkMat,0,0.66,L/2+0.03);
+    box(W*0.98,0.24,0.14,trimMat,0,BASE+0.1,L/2+0.02);
+    box(W*0.98,0.24,0.14,trimMat,0,BASE+0.1,-L/2-0.02);
+    doorLines([L*0.3,-L*0.05],0.42,1.12);
+    mirrors(TOP-0.55,L*0.34,false);
+    plate(L/2+0.1,0.48,false); plate(-L/2-0.1,0.55,true);
+    archDiscs([wheelZ,-wheelZ]);
+  }
+  else if(shape==='bus'){
+    /* バス: 大きく長く、窓が並ぶ箱型 */
+    profile([[-L/2+0.08,BASE],[-L/2+0.04,TOP-0.5],[-L/2+0.3,TOP-0.08],
+      [-L/2+0.8,TOP],[L/2-0.7,TOP],[L/2-0.28,TOP-0.14],[L/2-0.06,TOP-0.62],
+      [L/2,0.95],[L/2,BASE+0.12],[L/2-0.12,BASE]],W,bodyMat,0.06);
+    box(W*0.9,0.85,0.06,glassMat,0,TOP-0.72,L/2+0.01);               // 大型フロントガラス
+    box(W*0.72,0.34,0.07,darkMat,0,TOP-0.2,L/2+0.01);                // 行き先表示
+    if(detail>=2){
+      var dest=new THREE.Mesh(new THREE.PlaneGeometry(W*0.68,0.3),
+        new THREE.MeshBasicMaterial({ map:carTextTexture('RACE GP 行','#101418','#ffb020') }));
+      dest.position.set(0,TOP-0.2,L/2+0.055); car.add(dest);
     }
-  } else {
-    // 通常系（sport/super/rally/police/taxi/classic/drift/cat）
-    box(W,H,L,bodyMat,0,baseY+H/2,0);
-    box(W*0.92,H*0.55,L*0.3,bodyMat,0,baseY+H*0.28,L*0.42,0.1);
-    var cabinH=shape==='classic'?0.62:0.52;
-    box(W*0.72,cabinH,L*0.42,glassMat,0,baseY+H+cabinH/2-0.02,-L*0.04);
-    box(W*0.76,0.09,L*0.4,bodyMat,0,baseY+H+cabinH+0.03,-L*0.04);
-    box(W*0.3,0.04,L*0.98,whiteMat,0,baseY+H+0.02,0);
-    if(shape==='classic'){
+    [-1,1].forEach(function(sd){
+      for(var wi=0;wi<6;wi++){
+        box(0.05,0.72,0.86,glassMat,sd*(W/2+0.01),TOP-0.78,L/2-1.15-wi*1.02);
+      }
+      box(0.04,0.3,L*0.94,whiteMat,sd*(W/2+0.01),1.28,0);           // 帯ライン
+      if(detail>=2) box(0.04,0.1,L*0.94,chromeMat,sd*(W/2+0.01),0.98,0);
+    });
+    /* 乗降ドア（右側前方） */
+    box(0.05,1.7,0.95,glassMat,W/2+0.015,1.35,L/2-0.62);
+    box(0.06,1.7,0.06,darkMat,W/2+0.02,1.35,L/2-0.62);
+    box(W*0.92,0.1,L*0.9,whiteMat,0,TOP+0.04,0);                     // 白ルーフ
+    if(detail>=2) box(W*0.5,0.22,L*0.4,trimMat,0,TOP+0.16,-0.4);    // エアコン
+    [-1,1].forEach(function(sd){
+      box(0.44,0.24,0.07,headMat,sd*W*0.34,0.78,L/2+0.03);
+      box(0.2,0.14,0.07,amberMat,sd*W*0.46,0.78,L/2+0.03);
+      box(0.26,0.62,0.07,redLensMat,sd*W*0.4,1.25,-L/2-0.03);
+      box(0.26,0.2,0.07,amberMat,sd*W*0.4,1.68,-L/2-0.03);
+    });
+    box(W*0.5,0.34,0.06,darkMat,0,0.72,L/2+0.02);                    // グリル
+    box(W*0.98,0.3,0.16,trimMat,0,BASE+0.12,L/2+0.02);
+    box(W*0.98,0.3,0.16,trimMat,0,BASE+0.12,-L/2-0.02);
+    box(W*0.8,0.7,0.05,glassMat,0,TOP-0.8,-L/2-0.01);
+    mirrors(TOP-0.62,L/2-0.28,true);
+    plate(L/2+0.11,0.52,false); plate(-L/2-0.11,0.6,true);
+    archDiscs([wheelZ,-wheelZ]);
+    exhaustX=-W*0.34;
+  }
+  else if(shape==='formula'){
+    /* F1: 低いノーズ、剥き出しタイヤ、大きな前後ウィング */
+    profile([[-L/2+0.5,BASE],[-L/2+0.42,0.72],[-L/2+1.1,0.78],[-0.7,TOP-0.08],
+      [0.1,TOP-0.16],[0.9,0.62],[L/2-0.55,0.42],[L/2-0.08,0.34],
+      [L/2-0.05,BASE+0.08],[L/2-0.7,BASE]],W*0.52,bodyMat,0.04);
+    /* サイドポッド */
+    [-1,1].forEach(function(sd){
+      profile([[-L/2+0.75,BASE+0.02],[-L/2+0.8,0.62],[-0.2,0.66],[0.85,0.5],
+        [1.15,BASE+0.06]],W*0.3,bodyMat,0.05).position.x=sd*W*0.31+(W*0.3)/2-0.04;
+      box(0.06,0.3,0.7,darkMat,sd*W*0.47,0.5,0.72);                  // ラジエーター入口
+      if(detail>=2) box(0.04,0.05,1.5,carbonMat,sd*W*0.5,0.68,-0.5); // バージボード風
+    });
+    /* コックピット+ドライバーヘルメット+halo */
+    box(W*0.34,0.3,1.15,darkMat,0,TOP-0.12,-0.15);
+    sph(0.21,whiteMat,0,TOP+0.02,-0.28,1,1.05,1.1);
+    box(0.3,0.11,0.05,darkMat,0,TOP+0.05,-0.08);                     // バイザー
+    var halo=new THREE.Mesh(new THREE.TorusGeometry(0.44,0.05,8,detail>=2?22:12),carbonMat);
+    halo.rotation.x=Math.PI/2.25; halo.position.set(0,TOP+0.1,0.02);
+    halo.castShadow=true; car.add(halo);
+    cyl(0.04,0.04,0.5,carbonMat,0,TOP-0.05,0.42,0.5);
+    /* エアボックス+シャークフィン */
+    profile([[-L/2+0.85,0.72],[-L/2+0.95,TOP+0.22],[-0.95,TOP+0.2],
+      [-0.62,TOP-0.05],[-1.3,0.7]],0.3,bodyMat,0.03);
+    box(0.34,0.2,0.1,darkMat,0,TOP+0.12,-0.78);                      // 吸気口
+    if(detail>=2) profile([[-L/2+0.7,0.78],[-L/2+0.85,1.02],[-1.0,TOP+0.16],
+      [-1.15,0.8]],0.06,bodyMat,0.01);
+    /* フロントウィング（多段+エンドプレート） */
+    box(W*1.28,0.06,0.62,carbonMat,0,0.16,L/2-0.28);
+    box(W*1.2,0.05,0.4,carbonMat,0,0.26,L/2-0.42,0.22);
+    if(detail>=2) box(W*1.05,0.045,0.28,carbonMat,0,0.35,L/2-0.52,0.4);
+    [-1,1].forEach(function(sd){
+      box(0.05,0.34,0.72,carbonMat,sd*W*0.64,0.3,L/2-0.3);
+      box(0.05,0.5,0.9,carbonMat,sd*W*0.34,0.98,-L/2+0.32);          // リアウィング翼端板
+    });
+    /* リアウィング（大型2段）+ビームウィング+ディフューザー */
+    box(W*0.72,0.07,0.5,carbonMat,0,1.12,-L/2+0.3,0.28);
+    box(W*0.72,0.06,0.42,carbonMat,0,1.3,-L/2+0.18,0.42);
+    box(0.12,0.62,0.34,carbonMat,0,0.82,-L/2+0.42);
+    box(W*0.55,0.05,0.3,carbonMat,0,0.62,-L/2+0.3,0.3);
+    box(W*0.62,0.3,0.55,carbonMat,0,0.32,-L/2+0.28,0.35);
+    if(detail>=3){ for(var df=-2;df<=2;df++)
+      box(0.04,0.34,0.5,carbonMat,df*W*0.13,0.34,-L/2+0.26,0.35); }
+    box(0.16,0.3,0.06,redLensMat,0,0.78,-L/2-0.02);                  // レインライト
+    exhaustX=0; exhaustY=0.72;
+    cyl(0.09,0.1,0.3,chromeMat,0,0.72,-L/2+0.05,Math.PI/2);
+  }
+  else if(shape==='monster' || shape==='pickup'){
+    var monster=shape==='monster';
+    /* フレーム+サスペンション（モンスターは露出） */
+    if(monster){
+      box(W*0.62,0.22,L*0.72,darkMat,0,0.78,0);
       [-1,1].forEach(function(sd){
-        [1,-1].forEach(function(fb){
-          var fender=new THREE.Mesh(new THREE.SphereGeometry(WR*1.25,12,8), bodyMat);
-          fender.scale.set(0.55,0.75,1.25);
-          fender.position.set(sd*(W/2-0.02),baseY+0.1,fb*(L/2-0.9));
-          fender.castShadow=true; car.add(fender);
+        [wheelZ,-wheelZ].forEach(function(z){
+          cyl(0.06,0.06,W*0.42,chromeMat,sd*W*0.3,0.72,z,0,0,Math.PI/2);
+          cyl(0.09,0.09,0.62,redLensMat,sd*W*0.24,0.95,z+(z>0?-0.25:0.25),0.5*(z>0?1:-1));
         });
       });
-      var grille=box(W*0.5,H*0.7,0.1,new THREE.MeshStandardMaterial({color:0xcfd8dc}),
-                     0,baseY+H*0.45,L/2+0.03);
-      grille.castShadow=false;
+      box(W*0.5,0.34,1.1,darkMat,0,0.62,0.2);                        // エンジン/ミッション
     }
-    if(shape==='police'){
-      box(W*1.01,H*0.42,L*0.55,whiteMat,0,baseY+H*0.55,-L*0.05);
-      box(W*0.62,0.16,0.34,darkMat,0,baseY+H+cabinH+0.16,-L*0.04);
-      box(W*0.3,0.2,0.36,new THREE.MeshBasicMaterial({color:0xff2222}),
-          -W*0.16,baseY+H+cabinH+0.18,-L*0.04);
-      box(W*0.3,0.2,0.36,new THREE.MeshBasicMaterial({color:0x2266ff}),
-          W*0.16,baseY+H+cabinH+0.18,-L*0.04);
-    }
-    if(shape==='taxi'){
-      box(0.72,0.3,0.34,new THREE.MeshBasicMaterial({color:0xfff9c4}),
-          0,baseY+H+cabinH+0.22,-L*0.04);
-      for(var ci2=0;ci2<8;ci2++)
-        box(W*0.13,0.16,0.05,ci2%2?whiteMat:darkMat,
-            -W*0.44+ci2*W*0.126,baseY+H*0.3,L/2+0.03);
-    }
-    if(shape==='cat'){
-      var earMat=bodyMat, innerMat=new THREE.MeshStandardMaterial({color:0xffa4c0});
+    /* キャブ+荷台 */
+    profile([[-L/2+0.05,BASE],[-L/2+0.05,BASE+0.62],[-L*0.08,BASE+0.62],
+      [-L*0.06,TOP-0.06],[L*0.1,TOP],[L*0.3,TOP-0.04],[L*0.4,BASE+0.78],
+      [L/2-0.22,BASE+0.72],[L/2-0.04,BASE+0.5],[L/2,BASE+0.14],
+      [L/2-0.08,BASE]],W,bodyMat,0.05);
+    /* 荷台の内側（暗い床+壁） */
+    box(W*0.84,0.06,L*0.36,darkMat,0,BASE+0.64,-L*0.29);
+    [-1,1].forEach(function(sd){
+      box(0.07,0.34,L*0.4,bodyMat,sd*(W/2-0.04),BASE+0.78,-L*0.29);
+      box(0.04,0.52,L*0.26,glassMat,sd*(W/2+0.01),TOP-0.36,L*0.13);
+      if(detail>=2) box(0.16,0.08,L*0.34,trimMat,sd*(W/2+0.06),BASE-0.02,L*0.14); // サイドステップ
+    });
+    box(W,0.34,0.08,bodyMat,0,BASE+0.78,-L/2+0.05);                  // テールゲート
+    profile([[L*0.28,TOP-0.05],[L*0.38,BASE+0.82],[L*0.14,BASE+0.8],
+      [L*0.1,TOP-0.06]],W*0.82,glassMat,0.02);                       // フロントガラス
+    box(W*0.8,0.46,0.05,glassMat,0,TOP-0.34,-L*0.075);
+    /* 大型グリル+バンパー+ライト */
+    box(W*0.72,0.44,0.08,darkMat,0,BASE+0.48,L/2+0.02);
+    if(detail>=2){ for(var gb=0;gb<3;gb++)
+      box(W*0.68,0.07,0.04,chromeMat,0,BASE+0.34+gb*0.15,L/2+0.07); }
+    [-1,1].forEach(function(sd){
+      box(0.4,0.24,0.07,headMat,sd*W*0.38,BASE+0.55,L/2+0.03);
+      box(0.24,0.5,0.07,redLensMat,sd*W*0.42,BASE+0.55,-L/2-0.03);
+    });
+    box(W*1.0,0.26,0.18,chromeMat,0,BASE+0.1,L/2+0.05);
+    box(W*1.0,0.26,0.18,chromeMat,0,BASE+0.1,-L/2-0.05);
+    if(monster){
+      /* ロールバー+ライトバー */
       [-1,1].forEach(function(sd){
-        var ear=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.72,4), earMat);
-        ear.position.set(sd*W*0.3,baseY+H+cabinH+0.36,L*0.1);
-        ear.rotation.y=Math.PI/4; ear.castShadow=true; car.add(ear);
-        var inner=new THREE.Mesh(new THREE.ConeGeometry(0.18,0.42,4), innerMat);
-        inner.position.set(sd*W*0.3,baseY+H+cabinH+0.3,L*0.1+0.14);
-        inner.rotation.y=Math.PI/4; car.add(inner);
-        // 目
-        var eye=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),
-          new THREE.MeshBasicMaterial({color:0x212121}));
-        eye.position.set(sd*W*0.28,baseY+H*0.72,L/2+0.06); car.add(eye);
-        // ひげ
-        for(var whisk=0;whisk<3;whisk++){
-          var wh=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,0.85,4), whiteMat);
-          wh.rotation.z=Math.PI/2+(whisk-1)*0.22;
-          wh.position.set(sd*(W/2+0.32),baseY+H*0.42+(whisk-1)*0.09,L/2-0.15);
-          car.add(wh);
+        cyl(0.06,0.06,1.0,darkMat,sd*W*0.36,TOP-0.15,-L*0.14,0.42);
+      });
+      cyl(0.06,0.06,W*0.72,darkMat,0,TOP+0.24,-L*0.2,0,0,Math.PI/2);
+      box(W*0.72,0.13,0.13,darkMat,0,TOP+0.14,L*0.3);
+      for(var li=-2;li<=2;li++) roundLight(li*W*0.16,TOP+0.14,L*0.3+0.08,0.1,headMat,false);
+    } else if(detail>=2){
+      box(W*0.6,0.12,0.5,darkMat,0,BASE+0.72,-L*0.3);                // 荷台の荷物風
+    }
+    doorLines([L*0.3,-L*0.04],BASE+0.1,TOP-0.62);
+    mirrors(TOP-0.42,L*0.3,true);
+    plate(L/2+0.15,BASE+0.12,false); plate(-L/2-0.15,BASE+0.12,true);
+    archDiscs([wheelZ,-wheelZ]);
+    exhaustX=W*0.36;
+  }
+  else {
+    /* ===== 通常系: sport/super/rally/police/taxi/classic/drift/cat ===== */
+    var hoodY={sport:0.82,super:0.72,rally:0.95,police:0.92,taxi:0.95,
+               classic:0.98,drift:0.8,cat:0.9}[shape];
+    var noseY=hoodY-0.22;
+    profile([[-L/2+0.08,BASE],[-L/2+0.02,hoodY+0.08],[-L/2+0.34,hoodY+0.16],
+      [-L*0.18,hoodY+0.1],[L*0.24,hoodY],[L/2-0.42,noseY+0.08],
+      [L/2-0.06,noseY-0.06],[L/2,BASE+0.12],[L/2-0.1,BASE]],W,bodyMat,
+      shape==='classic'?0.09:0.06);
+    /* キャビン（ガラス）+ルーフ */
+    var cabFront=shape==='classic'?L*0.16:L*0.2;
+    var cabRear=shape==='super'?-L*0.3:-L*0.26;
+    profile([[cabRear,hoodY+0.02],[cabRear+0.34,TOP-0.05],[cabFront-0.42,TOP],
+      [cabFront+0.3,hoodY+0.04]],W*0.74,glassMat,0.05);
+    profile([[cabRear+0.3,TOP-0.07],[cabRear+0.42,TOP+0.02],[cabFront-0.4,TOP+0.03],
+      [cabFront-0.18,TOP-0.06]],W*0.68,bodyMat,0.03);
+    if(detail>=2){ /* A/Cピラー */
+      [-1,1].forEach(function(sd){
+        var pil=box(0.05,0.52,0.1,bodyMat,sd*W*0.37,(hoodY+TOP)/2,cabFront-0.02);
+        pil.rotation.x=0.62;
+        var pil2=box(0.05,0.5,0.12,bodyMat,sd*W*0.37,(hoodY+TOP)/2,cabRear+0.18);
+        pil2.rotation.x=-0.55;
+      });
+    }
+    /* フロント: グリル/インテーク/スプリッター */
+    if(shape==='classic'){
+      box(W*0.52,0.52,0.09,chromeMat,0,0.66,L/2+0.02);
+      if(detail>=2){ for(var gv=-3;gv<=3;gv++)
+        box(0.05,0.46,0.04,darkMat,gv*W*0.07,0.66,L/2+0.07); }
+      [-1,1].forEach(function(sd){
+        roundLight(sd*W*0.36,0.86,L/2+0.04,0.17,headMat,true);
+        box(0.18,0.1,0.06,amberMat,sd*W*0.36,0.58,L/2+0.04);
+        /* 丸いフェンダー+テールフィン */
+        sph(WR*1.28,bodyMat,sd*(W/2-0.05),WR+0.14,wheelZ,0.5,0.72,1.3);
+        sph(WR*1.28,bodyMat,sd*(W/2-0.05),WR+0.14,-wheelZ,0.5,0.72,1.3);
+        var fin=box(0.09,0.3,0.95,bodyMat,sd*(W/2-0.14),hoodY+0.22,-L/2+0.5);
+        fin.rotation.x=0.14;
+        box(0.14,0.16,0.07,redLensMat,sd*(W/2-0.14),hoodY+0.3,-L/2+0.02);
+      });
+      box(W*1.02,0.18,0.2,chromeMat,0,BASE+0.08,L/2+0.06);           // メッキバンパー
+      box(W*1.02,0.18,0.2,chromeMat,0,BASE+0.08,-L/2-0.06);
+      if(detail>=2) box(0.08,0.34,0.08,chromeMat,0,hoodY+0.12,L/2-0.3); // ボンネットマスコット
+    } else {
+      box(W*0.62,0.3,0.08,darkMat,0,BASE+0.24,L/2+0.01);             // 下部インテーク
+      if(shape==='sport'||shape==='drift'||shape==='rally')
+        box(W*0.4,0.16,0.07,darkMat,0,hoodY-0.14,L/2-0.06);          // 上部グリル
+      box(W*1.04,0.08,0.5,carbonMat,0,BASE-0.1,L/2-0.1);             // スプリッター
+      box(W*0.96,0.2,0.42,carbonMat,0,BASE-0.04,-L/2+0.08);          // ディフューザー
+      if(detail>=3){ for(var df2=-2;df2<=2;df2++)
+        box(0.04,0.22,0.36,carbonMat,df2*W*0.16,BASE-0.02,-L/2+0.04); }
+      [-1,1].forEach(function(sd){
+        /* 切れ長ヘッドライト */
+        var hl=box(0.52,0.15,0.09,darkMat,sd*W*0.31,hoodY-0.1,L/2-0.12);
+        hl.rotation.y=-sd*0.32;
+        var hl2=box(0.44,0.08,0.05,headMat,sd*W*0.31,hoodY-0.08,L/2-0.06);
+        hl2.rotation.y=-sd*0.32;
+        if(detail>=3) roundLight(sd*W*0.24,hoodY-0.1,L/2-0.02,0.055,headMat,false);
+        box(0.2,0.08,0.05,amberMat,sd*W*0.44,BASE+0.3,L/2-0.02);
+        /* サイドスカート+サイドインテーク(super/drift) */
+        box(0.09,0.2,L*0.5,carbonMat,sd*(W/2+0.02),BASE-0.02,-L*0.02);
+        if(shape==='super'||shape==='drift'){
+          var intake=box(0.06,0.34,0.85,darkMat,sd*(W/2+0.02),hoodY-0.16,-L*0.2);
+          intake.rotation.x=0.1;
+        }
+        if(shape==='drift'){ /* ワイドフェンダー（ボルト留め風） */
+          [wheelZ,-wheelZ].forEach(function(z){
+            sph(WR*1.42,bodyMat,sd*(W/2+0.02),WR+0.18,z,0.42,0.78,1.18);
+          });
+          if(detail>=2) box(0.05,0.06,0.3,redLensMat,sd*(W/2+0.06),BASE+0.16,L/2-0.3);
+        } else {
+          [wheelZ,-wheelZ].forEach(function(z){
+            sph(WR*1.3,bodyMat,sd*(W/2-0.04),WR+0.15,z,0.36,0.72,1.12);
+          });
         }
       });
-      // しっぽ（カーブする円柱3節＋先端球）
-      var tailMat=bodyMat;
-      var tx=0, ty=baseY+H+0.1, tz=-L/2-0.1;
-      for(var ts=0;ts<3;ts++){
-        var seg=new THREE.Mesh(new THREE.CylinderGeometry(0.13-ts*0.02,0.15-ts*0.02,0.75,8), tailMat);
-        seg.position.set(tx,ty+ts*0.52,tz-ts*0.34);
-        seg.rotation.x=0.65-ts*0.28; seg.castShadow=true; car.add(seg);
+      /* ボンネットの盛り上がり+ダクト */
+      if(shape==='sport'||shape==='super'||shape==='drift'||shape==='rally'){
+        box(W*0.5,0.09,L*0.28,bodyMat,0,hoodY+0.03,L*0.3);
+        if(detail>=2) box(W*0.28,0.05,L*0.15,darkMat,0,hoodY+0.09,L*0.3);
       }
-      var tailTip=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8), whiteMat);
-      tailTip.position.set(tx,ty+1.62,tz-0.95); car.add(tailTip);
-      // 肉球マーク
-      var paw=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,8),
-        new THREE.MeshBasicMaterial({color:0xffa4c0}));
-      paw.scale.set(1.25,0.35,1); paw.position.set(0,baseY+H+0.06,L*0.3); car.add(paw);
+      if(shape==='super'){ /* センターストライプ+エンジンフードのルーバー */
+        box(W*0.2,0.03,L*0.9,carbonMat,0,hoodY+0.1,0);
+        if(detail>=2){ for(var lv=0;lv<4;lv++)
+          box(W*0.44,0.035,0.12,darkMat,0,hoodY+0.13,-L*0.3-lv*0.18); }
+        exhaustX=0;
+      }
+    }
+    /* リアライト（車種別） */
+    if(shape!=='classic'){
+      if(shape==='sport'||shape==='super'||shape==='drift'){
+        box(W*0.82,0.11,0.06,redLensMat,0,hoodY+0.02,-L/2-0.02);     // 一文字テール
+        box(W*0.82,0.05,0.05,darkMat,0,hoodY+0.13,-L/2-0.02);
+      } else {
+        [-1,1].forEach(function(sd){
+          box(0.46,0.18,0.07,redLensMat,sd*W*0.3,hoodY,-L/2-0.02);
+          box(0.18,0.12,0.07,amberMat,sd*W*0.46,hoodY,-L/2-0.02);
+        });
+      }
+    }
+    doorLines([L*0.18,-L*0.24],BASE+0.12,hoodY+0.02);
+    mirrors(hoodY+0.3,cabFront-0.05,false);
+    plate(L/2+0.06,BASE+0.22,false); plate(-L/2-0.06,BASE+0.3,true);
+    archDiscs([wheelZ,-wheelZ]);
+    if(shape==='rally'){
+      /* ラリー: マッドフラップ、ルーフスポイラー、ライトポッド、スキッドプレート */
+      [-1,1].forEach(function(sd){
+        [wheelZ,-wheelZ].forEach(function(z){
+          box(0.34,0.42,0.05,darkMat,sd*(W/2-0.08),0.3,z-WR-0.12);
+        });
+      });
+      box(W*0.7,0.07,0.5,bodyMat,0,TOP+0.14,cabRear-0.12,0.3);
+      box(0.5,0.14,0.6,darkMat,0,TOP+0.08,cabFront-0.55);            // ルーフベント
+      box(W*0.66,0.3,0.18,darkMat,0,hoodY-0.02,L/2+0.06);            // ライトポッド
+      for(var lp=-1.5;lp<=1.5;lp++) roundLight(lp*W*0.17,hoodY-0.02,L/2+0.16,0.11,headMat,false);
+      box(W*0.8,0.06,0.7,chromeMat,0,BASE-0.14,L/2-0.3,0.18);        // スキッドプレート
+      if(detail>=2) box(0.06,0.4,0.06,darkMat,W*0.3,TOP+0.2,cabRear+0.2); // アンテナ
+    }
+    if(shape==='police'){
+      /* パトカー: 白黒ツートン、赤色灯、プッシュバー */
+      [-1,1].forEach(function(sd){
+        box(0.04,0.5,L*0.52,whiteMat,sd*(W/2+0.015),hoodY-0.22,-L*0.03);
+        box(0.04,0.12,L*0.52,darkMat,sd*(W/2+0.02),hoodY-0.52,-L*0.03);
+      });
+      box(W*0.7,0.05,L*0.3,whiteMat,0,hoodY+0.12,L*0.32);
+      box(W*0.62,0.13,0.36,darkMat,0,TOP+0.13,-L*0.04);
+      box(W*0.29,0.19,0.38,new THREE.MeshBasicMaterial({color:0xff2222}),
+          -W*0.16,TOP+0.15,-L*0.04);
+      box(W*0.29,0.19,0.38,new THREE.MeshBasicMaterial({color:0x2266ff}),
+          W*0.16,TOP+0.15,-L*0.04);
+      if(detail>=2){
+        [-1,1].forEach(function(sd){
+          cyl(0.045,0.045,0.55,darkMat,sd*W*0.3,BASE+0.3,L/2+0.22);
+        });
+        cyl(0.045,0.045,W*0.62,darkMat,0,BASE+0.52,L/2+0.22,0,0,Math.PI/2);
+        cyl(0.045,0.045,W*0.62,darkMat,0,BASE+0.14,L/2+0.22,0,0,Math.PI/2);
+        sph(0.09,chromeMat,-(W/2+0.14),hoodY+0.34,cabFront-0.1);     // スポットライト
+      }
+    }
+    if(shape==='taxi'){
+      /* タクシー: 空車表示灯、チェッカーライン */
+      var signTex=carTextTexture('空車','#fff3b0','#8a5a00');
+      var sign=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.34,0.3),
+        [darkMat,darkMat,darkMat,darkMat,
+         new THREE.MeshBasicMaterial({map:signTex}),
+         new THREE.MeshBasicMaterial({map:signTex})]);
+      sign.position.set(0,TOP+0.24,-L*0.04); sign.castShadow=true; car.add(sign);
+      box(0.5,0.08,0.2,darkMat,0,TOP+0.05,-L*0.04);
+      [-1,1].forEach(function(sd){
+        for(var ck=0;ck<10;ck++){
+          box(0.035,0.15,L*0.075,ck%2?whiteMat:darkMat,
+              sd*(W/2+0.015),hoodY-0.34,L*0.36-ck*L*0.078);
+        }
+      });
+    }
+    if(shape==='cat'){
+      /* ねこカー: 耳・目・ひげ・しっぽ・肉球 */
+      [-1,1].forEach(function(sd){
+        var ear=new THREE.Mesh(new THREE.ConeGeometry(0.36,0.78,4),bodyMat);
+        ear.position.set(sd*W*0.3,TOP+0.34,cabFront-0.35);
+        ear.rotation.y=Math.PI/4; ear.rotation.z=-sd*0.1; ear.castShadow=true; car.add(ear);
+        var inner=new THREE.Mesh(new THREE.ConeGeometry(0.19,0.46,4),pinkMat);
+        inner.position.set(sd*W*0.3,TOP+0.27,cabFront-0.2);
+        inner.rotation.y=Math.PI/4; car.add(inner);
+        sph(0.14,new THREE.MeshBasicMaterial({color:0x1c1c22}),
+            sd*W*0.27,hoodY-0.04,L/2+0.05,1,1.25,0.55);              // 目
+        sph(0.045,whiteMat,sd*W*0.27+0.05,hoodY+0.03,L/2+0.13,1,1,0.5);
+        for(var whisk=0;whisk<3;whisk++){
+          var wh=cyl(0.016,0.016,0.9,whiteMat,
+            sd*(W/2+0.34),hoodY-0.34+(whisk-1)*0.1,L/2-0.18);
+          wh.rotation.z=Math.PI/2+(whisk-1)*0.2;
+        }
+        /* 前足風フェンダー */
+        sph(0.3,pinkMat,sd*(W/2-0.02),0.42,wheelZ+0.35,0.5,0.7,1.1);
+      });
+      sph(0.11,pinkMat,0,hoodY-0.2,L/2+0.06,1.3,0.8,0.6);            // 鼻
+      var tx=0,ty=hoodY+0.05,tz=-L/2-0.05;
+      for(var ts=0;ts<3;ts++){
+        var seg=cyl(0.11-ts*0.015,0.14-ts*0.015,0.62,bodyMat,tx,ty+ts*0.34,tz-ts*0.2);
+        seg.rotation.x=0.55-ts*0.22;
+      }
+      sph(0.19,whiteMat,tx,ty+0.98,tz-0.52);
+      sph(0.3,new THREE.MeshBasicMaterial({color:0xffa4c0}),0,hoodY+0.14,L*0.3,1.25,0.32,1);
+      if(detail>=2){ [-1,1].forEach(function(sd){
+        sph(0.13,new THREE.MeshBasicMaterial({color:0xffa4c0}),
+            sd*0.34,hoodY+0.12,L*0.42,1,0.3,1.25); }); }
     }
   }
-  // ---- 画質ディテール: スプリッター/サイドスカート/ミラー/フェンダー/ドアライン ----
-  if(shape!=='bus' && shape!=='formula' && shape!=='monster'){
-    box(W*1.02,0.09,0.55,darkMat,0,baseY-0.16,L/2-0.12);              // フロントスプリッター
-    box(W*0.94,0.16,0.4,darkMat,0,baseY-0.1,-L/2+0.05);               // リアディフューザー
-    [-1,1].forEach(function(sd){
-      box(0.1,0.22,L*0.52,darkMat,sd*(W/2+0.02),baseY-0.05,-L*0.02);  // サイドスカート
-      box(0.05,H*0.62,0.045,darkMat,sd*(W/2+0.012),baseY+H*0.52,L*0.08); // ドアライン
-      box(0.05,H*0.62,0.045,darkMat,sd*(W/2+0.012),baseY+H*0.52,-L*0.3);
-      var mirror=box(0.3,0.16,0.1,bodyMat,sd*(W/2+0.2),baseY+H+0.34,L*0.14);
-      mirror.rotation.y=sd*0.25;
-      box(0.16,0.05,0.05,darkMat,sd*(W/2+0.06),baseY+H+0.3,L*0.14);
-    });
-    // フェンダーフレア（タイヤ上の膨らみ）
-    var wheelBaseD=L/2-Math.max(0.75,WR*1.15);
-    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(wp){
-      var flare=new THREE.Mesh(new THREE.SphereGeometry(WR*1.32,14,10), bodyMat);
-      flare.scale.set(0.34,0.72,1.12);
-      flare.position.set(wp[0]*(W/2-0.04), WR+0.16, wp[1]*wheelBaseD);
-      flare.castShadow=true; car.add(flare);
-    });
-    // ボンネットの盛り上がり＋エアインテーク
-    if(shape==='sport'||shape==='super'||shape==='drift'||shape==='rally'){
-      box(W*0.52,0.1,L*0.3,bodyMat,0,baseY+H*0.86,L*0.3);
-      box(W*0.3,0.06,L*0.16,darkMat,0,baseY+H*0.93,L*0.3);
-    }
-  }
-  if(shape==='bus' || shape==='kei'){
-    [-1,1].forEach(function(sd){
-      box(0.08,0.34,0.12,darkMat,sd*(W/2+0.16),baseY+H*0.82,L/2-0.25);
-    });
-  }
-  // スポイラー（パーツで変更可）
+  /* ---- スポイラー（ショップパーツで変更可。F1/バス/モンスターは専用造形済み） ---- */
   var spoilerStyle=opts.spoiler||'normal';
-  var spoilerH=type.spoiler;
+  var spoilerH=type.spoiler||0;
   if(spoilerStyle==='gt') spoilerH=Math.max(spoilerH,0.62);
-  if(spoilerStyle!=='none' && spoilerH>0.03){
-    var wingW=spoilerStyle==='gt'?W*1.22:W*1.02;
+  if(spoilerStyle!=='none' && spoilerH>0.03 &&
+     shape!=='formula' && shape!=='bus' && shape!=='monster'){
+    var wingW=spoilerStyle==='gt'?W*1.24:(shape==='drift'?W*1.16:W*1.02);
     var wingMat=spoilerStyle==='gt'
-      ? new THREE.MeshStandardMaterial({color:0xffd700, metalness:0.9, roughness:0.22, envMapIntensity:1.5}) : darkMat;
-    var wing=box(wingW,0.09,spoilerStyle==='gt'?0.75:0.55,wingMat,
-                 0,baseY+H+spoilerH,-L/2+0.25);
-    wing.rotation.x=spoilerStyle==='gt'?-0.16:0;
-    [-0.6,0.6].forEach(function(off){
-      box(0.09,spoilerH,0.3,darkMat,off*W*0.7,baseY+H+spoilerH/2,-L/2+0.25);
+      ? new THREE.MeshStandardMaterial({color:0xffd700,metalness:0.9,roughness:0.2,
+          envMapIntensity:1.6*envMul}) : carbonMat;
+    var wingY=(shape==='kei'?TOP:TOP-0.35)+spoilerH;
+    if(shape==='kei'||shape==='pickup') wingY=TOP+spoilerH*0.7;
+    var wing=box(wingW,0.08,spoilerStyle==='gt'?0.78:0.55,wingMat,
+                 0,wingY,-L/2+0.3);
+    wing.rotation.x=spoilerStyle==='gt'||shape==='drift'?-0.18:-0.06;
+    if(detail>=2) [-1,1].forEach(function(sd){
+      box(0.05,0.34,0.62,wingMat,sd*wingW/2,wingY,-L/2+0.3);         // 翼端板
+    });
+    [-0.62,0.62].forEach(function(off){
+      box(0.08,Math.max(0.12,wingY-(TOP-0.45)),0.28,darkMat,
+          off*W*0.68,(wingY+TOP-0.45)/2,-L/2+0.3);
     });
   }
-  // ヘッドライト / ブレーキランプ
-  var hlMat = new THREE.MeshBasicMaterial({ color:0xfff9c4 });
-  [-1,1].forEach(function(s){
-    var hl=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.16,0.08), hlMat);
-    hl.position.set(s*W*0.32, baseY+0.22, L/2+0.02); car.add(hl);
-  });
-  var brakeMat = new THREE.MeshBasicMaterial({ color:0x7f1010 });
-  [-1,1].forEach(function(s){
-    var bl=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.16,0.08), brakeMat);
-    bl.position.set(s*W*0.3, baseY+0.3, -L/2-0.02); car.add(bl);
-  });
-  // ライトの光のにじみ（加算スプライト、ブルームと相乗）
+  /* ---- ライトの光のにじみ ---- */
   var glowTex=softCircleTexture();
-  [-1,1].forEach(function(sd){
+  var headGlowY=shape==='bus'?0.78:(shape==='kei'?0.88:BASE+0.45);
+  if(shape!=='formula') [-1,1].forEach(function(sd){
     var hg=new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xfff2b0,
-      transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false }));
-    hg.scale.set(1.15,0.7,1);
-    hg.position.set(sd*W*0.32, baseY+0.22, L/2+0.18); car.add(hg);
+      transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false }));
+    hg.scale.set(1.2,0.72,1);
+    hg.position.set(sd*W*0.32,headGlowY,L/2+0.22); car.add(hg);
   });
+  var brakeMat=new THREE.MeshBasicMaterial({ color:0x7f1010 });
   var brakeGlowMat=new THREE.SpriteMaterial({ map:glowTex, color:0xff2a1a,
-    transparent:true, opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false });
+    transparent:true, opacity:0.2, blending:THREE.AdditiveBlending, depthWrite:false });
   [-1,1].forEach(function(sd){
     var bg2=new THREE.Sprite(brakeGlowMat);
-    bg2.scale.set(1.25,0.62,1);
-    bg2.position.set(sd*W*0.3, baseY+0.3, -L/2-0.2); car.add(bg2);
+    bg2.scale.set(1.3,0.64,1);
+    bg2.position.set(sd*W*0.3,shape==='bus'?1.25:BASE+0.55,-L/2-0.24); car.add(bg2);
   });
-  // マフラー＋ブースト炎
-  var exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.3,8),
-    new THREE.MeshStandardMaterial({ color:0xb0bec5, metalness:0.9, roughness:0.28 }));
-  exhaust.rotation.x = Math.PI/2; exhaust.position.set(W*0.28, baseY, -L/2-0.1); car.add(exhaust);
-  var flameMat = new THREE.MeshBasicMaterial({ color:0x42a5f5, transparent:true, opacity:0.85 });
-  var flame = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.9, 10), flameMat);
-  flame.rotation.x = -Math.PI/2;
-  flame.position.set(W*0.28, baseY, -L/2-1.1);
-  flame.visible = false; car.add(flame);
-  var flame2 = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.3, 10),
+  /* ---- 排気管＋ブースト炎 ---- */
+  if(shape!=='formula'){
+    var dual=(shape==='sport'||shape==='drift'||shape==='police');
+    (dual?[-1,1]:[1]).forEach(function(sd){
+      cyl(0.085,0.095,0.34,chromeMat,sd*Math.abs(exhaustX||W*0.3),exhaustY,-L/2-0.08,Math.PI/2);
+      if(detail>=2) cyl(0.06,0.06,0.36,darkMat,sd*Math.abs(exhaustX||W*0.3),exhaustY,-L/2-0.09,Math.PI/2);
+    });
+    if(shape==='super') cyl(0.1,0.11,0.34,chromeMat,0,exhaustY+0.12,-L/2-0.08,Math.PI/2);
+  }
+  var flameMat=new THREE.MeshBasicMaterial({ color:0x42a5f5, transparent:true, opacity:0.85 });
+  var flame=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.9,10),flameMat);
+  flame.rotation.x=-Math.PI/2;
+  flame.position.set(exhaustX,exhaustY,-L/2-1.1);
+  flame.visible=false; car.add(flame);
+  var flame2=new THREE.Mesh(new THREE.ConeGeometry(0.17,1.3,10),
     new THREE.MeshBasicMaterial({ color:0xb3e5fc, transparent:true, opacity:0.95 }));
-  flame2.rotation.x = -Math.PI/2;
-  flame2.position.set(W*0.28, baseY, -L/2-0.8);
-  flame2.visible = false; car.add(flame2);
-  // ネオン（アンダーグロー）
+  flame2.rotation.x=-Math.PI/2;
+  flame2.position.set(exhaustX,exhaustY,-L/2-0.8);
+  flame2.visible=false; car.add(flame2);
+  /* ---- ネオン（アンダーグロー） ---- */
   if(opts.neon){
     var neon=new THREE.Mesh(new THREE.PlaneGeometry(W*1.5,L*1.12),
       new THREE.MeshBasicMaterial({ color:opts.neon, transparent:true, opacity:0.5,
         blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
     neon.rotation.x=-Math.PI/2; neon.position.y=0.07; car.add(neon);
   }
-  // タイヤ
-  var tireW=shape==='monster'?0.62:(shape==='formula'?0.5:0.32);
-  var tireGeo = new THREE.CylinderGeometry(WR,WR,tireW,24);
+  /* ================= タイヤ＆ホイール（車種別） ================= */
+  var tireW=shape==='monster'?0.66:(shape==='formula'?0.52:
+    (shape==='drift'?0.4:(shape==='bus'?0.42:0.32)));
   var treadTex=treadTexture();
-  var tireMat = new THREE.MeshStandardMaterial({ map:treadTex, bumpMap:treadTex,
-    bumpScale:0.06, color:0xbfc4ca, roughness:0.92, metalness:0 });
-  var hubColor=opts.tire==='gold'?0xffd700:(opts.tire==='white'?0xffffff:0xcfd8dc);
-  var hubGeo = new THREE.CylinderGeometry(WR*0.5,WR*0.5,tireW+0.04,18);
-  var hubMat = new THREE.MeshStandardMaterial({ color:hubColor, metalness:0.92,
-    roughness:0.24, envMapIntensity:1.5*envMul });
-  hubMat.userData.envBase=1.5;
-  var wheels = [], steerGroups = [], driftGlowMats = [];
-  var wheelBase=L/2-Math.max(0.75,WR*1.15);
+  var tireMat=new THREE.MeshStandardMaterial({ map:treadTex, bumpMap:treadTex,
+    bumpScale:0.07, color:0xaeb4ba, roughness:0.94, metalness:0 });
+  var sidewallMat=new THREE.MeshStandardMaterial({ color:0x14171a, roughness:0.9 });
+  var hubColor=opts.tire==='gold'?0xffd700:(opts.tire==='white'?0xffffff:
+    (shape==='classic'?0xe8eef2:(shape==='drift'?0x37474f:0xc7d0d8)));
+  var hubMat=new THREE.MeshStandardMaterial({ color:hubColor, metalness:0.92,
+    roughness:0.22, envMapIntensity:1.6*envMul });
+  hubMat.userData.envBase=1.6;
+  var brakeDiscMat=new THREE.MeshStandardMaterial({ color:0x9aa4ac, metalness:0.85, roughness:0.35 });
+  var caliperMat=new THREE.MeshBasicMaterial({ color:shape==='cat'?0xff7fab:0xd81f26 });
+  var spokeCount={kei:4,classic:10,formula:5,monster:6,bus:6,pickup:6}[shape]||5;
+  var wheels=[], steerGroups=[], driftGlowMats=[];
   [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(wp){
-    var grp = new THREE.Group();
-    var wx=wp[0]*(W/2-(shape==='formula'?-0.12:0.05));
-    grp.position.set(wx, WR, wp[1]*wheelBase);
-    if(shape==='drift') grp.rotation.z=wp[0]*0.1; // キャンバー
-    var spin = new THREE.Group(); grp.add(spin);
-    var tire = new THREE.Mesh(tireGeo, tireMat);
-    tire.rotation.z = Math.PI/2; tire.castShadow = true; spin.add(tire);
-    var hub = new THREE.Mesh(hubGeo, hubMat);
-    hub.rotation.z = Math.PI/2; spin.add(hub);
-    for(var sp2=0;sp2<5;sp2++){
-      var spoke=new THREE.Mesh(new THREE.BoxGeometry(tireW+0.07,WR*0.92,WR*0.2), hubMat);
-      spoke.rotation.x=sp2*Math.PI/5; spin.add(spoke);
+    var rear=wp[1]<0;
+    var rScale=(shape==='formula'&&rear)?1.12:1;
+    var R=WR*rScale, TW=tireW*(rear&&(shape==='formula'||shape==='bus')?1.25:1);
+    var grp=new THREE.Group();
+    var wx=wp[0]*(W/2-(shape==='formula'?-0.18:(shape==='monster'?-0.05:0.06)));
+    grp.position.set(wx,R,wp[1]*wheelZ);
+    if(shape==='drift') grp.rotation.z=wp[0]*0.09;                   // キャンバー
+    var spin=new THREE.Group(); grp.add(spin);
+    var tire=new THREE.Mesh(carGeo('tire'+R.toFixed(3)+'_'+TW.toFixed(3),function(){
+      return new THREE.CylinderGeometry(R,R,TW,detail>=2?28:16); }),tireMat);
+    tire.rotation.z=Math.PI/2; tire.castShadow=true; spin.add(tire);
+    /* サイドウォール */
+    (detail>=3?[-1,1]:[wp[0]]).forEach(function(sd){
+      var sw=new THREE.Mesh(carGeo('sw'+R.toFixed(3),function(){
+        return new THREE.TorusGeometry(R*0.8,R*0.2,8,detail>=2?26:14); }),sidewallMat);
+      sw.rotation.y=Math.PI/2; sw.position.x=sd*(TW/2-0.02); spin.add(sw);
+    });
+    /* ブレーキディスク+キャリパー */
+    if(detail>=2 && shape!=='monster'){
+      var disc=new THREE.Mesh(carGeo('disc'+R.toFixed(3),function(){
+        return new THREE.CylinderGeometry(R*0.52,R*0.52,TW*0.5,20); }),brakeDiscMat);
+      disc.rotation.z=Math.PI/2; spin.add(disc);
+      if(detail>=3){ var cal=new THREE.Mesh(new THREE.BoxGeometry(TW*0.62,R*0.34,R*0.3),caliperMat);
+      cal.position.set(0,R*0.34,-R*0.34); spin.add(cal); }
     }
-    var capHub=new THREE.Mesh(new THREE.CylinderGeometry(WR*0.17,WR*0.17,tireW+0.1,12), darkMat);
+    /* リム+スポーク */
+    var rimR=R*(shape==='kei'?0.52:(shape==='classic'?0.58:0.62));
+    var rim=new THREE.Mesh(carGeo('rim'+rimR.toFixed(3)+'_'+TW.toFixed(3),function(){
+      return new THREE.CylinderGeometry(rimR,rimR,TW*0.72,detail>=2?22:12); }),
+      shape==='bus'||shape==='pickup'||shape==='monster'?darkMat:hubMat);
+    rim.rotation.z=Math.PI/2; spin.add(rim);
+    if(detail>=3){
+      for(var sp2=0;sp2<spokeCount;sp2++){
+        var spoke=new THREE.Mesh(carGeo('spk'+R.toFixed(3)+'_'+TW.toFixed(3),function(){
+          return new THREE.BoxGeometry(TW*0.8,R*1.06,R*0.17); }),hubMat);
+        spoke.rotation.x=sp2*Math.PI/spokeCount; spin.add(spoke);
+      }
+      var lip=new THREE.Mesh(carGeo('lip'+rimR.toFixed(3),function(){
+        return new THREE.TorusGeometry(rimR,Math.max(0.025,R*0.07),8,24); }),hubMat);
+      lip.rotation.y=Math.PI/2; lip.position.x=wp[0]*(TW*0.38); spin.add(lip);
+    }
+    var capHub=new THREE.Mesh(carGeo('cap'+R.toFixed(3)+'_'+TW.toFixed(3),function(){
+      return new THREE.CylinderGeometry(R*0.17,R*0.17,TW*0.9,12); }),
+      shape==='cat'?pinkMat:darkMat);
     capHub.rotation.z=Math.PI/2; spin.add(capHub);
-    if(opts.tire==='white'){
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(WR*0.78,WR*0.13,8,20),
-        new THREE.MeshStandardMaterial({color:0xffffff}));
+    if(opts.tire==='white'||shape==='classic'){
+      var ring=new THREE.Mesh(carGeo('ww'+R.toFixed(3),function(){
+        return new THREE.TorusGeometry(R*0.76,R*0.12,8,22); }),
+        new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.6}));
       ring.rotation.y=Math.PI/2;
-      ring.position.x=wp[0]*(tireW/2+0.01); spin.add(ring);
+      ring.position.x=wp[0]*(TW/2+0.005); spin.add(ring);
     }
-    // ドリフトブースト段階で光るタイヤリング（青→赤→虹色）
+    /* ドリフトブースト段階で光るタイヤリング（青→赤→虹色） */
     var glowMat=new THREE.MeshBasicMaterial({ color:0x29b6f6, transparent:true,
       opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
-    var glowRing=new THREE.Mesh(new THREE.TorusGeometry(WR*1.05,Math.max(0.06,WR*0.2),8,28), glowMat);
+    var glowRing=new THREE.Mesh(new THREE.TorusGeometry(R*1.05,Math.max(0.06,R*0.2),8,28),glowMat);
     glowRing.rotation.y=Math.PI/2;
-    glowRing.position.x=wp[0]*(tireW/2+0.035);
+    glowRing.position.x=wp[0]*(TW/2+0.035);
     grp.add(glowRing); driftGlowMats.push(glowMat);
-    // 遠目でも段階色が分かる発光スプライト
     var glowSprMat=new THREE.SpriteMaterial({ map:softCircleTexture(), color:0x29b6f6,
       transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
     var glowSpr=new THREE.Sprite(glowSprMat);
-    glowSpr.scale.set(WR*3.4,WR*3.4,1);
-    glowSpr.position.x=wp[0]*(tireW/2+0.1);
+    glowSpr.scale.set(R*3.4,R*3.4,1);
+    glowSpr.position.x=wp[0]*(TW/2+0.1);
     grp.add(glowSpr); driftGlowMats.push(glowSprMat);
     car.add(grp);
     wheels.push(spin);
     if(wp[1]>0) steerGroups.push(grp);
   });
-  car.rotation.order = 'YXZ';
+  car.rotation.order='YXZ';
   return { group:car, wheels:wheels, steerGroups:steerGroups, driftGlowMats:driftGlowMats,
            brakeMat:brakeMat, brakeGlowMat:brakeGlowMat, flame:flame, flame2:flame2,
            flameMat:flameMat, bodyMat:bodyMat };
 }
+
 
 /* ドリフト煙 */
 var smokePool = [];
@@ -3617,7 +4226,36 @@ function noiseBurst(dur, vol, freq){
            （接近に合わせて間隔が短く・音程が高くなる） */
 var icbmSnd = { launchCount:0, lastLaunchVol:0, buses:[],
   alarmCount:0, alarmActive:false, lastFreq:0, lastInterval:0, nextAt:0,
-  lastAlarmVol:0, whistle:null, whistleGain:0, whistleFreq:0 };
+  lastAlarmVol:0, whistle:null, whistleGain:0, whistleFreq:0,
+  alarmBus:null, siren:null, sirenGain:0, sirenFreq:0 };
+/* 警報専用バス: ゲイン1.7→コンプレッサー→マスター。
+   短い減衰ビープだけだと実効音量(RMS)が小さく小スピーカーで埋もれるため、
+   300〜900Hz帯の連続サイレンを常時鳴らして途切れなく聞こえるようにする */
+function alarmBus(){
+  if(!audio.ctx) return null;
+  if(!icbmSnd.alarmBus){
+    var ctx=audio.ctx;
+    var g=ctx.createGain(); g.gain.value=1.7;
+    var comp=ctx.createDynamicsCompressor();
+    comp.threshold.value=-16; comp.knee.value=12; comp.ratio.value=10;
+    comp.attack.value=0.002; comp.release.value=0.18;
+    g.connect(comp); comp.connect(audio.master);
+    icbmSnd.alarmBus=g;
+  }
+  return icbmSnd.alarmBus;
+}
+function stopIcbmSiren(){
+  if(icbmSnd.siren){
+    var sr=icbmSnd.siren; icbmSnd.siren=null;
+    try{
+      var t=audio.ctx?audio.ctx.currentTime:0;
+      sr.gain.gain.cancelScheduledValues(t);
+      sr.gain.gain.setTargetAtTime(0.0001,t,0.03);
+      sr.osc1.stop(t+0.2); sr.osc2.stop(t+0.2);
+    }catch(e){}
+  }
+  icbmSnd.sirenGain=0; icbmSnd.sirenFreq=0;
+}
 var icbmWarnActive=false;
 function stopIcbmWhistle(){
   if(icbmSnd.whistle){
@@ -3627,6 +4265,7 @@ function stopIcbmWhistle(){
       w.gain.gain.cancelScheduledValues(t);
       w.gain.gain.setTargetAtTime(0.0001,t,0.03);
       w.osc.stop(t+0.18);
+      if(w.osc2){ w.gain2.gain.setTargetAtTime(0.0001,t,0.03); w.osc2.stop(t+0.18); }
     }catch(e){}
   }
   icbmSnd.whistleGain=0; icbmSnd.whistleFreq=0;
@@ -3643,7 +4282,7 @@ function stopIcbmSounds(){
   icbmSnd.buses.forEach(function(b){ try{ b.disconnect(); }catch(e){} });
   icbmSnd.buses=[];
   icbmSnd.alarmActive=false; icbmSnd.nextAt=0;
-  stopIcbmWhistle();
+  stopIcbmWhistle(); stopIcbmSiren();
 }
 function icbmLaunchSound(volScale){
   if(!audio.ctx || !settings.sound) return;
@@ -3731,14 +4370,16 @@ function icbmLaunchSound(volScale){
   toneAt(t+2.15,1.2,1.0,'sine',92,24);
   toneAt(t+2.15,0.8,0.5,'triangle',184,46);
 }
-function beepAt(freq,dur,vol,type,when){
+function beepAt(freq,dur,vol,type,when,dest){
   if(!audio.ctx || !settings.sound) return;
   var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
   o.type=type||'square'; o.frequency.value=freq;
+  // 旧: 0.1秒で指数減衰→大音量なのは一瞬だけ。持続プラトーで実効音量を確保
   g.gain.setValueAtTime(0.0001,when);
   g.gain.exponentialRampToValueAtTime(vol,when+0.012);
+  g.gain.setValueAtTime(vol,when+Math.max(0.02,dur-0.035));
   g.gain.exponentialRampToValueAtTime(0.001,when+dur);
-  o.connect(g); g.connect(audio.master);
+  o.connect(g); g.connect(dest||audio.master);
   o.start(when); o.stop(when+dur+0.03);
 }
 /* ロックオン アラーム: intensity(0..1) が上がるほど間隔が短く音程が高くなる。
@@ -3746,11 +4387,11 @@ function beepAt(freq,dur,vol,type,when){
 function icbmAlarmStep(pr, intensity){
   if(!audio.ctx || !settings.sound || !pr){
     icbmSnd.alarmActive=false; icbmSnd.nextAt=0;
-    stopIcbmWhistle();
+    stopIcbmWhistle(); stopIcbmSiren();
     return;
   }
   icbmSnd.alarmActive=true;
-  var now=audio.ctx.currentTime;
+  var ctx=audio.ctx, now=ctx.currentTime, bus=alarmBus();
   var interval, freq, hFrac=null;
   if(pr.phase==='up'){
     var upFrac=clamp(pr.t/1.5,0,1);
@@ -3761,44 +4402,75 @@ function icbmAlarmStep(pr, intensity){
     hFrac=clamp((pr.y-pr.target.pos.y)/78,0,1);
     interval=0.07+hFrac*0.23;               // 0.30→0.07秒
     freq=1760-hFrac*580;                    // 1180→1760Hz
-    // 降下ホイッスル: 着弾まで途切れず聞こえる接近音（音程が下がり音量が上がる）
+    // 降下ホイッスル＋1オクターブ下の唸り（小スピーカーでも出る帯域）
     var wFreq=650+hFrac*1550;               // 2200→650Hz
-    var wVol=0.10+(1-hFrac)*0.42;           // 0.10→0.52
+    var wVol=0.28+(1-hFrac)*0.57;           // 0.28→0.85（旧0.10→0.52）
     if(!icbmSnd.whistle){
-      var wctx=audio.ctx, wo=wctx.createOscillator(), wg=wctx.createGain();
+      var wo=ctx.createOscillator(), wg=ctx.createGain();
+      var wo2=ctx.createOscillator(), wg2=ctx.createGain();
       wo.type='sine'; wo.frequency.value=wFreq;
-      wg.gain.value=0.0001;
-      wo.connect(wg); wg.connect(audio.master);
-      wo.start();
-      icbmSnd.whistle={ osc:wo, gain:wg };
+      wo2.type='triangle'; wo2.frequency.value=wFreq/2;
+      wg.gain.value=0.0001; wg2.gain.value=0.0001;
+      wo.connect(wg); wg.connect(bus);
+      wo2.connect(wg2); wg2.connect(bus);
+      wo.start(); wo2.start();
+      icbmSnd.whistle={ osc:wo, gain:wg, osc2:wo2, gain2:wg2 };
     }
     icbmSnd.whistle.osc.frequency.setTargetAtTime(wFreq,now,0.04);
     icbmSnd.whistle.gain.gain.setTargetAtTime(wVol,now,0.05);
+    if(icbmSnd.whistle.osc2){
+      icbmSnd.whistle.osc2.frequency.setTargetAtTime(wFreq/2,now,0.04);
+      icbmSnd.whistle.gain2.gain.setTargetAtTime(wVol*0.55,now,0.05);
+    }
     icbmSnd.whistleFreq=Math.round(wFreq);
     icbmSnd.whistleGain=Math.round(wVol*100)/100;
     if(hFrac<0.28 && !pr.alarmSirenDone){
       pr.alarmSirenDone=true;
-      // 落下サイレン（デカめ）
-      var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
-      o.type='sine';
-      o.frequency.setValueAtTime(1650,now);
-      o.frequency.exponentialRampToValueAtTime(480,now+0.5);
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(1320,now);
+      o.frequency.exponentialRampToValueAtTime(420,now+0.5);
       g.gain.setValueAtTime(0.0001,now);
-      g.gain.exponentialRampToValueAtTime(0.55,now+0.04);
-      g.gain.exponentialRampToValueAtTime(0.001,now+0.55);
-      o.connect(g); g.connect(audio.master);
-      o.start(now); o.stop(now+0.6);
+      g.gain.exponentialRampToValueAtTime(0.85,now+0.04);
+      g.gain.setValueAtTime(0.85,now+0.42);
+      g.gain.exponentialRampToValueAtTime(0.001,now+0.58);
+      o.connect(g); g.connect(bus);
+      o.start(now); o.stop(now+0.65);
     }
   }
+  /* 連続サイレン: 460〜860Hzを唸るように往復（小スピーカーで一番出る帯域）。
+     ビープの合間も途切れないので「聞こえない」状態を作らない */
+  if(!icbmSnd.siren){
+    var so1=ctx.createOscillator(), so2=ctx.createOscillator(), sg=ctx.createGain();
+    var sf=ctx.createBiquadFilter(); sf.type='lowpass'; sf.frequency.value=2400; sf.Q.value=0.7;
+    so1.type='sawtooth'; so2.type='square';
+    sg.gain.value=0.0001;
+    var sg2=ctx.createGain(); sg2.gain.value=0.45;
+    so1.connect(sf); so2.connect(sg2); sg2.connect(sf);
+    sf.connect(sg); sg.connect(bus);
+    so1.start(); so2.start();
+    icbmSnd.siren={ osc1:so1, osc2:so2, gain:sg };
+  }
+  var baseF=470+intensity*330;                       // 470→800Hz
+  var wail=1+0.20*Math.sin(now*(7+intensity*13));    // 唸り（速くなる）
+  var sFreq=baseF*wail;
+  icbmSnd.siren.osc1.frequency.setTargetAtTime(sFreq,now,0.03);
+  icbmSnd.siren.osc2.frequency.setTargetAtTime(sFreq*1.5,now,0.03);
+  var sVol=0.34+intensity*0.30;                      // 0.34→0.64（バス1.7倍→コンプ）
+  icbmSnd.siren.gain.gain.setTargetAtTime(sVol,now,0.05);
+  icbmSnd.sirenFreq=Math.round(sFreq);
+  icbmSnd.sirenGain=Math.round(sVol*100)/100;
   if(now<icbmSnd.nextAt) return;
-  // エンジン/BGMに埋もれないよう大幅増量（旧: 0.13〜0.23）
-  var vol=0.42+intensity*0.30;              // 0.42→0.72
-  beepAt(freq,0.10,vol,'square',now);
-  beepAt(freq*2,0.10,vol*0.35,'sine',now);  // 倍音で抜けを良くする
+  // ビープは間隔の75%持続・音量0.85〜1.0・アラームバス経由
+  var vol=0.85+intensity*0.20;
+  var dur=Math.max(0.09,interval*0.75);
+  beepAt(freq,dur,vol,'square',now,bus);
+  beepAt(freq/2,dur,vol*0.55,'triangle',now,bus);   // 440〜880Hzの芯
+  beepAt(freq*2,dur,vol*0.28,'sine',now,bus);
   icbmSnd.alarmCount++;
   if(intensity>0.62 && interval>0.12){
-    beepAt(freq*1.12,0.10,vol,'square',now+0.11);   // 二連ビープ
-    beepAt(freq*2.24,0.10,vol*0.35,'sine',now+0.11);
+    beepAt(freq*1.12,dur,vol,'square',now+interval*0.5,bus);
+    beepAt(freq*0.56,dur,vol*0.55,'triangle',now+interval*0.5,bus);
     icbmSnd.alarmCount++;
   }
   icbmSnd.lastAlarmVol=Math.round(vol*100)/100;
@@ -3815,7 +4487,7 @@ var lockHud={ active:false, state:'off', target:null, progress:0, locked:false,
 function updateDuckFactor(){
   var want=1;
   if(settings.sound){
-    if(icbmWarnActive) want=0.32;
+    if(icbmWarnActive) want=0.12;   // 警報中はBGMをほぼ消す
     else if(lockHud.state==='locking'||lockHud.state==='locked') want=0.42;
     else if(lockHud.active) want=0.68;
   }
@@ -4157,7 +4829,7 @@ function updateEngineSound(speedRatio, throttle, active){
   audio.engineOsc2.frequency.setTargetAtTime(freq*0.5+2, t, 0.03);
   audio.engineFilter.frequency.setTargetAtTime(500+rpm*2200, t, 0.05);
   // 警告音/ロックオン音が埋もれないようエンジンも少し下げる
-  var engDuck=icbmWarnActive?0.5:((lockHud.active&&lockHud.state!=='searching')?0.62:(lockHud.active?0.8:1));
+  var engDuck=icbmWarnActive?0.22:((lockHud.active&&lockHud.state!=='searching')?0.62:(lockHud.active?0.8:1));
   audio.engineGain.gain.setTargetAtTime((0.05+Math.abs(throttle)*0.045)*engDuck, t, 0.06);
 }
 
@@ -4503,12 +5175,15 @@ function stepCar(car, inp, dt){
       speedF=spdMag*keep*Math.cos(newSlip);
       speedL=spdMag*keep*Math.sin(newSlip);
     }
-    /* ドリフトブーストの溜め: 継続時間に角度の深さを掛ける。
-       深いドリフトほど速く溜まり、ドリフト専用車はさらに速い */
-    var slipDepth=clamp(Math.abs(Math.atan2(speedL,Math.max(speedF,1)))/0.55,0.35,1.45);
-    var chargeRate=(0.82+0.38*slipDepth)
+    /* ドリフトブーストの溜め: 時間よりも角度重視（v16調整）。
+       スリップ角の2乗で溜まるので、ヘアピンの深いドリフト(50°級)は
+       実測約1.7秒で虹色、中角度(28°級)は約2.2秒で虹色/約1.3秒で赤、
+       浅いドリフト(12°級)は長く続けても青止まりに近い */
+    var slipDeg=Math.abs(Math.atan2(speedL,Math.max(speedF,1)))*180/Math.PI;
+    var chargeRate=Math.min(4.2, 0.22+0.0016*slipDeg*slipDeg)
       *(car.type.id==='drift'?1.32:(car.type.id==='classic'||car.type.id==='kei')?1.1:
         car.type.id==='bus'?0.8:1);
+    car.driftSlipDeg=slipDeg; car.driftChargeRate=chargeRate;
     var prevTier=car.driftTier||0;
     car.driftCharge=(car.driftCharge||0)+dt*chargeRate;
     car.driftTier=driftTierOf(car.driftCharge);
@@ -4962,7 +5637,7 @@ function buildItemBoxes(){
   var mat=new THREE.MeshBasicMaterial({ map:tex, transparent:true, opacity:0.92 });
   var innerGeo=new THREE.OctahedronGeometry(0.55);
   var innerMat=new THREE.MeshBasicMaterial({ color:0xfff9c4 });
-  var fracs=[0.07,0.20,0.33,0.46,0.59,0.72,0.85,0.96];
+  var fracs=track.length>2000?[0.04,0.10,0.16,0.22,0.28,0.34,0.40,0.46,0.52,0.58,0.64,0.70,0.76,0.82,0.88,0.95]:[0.07,0.20,0.33,0.46,0.59,0.72,0.85,0.96];
   fracs.forEach(function(frac){
     [-4.2,0,4.2].forEach(function(lat){
       var idx=Math.floor(frac*N);
@@ -6142,6 +6817,7 @@ function startRace(){
   setupCars();
   setupGhost();
   race.state='countdown'; race.time=0; race.countdown=3.0; race.countStage=4; race.countLog=[];
+  startDashReset();
   setStartLamps(-1);
   race.finishTimer=0; race.overflow=false;
   $('homeScreen').classList.add('hidden');
@@ -6488,33 +7164,67 @@ function calcMm(){
   mmBounds={minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ};
 }
 function drawMinimap(){
-  var w=mmCanvas.width, h=mmCanvas.height, b=mmBounds, pad=22;
-  var sx=(w-pad*2)/(b.maxX-b.minX), sz=(h-pad*2)/(b.maxZ-b.minZ);
-  var s=Math.min(sx,sz);
-  function mx(x){ return pad+(x-b.minX)*s; }
-  function mz(z){ return pad+(z-b.minZ)*s; }
+  var wrap=$('minimapWrap');
+  if(wrap.parentNode!==document.body) document.body.appendChild(wrap); // 最前面へ
+  wrap.style.display=(race.state==='home')?'none':'block';
+  if(race.state==='home' || !mmBounds) return;
+  var w=mmCanvas.width, h=mmCanvas.height, b=mmBounds, pad=34;
+  var bw=Math.max(1,b.maxX-b.minX), bh=Math.max(1,b.maxZ-b.minZ);
+  var s=Math.min((w-pad*2)/bw,(h-pad*2)/bh);
+  var ox=(w-bw*s)/2, oy=(h-bh*s)/2;
+  function mx(x){ return ox+(x-b.minX)*s; }
+  function mz(z){ return oy+(z-b.minZ)*s; }
   mmCtx.clearRect(0,0,w,h);
+  mmCtx.fillStyle='rgba(6,14,34,.92)';
   mmCtx.beginPath();
-  for(var i=0;i<=N;i+=6){
-    var p=track.pts[i%N];
-    if(i===0) mmCtx.moveTo(mx(p.x),mz(p.z)); else mmCtx.lineTo(mx(p.x),mz(p.z));
-  }
-  mmCtx.closePath();
-  mmCtx.strokeStyle='rgba(255,255,255,.9)'; mmCtx.lineWidth=9;
-  mmCtx.lineJoin='round'; mmCtx.stroke();
-  mmCtx.strokeStyle='#455a6b'; mmCtx.lineWidth=5; mmCtx.stroke();
-  // スタート地点
-  mmCtx.fillStyle='#ffd54f';
-  mmCtx.fillRect(mx(track.pts[0].x)-4, mz(track.pts[0].z)-4, 8, 8);
-  cars.forEach(function(c){
+  if(mmCtx.roundRect) mmCtx.roundRect(2,2,w-4,h-4,26); else mmCtx.rect(2,2,w-4,h-4);
+  mmCtx.fill();
+  function coursePath(){
     mmCtx.beginPath();
-    mmCtx.arc(mx(c.pos.x), mz(c.pos.z), c.isPlayer?8:6, 0, Math.PI*2);
+    var step=Math.max(1,Math.floor(N/360));
+    for(var i=0;i<=N;i+=step){
+      var p=track.pts[i%N];
+      if(i===0) mmCtx.moveTo(mx(p.x),mz(p.z)); else mmCtx.lineTo(mx(p.x),mz(p.z));
+    }
+    mmCtx.closePath();
+  }
+  mmCtx.lineJoin='round'; mmCtx.lineCap='round';
+  coursePath(); mmCtx.strokeStyle='rgba(64,196,255,.4)'; mmCtx.lineWidth=24; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='#ffffff'; mmCtx.lineWidth=16; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='#22384a'; mmCtx.lineWidth=10; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='rgba(255,213,79,.85)'; mmCtx.lineWidth=2.5;
+  mmCtx.setLineDash([10,12]); mmCtx.stroke(); mmCtx.setLineDash([]);
+  /* スタート地点（チェッカー風） */
+  var sx0=mx(track.pts[0].x), sz0=mz(track.pts[0].z);
+  mmCtx.fillStyle='#ffd54f'; mmCtx.fillRect(sx0-10,sz0-10,20,20);
+  mmCtx.fillStyle='#111'; mmCtx.fillRect(sx0-10,sz0-10,10,10); mmCtx.fillRect(sx0,sz0,10,10);
+  mmCtx.lineWidth=3; mmCtx.strokeStyle='#fff'; mmCtx.strokeRect(sx0-10,sz0-10,20,20);
+  /* 他車（色分け+白フチ）→ 自車（金リング+向き矢印）を最後に */
+  cars.forEach(function(c){
+    if(c.isPlayer) return;
+    mmCtx.beginPath();
+    mmCtx.arc(mx(c.pos.x),mz(c.pos.z),10,0,Math.PI*2);
     mmCtx.fillStyle='#'+c.color.toString(16).padStart(6,'0');
     mmCtx.fill();
-    mmCtx.lineWidth=c.isPlayer?3.5:2;
-    mmCtx.strokeStyle=c.isPlayer?'#ffd54f':'#fff';
-    mmCtx.stroke();
+    mmCtx.lineWidth=3.5; mmCtx.strokeStyle='#fff'; mmCtx.stroke();
   });
+  var pc=playerCar();
+  if(pc){
+    var px=mx(pc.pos.x), pz=mz(pc.pos.z);
+    var pulse=17+Math.sin(elapsed*6)*2.5;
+    mmCtx.beginPath(); mmCtx.arc(px,pz,pulse,0,Math.PI*2);
+    mmCtx.fillStyle='rgba(255,213,79,.35)'; mmCtx.fill();
+    var ang=Math.atan2(Math.cos(pc.heading),Math.sin(pc.heading));
+    mmCtx.save(); mmCtx.translate(px,pz); mmCtx.rotate(ang);
+    mmCtx.beginPath();
+    mmCtx.moveTo(19,0); mmCtx.lineTo(-12,-12); mmCtx.lineTo(-6,0); mmCtx.lineTo(-12,12);
+    mmCtx.closePath();
+    mmCtx.fillStyle='#ffd54f'; mmCtx.fill();
+    mmCtx.lineWidth=4; mmCtx.strokeStyle='#10204a'; mmCtx.stroke();
+    mmCtx.restore();
+    mmCtx.beginPath(); mmCtx.arc(px,pz,6,0,Math.PI*2);
+    mmCtx.fillStyle='#fff'; mmCtx.fill();
+  }
 }
 var hudTick=0, hudAccum=1;
 function updateHUD(dt){
@@ -6680,8 +7390,9 @@ function buildCoins(){
   var innerGeo=new THREE.CylinderGeometry(0.5,0.5,0.22,16);
   var innerMat=new THREE.MeshBasicMaterial({ color:0xfff3b0 });
   var lats=[-4,0,4,0,-2.5,2.5];
-  for(var i=0;i<42;i++){
-    var idx=Math.floor((i+0.5)/42*N);
+  var coinTotal=track.length>2000?110:42;
+  for(var i=0;i<coinTotal;i++){
+    var idx=Math.floor((i+0.5)/coinTotal*N);
     var lat=lats[i%lats.length];
     var p=trackPoint(idx,lat);
     var grp=new THREE.Group();
@@ -7614,6 +8325,8 @@ function syncSettingsUI(){
   $('bgmVolSlider').value=Math.round((settings.bgmVol==null?0.5:settings.bgmVol)*100);
   $('bgmVolVal').textContent=Math.round((settings.bgmVol==null?0.5:settings.bgmVol)*100)+'%';
   setToggle('touchToggle', settings.touch);
+  $('minimapSelect').value=settings.minimapSize||'normal';
+  $('minimapWrap').setAttribute('data-size', settings.minimapSize||'normal');
   $('fpsCounter').classList.toggle('hidden', !settings.fpsCounter);
 }
 function setToggle(id,on){
@@ -7664,6 +8377,9 @@ $('bgmVolSlider').addEventListener('input', function(){
   saveSettings(); applyBgmSettings();
 });
 bindToggle('touchToggle','touch', updateTouchVisibility);
+$('minimapSelect').addEventListener('change', function(){
+  settings.minimapSize=this.value; saveSettings(); syncSettingsUI();
+});
 /* GOD MODE UI */
 var godSliders=[
   ['godTopSpeed','topSpeed'],['godAccel','accel'],['godNpc','npc'],
@@ -7718,12 +8434,70 @@ $('godResetBtn').addEventListener('click', function(){
   saveSettings(); syncGodUI();
 });
 
+/* ================= スタートダッシュ =================
+   カウントダウン「2」表示のタイミング（countdown=2.0）でアクセルを
+   踏み始め、そのままGOまで踏み続けるとスタートブースト。
+   受付窓 countdown 2.35〜1.55、ジャスト 2.12〜1.88 は大ブースト。
+   最初から踏みっぱなし/早すぎ/遅すぎ/GO前に離す、は通常スタート */
+var startDash={ prevGas:false, pressAt:null, tier:0, result:0, pressCount:0 };
+function startDashReset(){
+  startDash={ prevGas:false, pressAt:null, tier:0, result:0, pressCount:0 };
+}
+function startDashTick(){
+  var gas=playerInput().throttle>0;
+  if(gas && !startDash.prevGas){
+    startDash.pressAt=race.countdown;
+    startDash.pressCount++;
+    var cd=race.countdown;
+    startDash.tier=(cd<=2.12 && cd>=1.88)?2:((cd<=2.35 && cd>=1.55)?1:0);
+    if(startDash.tier>0 && playerCar())
+      beep(startDash.tier===2?1568:1175,0.12,0.22,'triangle');
+  }
+  if(!gas && startDash.prevGas && race.countdown>0.05){
+    startDash.tier=0; startDash.pressAt=null;   // GO前に離したら失敗
+  }
+  startDash.prevGas=gas;
+}
+function applyStartBoost(car,tier){
+  if(!tier) return;
+  var kick=tier===2?11:7;
+  car.driftBoostTier=tier===2?3:2;
+  car.driftBoostTimer=car.driftBoostMax=tier===2?1.5:1.0;
+  car.speedF=(car.speedF||0)+kick;
+  car.vx=Math.sin(car.heading)*car.speedF;
+  car.vz=Math.cos(car.heading)*car.speedF;
+  addBoost(car,tier===2?18:10);
+  var bx=car.pos.x-Math.sin(car.heading)*2, bz=car.pos.z-Math.cos(car.heading)*2;
+  spawnParticles(bx,car.pos.y+0.5,bz,tier===2?42:24,6,
+    [[1,0.62,0.15],[1,0.85,0.3],[0.4,0.8,1]],0.8,0.9);
+}
+function startDashGo(){
+  var pc=playerCar();
+  startDash.result=0;
+  if(pc && !race.autoDrive && startDash.tier>0 && playerInput().throttle>0){
+    startDash.result=startDash.tier;
+    applyStartBoost(pc,startDash.tier);
+    showSubMsg(startDash.tier===2?'🚀 ジャストスタートダッシュ！！':'💨 スタートダッシュ！',1500);
+    beep(1760,0.28,0.28,'sawtooth'); noiseBurst(0.4,0.24,2400);
+  }
+  /* NPCも難易度に応じて一定確率でスタートダッシュ（オンラインはホスト側NPCのみ） */
+  var prob={easy:0.15,normal:0.3,hard:0.5,oni:0.75}[settings.difficulty]||0.3;
+  cars.forEach(function(c){
+    if(c.isPlayer || c.isRemote) return;
+    if(Math.random()<prob){
+      var t=(settings.difficulty==='oni' && Math.random()<0.4)?2:1;
+      applyStartBoost(c,t);
+    }
+  });
+}
+
 /* ================= メインループ ================= */
 var lastTime=performance.now(), lastRender=0, fpsCount=0, fpsTimer=0, elapsed=0;
 function simulate(dt){
   if(race.state==='countdown'){
     // 3・2・1・GO を等間隔1秒で。GO表示・音・操作解禁を同じ瞬間に同期させる
     race.countdown-=dt;
+    startDashTick();
     var stage=race.countdown>0 ? Math.ceil(race.countdown) : 0;
     if(stage!==race.countStage){
       race.countStage=stage;
@@ -7734,6 +8508,7 @@ function simulate(dt){
       } else {
         showCenterMsg('GO!','#69f0ae'); beep(880,0.5,0.32,'square');
         race.state='racing'; race.time=0;
+        startDashGo();
         cars.forEach(function(c){ c.lapStart=0; });
         setTimeout(hideCenterMsg, 700);
         setTimeout(function(){ setStartLamps(-1); }, 2600);
@@ -8682,6 +9457,7 @@ window.__RACE__={
         driftCharge:Math.round((pc.driftCharge||0)*100)/100, driftTier:pc.driftTier||0,
         driftBoostTimer:Math.round((pc.driftBoostTimer||0)*100)/100,
         driftBoostTier:pc.driftBoostTier||0, steer:Math.round(pc.steer*100)/100,
+        startDash:{ tier:startDash.tier, result:startDash.result, pressAt:startDash.pressAt },
         type:pc.type.id, typeName:pc.type.name, onIce:pc.onIce,
         boostCap:boostCap(pc),
         topSpeedKmh:Math.round(pc.type.topSpeed*(1+tuneLv('engine')*0.012)*god.topSpeed*3.6),
