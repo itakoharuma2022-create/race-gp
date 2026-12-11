@@ -119,6 +119,13 @@
   #boostWrap { width:min(42vw,220px); height:16px; background:rgba(0,0,0,.55); border:2px solid rgba(255,255,255,.6); border-radius:9px; overflow:hidden; margin-left:auto; }
   #boostBar { height:100%; width:30%; background:linear-gradient(90deg,#29b6f6,#7e57c2,#ff4081); transition:width .08s linear; }
   #boostLabel { font-size:12px; font-weight:800; color:#b3e5fc; margin-top:3px; letter-spacing:2px; }
+  #driftTierHud { margin-top:5px; font-size:15px; font-weight:900; letter-spacing:1px;
+    text-shadow:0 2px 5px rgba(0,0,0,.85); min-height:20px; transition:color .12s; }
+  #driftTierHud.t1 { color:#40c4ff; text-shadow:0 0 12px #2196f3,0 2px 5px #000; }
+  #driftTierHud.t2 { color:#ff7043; text-shadow:0 0 14px #ff3d00,0 2px 5px #000; }
+  #driftTierHud.t3 { background:linear-gradient(90deg,#ff5252,#ffd740,#69f0ae,#40c4ff,#e040fb);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 7px rgba(255,255,255,.75)); }
   #centerMsg { position:absolute; top:32%; left:50%; transform:translate(-50%,-50%); font-size:min(20vw,120px); font-weight:900; font-style:italic;
     text-shadow:0 6px 0 rgba(0,0,0,.4), 0 0 40px rgba(255,213,79,.6); text-align:center; white-space:nowrap; }
   #subMsg { position:absolute; top:52%; left:50%; transform:translate(-50%,-50%); font-size:min(6vw,30px); font-weight:900;
@@ -619,6 +626,7 @@
     <div id="speedDisplay">0<small> km/h</small></div>
     <div id="boostWrap"><div id="boostBar"></div></div>
     <div id="boostLabel">BOOST</div>
+    <div id="driftTierHud"></div>
   </div>
   <div id="centerMsg" class="hidden"></div>
   <div id="subMsg" class="hidden"></div>
@@ -798,7 +806,7 @@
       <b>🌦️天候</b>: 雨は滑って水しぶき、霧は視界が悪い。雪山は吹雪。<br>
       <b>🪙コイン</b>: コース上のコインを集めよう。ショップで色やパーツが買える。<br>
       <b>🤖NPCの難易度</b>: 🌱やさしい／🏁ふつう／🔥つよい／💀鬼。難しいほどNPCが速くて上手く、報酬のコイン・チューンptも増える（鬼は×2！）。<br>
-      <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。長くドリフトして離すとミニターボ！<br>
+      <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。ドリフトを続けるとタイヤが<b style="color:#40c4ff">青</b>→<b style="color:#ff7043">赤</b>→<b>虹色</b>に光ってブーストが溜まる！ 離した瞬間に段階に応じた<b>ドリフトブースト</b>発動（虹色は大ブースト）。深い角度ほど速く溜まり、ドリフト専用車はさらに速い。NPCも使うので、タイヤの色で相手の溜め具合が分かるよ。<br>
       <b>📯クラクション</b>: <b>Hキー</b>で鳴らすと前のNPCがびっくりして道を譲るかも。<br><br>
       <b>🌐オンライン対戦</b>: 友達と<b>同じHTMLファイル</b>を開き、どちらかが「部屋を作る」で発行される<b>6文字のルームコード</b>を共有。もう片方はコードを入力して参加（最大8人、足りない枠はNPC補充も選べる）。ホストがコースと周回数を決めて開始します。ネット接続が必要で、回線によっては相手の車が少し遅れて見えることがあります。名前はニックネームだけが相手に伝わります。
     </div>
@@ -1193,6 +1201,23 @@ function addBoost(car, amt){
   var mul=(car.type.boostPow||1);
   if(car.isPlayer) mul*=1+tuneLv('boost')*0.04;
   car.boost=Math.min(boostCap(car), car.boost+amt*mul);
+}
+/* ---- ドリフトブースト3段階（青→赤→虹色） ----
+   ドリフト継続＋角度の深さで charge が溜まり、離した瞬間に
+   段階に応じた持続ブースト＋初速キック＋ゲージ回復が入る */
+var DRIFT_TIERS=[
+  null,
+  { name:'青',   icon:'🔵', need:0.7, dur:0.85, vmax:10, acc:15, kick:2.6, gauge:7,  color:0x29b6f6 },
+  { name:'赤',   icon:'🔴', need:1.6, dur:1.45, vmax:16, acc:21, kick:4.6, gauge:13, color:0xff5722 },
+  { name:'虹色', icon:'🌈', need:2.8, dur:2.25, vmax:23, acc:29, kick:7.0, gauge:22, color:0xffffff }
+];
+function driftTierOf(charge){
+  return charge>=DRIFT_TIERS[3].need?3:(charge>=DRIFT_TIERS[2].need?2:
+    (charge>=DRIFT_TIERS[1].need?1:0));
+}
+function driftTierColor(tier, t){
+  if(tier===3) return new THREE.Color().setHSL(((t||0)*1.6)%1,1,0.6);
+  return new THREE.Color(DRIFT_TIERS[tier]?DRIFT_TIERS[tier].color:0xffffff);
 }
 var achToastQueue=[];
 function unlockAch(id){
@@ -3164,7 +3189,7 @@ function buildCarMesh(type, colorHex, opts){
   var hubMat = new THREE.MeshStandardMaterial({ color:hubColor, metalness:0.92,
     roughness:0.24, envMapIntensity:1.5*envMul });
   hubMat.userData.envBase=1.5;
-  var wheels = [], steerGroups = [];
+  var wheels = [], steerGroups = [], driftGlowMats = [];
   var wheelBase=L/2-Math.max(0.75,WR*1.15);
   [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(wp){
     var grp = new THREE.Group();
@@ -3188,13 +3213,28 @@ function buildCarMesh(type, colorHex, opts){
       ring.rotation.y=Math.PI/2;
       ring.position.x=wp[0]*(tireW/2+0.01); spin.add(ring);
     }
+    // ドリフトブースト段階で光るタイヤリング（青→赤→虹色）
+    var glowMat=new THREE.MeshBasicMaterial({ color:0x29b6f6, transparent:true,
+      opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+    var glowRing=new THREE.Mesh(new THREE.TorusGeometry(WR*1.05,Math.max(0.06,WR*0.2),8,28), glowMat);
+    glowRing.rotation.y=Math.PI/2;
+    glowRing.position.x=wp[0]*(tireW/2+0.035);
+    grp.add(glowRing); driftGlowMats.push(glowMat);
+    // 遠目でも段階色が分かる発光スプライト
+    var glowSprMat=new THREE.SpriteMaterial({ map:softCircleTexture(), color:0x29b6f6,
+      transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
+    var glowSpr=new THREE.Sprite(glowSprMat);
+    glowSpr.scale.set(WR*3.4,WR*3.4,1);
+    glowSpr.position.x=wp[0]*(tireW/2+0.1);
+    grp.add(glowSpr); driftGlowMats.push(glowSprMat);
     car.add(grp);
     wheels.push(spin);
     if(wp[1]>0) steerGroups.push(grp);
   });
   car.rotation.order = 'YXZ';
-  return { group:car, wheels:wheels, steerGroups:steerGroups,
-           brakeMat:brakeMat, brakeGlowMat:brakeGlowMat, flame:flame, flame2:flame2, bodyMat:bodyMat };
+  return { group:car, wheels:wheels, steerGroups:steerGroups, driftGlowMats:driftGlowMats,
+           brakeMat:brakeMat, brakeGlowMat:brakeGlowMat, flame:flame, flame2:flame2,
+           flameMat:flameMat, bodyMat:bodyMat };
 }
 
 /* ドリフト煙 */
@@ -3511,7 +3551,8 @@ function makeCar(def, isPlayer){
     laneBias:(Math.random()-0.5)*3, boostTimer:0, rank:8, speedF:0, speedL:0,
     gridLat:0, stuck:0,
     items:[null,null], itemSeq:[0,0], itemSeqNext:1, pendingItem:null, pendingSlot:0, rouletteT:0, itemThink:[0,0], lastUsed:null,
-    autoTimer:0, autoMax:0, autoWarned:false, driftCharge:0, mistakeUntil:0, nextMistake:8+Math.random()*20,
+    autoTimer:0, autoMax:0, autoWarned:false, driftCharge:0, driftTier:0,
+    driftBoostTimer:0, driftBoostTier:0, driftBoostMax:0, mistakeUntil:0, nextMistake:8+Math.random()*20,
     spinTimer:0, spinDir:1, invulnTimer:0, barrier:false, invincTimer:0,
     giantTimer:0, shrinkTimer:0, dashTimer:0, magnetTimer:0, starTimer:0, starMax:8,
     airY:0, vy:0, airborne:false, scaleCur:1, origColor:def.color, rainbow:false
@@ -3653,6 +3694,11 @@ function stepCar(car, inp, dt){
   if(car.starTimer>0){ vmax=vmax*1.5+20; accMul*=2.2; }   // 超新星スター: 速度めっちゃアップ
   if(car.giantTimer>0){ vmax+=8; }
   if(car.autoTimer>0){ vmax=Math.max(vmax, type.topSpeed*1.13+7); accMul*=1.55; }
+  if(car.driftBoostTimer>0 && car.driftBoostTier>0){
+    var dbDef=DRIFT_TIERS[car.driftBoostTier];
+    var dbFac=car.isPlayer?1:0.88;   // NPCは少し控えめ（難易度差は維持）
+    vmax+=dbDef.vmax*dbFac; accMul*=1+dbDef.vmax*0.022*dbFac;
+  }
   if(car.shrinkTimer>0){ vmax*=0.52; accMul*=0.7; }
   // ブースト
   car.boosting=false;
@@ -3760,6 +3806,8 @@ function stepCar(car, inp, dt){
     else speedF = Math.max(speedF - 11*dt, -13); // バック
   }
   if(car.boosting) speedF += 19*god.boost*dt;
+  if(car.driftBoostTimer>0 && car.driftBoostTier>0 && speedF>0)
+    speedF += DRIFT_TIERS[car.driftBoostTier].acc*(car.isPlayer?1:0.88)*dt;
   // 抵抗
   speedF -= speedF*0.055*dt;
   speedF -= speedF*Math.abs(speedF)*0.00016*dt;
@@ -3796,18 +3844,44 @@ function stepCar(car, inp, dt){
       speedF=spdMag*keep*Math.cos(newSlip);
       speedL=spdMag*keep*Math.sin(newSlip);
     }
-    car.driftCharge=(car.driftCharge||0)+dt;
-    addBoost(car, 13*god.boost*dt*(car.type.id==='drift'?1.7:1));
+    /* ドリフトブーストの溜め: 継続時間に角度の深さを掛ける。
+       深いドリフトほど速く溜まり、ドリフト専用車はさらに速い */
+    var slipDepth=clamp(Math.abs(Math.atan2(speedL,Math.max(speedF,1)))/0.55,0.35,1.45);
+    var chargeRate=(0.82+0.38*slipDepth)
+      *(car.type.id==='drift'?1.32:(car.type.id==='classic'||car.type.id==='kei')?1.1:
+        car.type.id==='bus'?0.8:1);
+    var prevTier=car.driftTier||0;
+    car.driftCharge=(car.driftCharge||0)+dt*chargeRate;
+    car.driftTier=driftTierOf(car.driftCharge);
+    if(car.driftTier>prevTier){
+      // 段階アップの音と火花（プレイヤーは音程が上がっていく）
+      var bx3=car.pos.x-Math.sin(car.heading)*1.8, bz3=car.pos.z-Math.cos(car.heading)*1.8;
+      var tc=driftTierColor(car.driftTier, elapsed);
+      spawnParticles(bx3,car.pos.y+0.45,bz3,10+car.driftTier*6,4.5,
+        [[tc.r,tc.g,tc.b],[1,1,1]],0.55,0.7);
+      if(car.isPlayer){
+        beep([0,880,1175,1568][car.driftTier],0.14,0.2,'triangle');
+        if(car.driftTier===3) setTimeout(function(){ beep(2093,0.2,0.2,'triangle'); },80);
+      }
+    }
+    addBoost(car, 10*god.boost*dt*(car.type.id==='drift'?1.6:1));
     if(car.isPlayer) raceStats.drift+=dt;
   } else if(car.driftCharge>0){
-    // ミニターボ: 長くドリフトして離すと小さく加速
-    if(car.driftCharge>=0.8 && speedF>10 && car.spinTimer<=0){
-      var mt=Math.min(6.5, 2.2+car.driftCharge*1.8);
-      speedF+=mt;
-      addBoost(car, 8);
-      if(car.isPlayer){ showSubMsg('💨 ミニターボ！',800); beep(990,0.16,0.18,'sawtooth'); }
+    // 離した瞬間に段階ブースト発動（旧ミニターボの強化版）
+    var relTier=driftTierOf(car.driftCharge);
+    if(relTier>0 && speedF>6.5 && car.spinTimer<=0){
+      var rd=DRIFT_TIERS[relTier], rFac=car.isPlayer?1:0.88;
+      car.driftBoostTier=relTier;
+      car.driftBoostTimer=car.driftBoostMax=rd.dur*rFac;
+      speedF+=rd.kick*rFac;
+      addBoost(car, rd.gauge);
+      if(car.isPlayer){
+        showSubMsg(rd.icon+' ドリフトブースト'+rd.name+'！',950);
+        beep([0,990,1320,1760][relTier],0.2,0.22,'sawtooth');
+        if(relTier===3) noiseBurst(0.35,0.22,2600);
+      }
     }
-    car.driftCharge=0;
+    car.driftCharge=0; car.driftTier=0;
   }
   // 速度上限（オーバーフロー防止の絶対上限）
   var spd=Math.hypot(speedF,speedL), ABS_MAX=3e6;
@@ -4061,6 +4135,10 @@ function npcInput(car){
   if(lift){ inp.throttle=0.25; }
   else if(speed>vTarget+1.2){ inp.throttle=-1; inp.brake=true; }
   else if(speed>vTarget-1){ inp.throttle=0.55; }
+  // きついコーナーではドリフトしてブーストを溜める（難易度が高いほど積極的）
+  var driftK = ({ easy:0.020, normal:0.016, hard:0.013, oni:0.011 })[settings.difficulty]||0.016;
+  if(Math.abs(kAhead)>driftK && speed>24 && Math.abs(inp.steer)>0.42 && !lift)
+    inp.drift=true;
   // ブースト: 直線でたまに
   car.boostTimer-=1/60;
   if(car.boost>55 && Math.abs(kAhead)<0.004 && speed>30 && car.boostTimer<=0
@@ -5081,6 +5159,7 @@ function resetItems(){
   });
   cars.forEach(function(c){
     c.items=[null,null]; c.itemSeq=[0,0]; c.itemSeqNext=1; c.pendingItem=null; c.pendingSlot=0; c.rouletteT=0; c.spinTimer=0; c.autoTimer=0; c.driftCharge=0;
+    c.driftTier=0; c.driftBoostTimer=0; c.driftBoostTier=0; c.driftBoostMax=0;
     c.invulnTimer=0; c.barrier=false; c.invincTimer=0; c.giantTimer=0;
     c.shrinkTimer=0; c.dashTimer=0; c.magnetTimer=0; c.starTimer=0; c.airY=0; c.vy=0;
     c.airborne=false; c.scaleCur=1;
@@ -5138,8 +5217,16 @@ function updateItems(dt){
       }
       if(car.isPlayer) updateItemSlot();
     }
-    ['invulnTimer','invincTimer','giantTimer','shrinkTimer','dashTimer','magnetTimer','starTimer','autoTimer']
+    ['invulnTimer','invincTimer','giantTimer','shrinkTimer','dashTimer','magnetTimer','starTimer','autoTimer','driftBoostTimer']
       .forEach(function(k){ if(car[k]>0) car[k]-=dt; });
+    if(car.driftBoostTimer<=0) car.driftBoostTier=0;
+    // ドリフトブースト中の光の尾
+    if(car.driftBoostTimer>0 && car.driftBoostTier>0){
+      var dbc=driftTierColor(car.driftBoostTier, elapsed);
+      spawnParticles(car.pos.x-Math.sin(car.heading)*2.2,car.pos.y+0.55+(car.airY||0),
+        car.pos.z-Math.cos(car.heading)*2.2,3+car.driftBoostTier*2,3.2,
+        [[dbc.r,dbc.g,dbc.b],[1,1,1]],0.3,0.75);
+    }
     if(car.spinTimer>0) car.spinTimer-=dt;
     // 超新星スターの星パーティクル軌跡
     if(car.starTimer>0){
@@ -5578,7 +5665,8 @@ function updateCamera(dt, t){
                   pc.pos.z+Math.cos(pc.heading)*9);
     camera.lookAt(camTarget);
   }
-  var targetFov=62+clamp(speed/70,0,1)*13+(pc.boosting?6:0)+(pc.starTimer>0?15:0);
+  var targetFov=62+clamp(speed/70,0,1)*13+(pc.boosting?6:0)+(pc.starTimer>0?15:0)
+    +(pc.driftBoostTimer>0?3+pc.driftBoostTier*2.5:0);
   if(Math.abs(camera.fov-targetFov)>0.05){
     camera.fov=lerp(camera.fov,targetFov,1-Math.exp(-dt*4));
     camera.updateProjectionMatrix();
@@ -5645,18 +5733,41 @@ function syncCarMesh(car, dt){
   // ブレーキランプ
   car.mesh.brakeMat.color.setHex(car.braking?0xff2222:0x7f1010);
   if(car.mesh.brakeGlowMat) car.mesh.brakeGlowMat.opacity=car.braking?0.85:0.22;
-  // ブースト炎
-  var fl=car.boosting;
+  // ドリフト段階のタイヤ発光（溜め中は段階色、ブースト中はその色で強く光る）
+  var glowTier=car.drifting?(car.driftTier||0):
+    (car.driftBoostTimer>0?car.driftBoostTier:0);
+  if(car.mesh.driftGlowMats){
+    var gc=glowTier>0?driftTierColor(glowTier, elapsed):null;
+    var pulse=glowTier>0?(0.72+0.28*Math.sin(elapsed*(10+glowTier*5))):0;
+    car.mesh.driftGlowMats.forEach(function(m){
+      if(gc){ m.color.copy(gc); m.opacity=(car.drifting?0.75:0.95)*pulse; }
+      else m.opacity=0;
+    });
+  }
+  // ブースト炎（通常ブースト or ドリフトブースト。色は段階色）
+  var fl=car.boosting || car.driftBoostTimer>0;
+  if(car.driftBoostTimer>0 && car.mesh.flameMat)
+    car.mesh.flameMat.color.copy(driftTierColor(car.driftBoostTier, elapsed));
+  else if(car.mesh.flameMat) car.mesh.flameMat.color.setHex(0x42a5f5);
   car.mesh.flame.visible=fl; car.mesh.flame2.visible=fl;
   if(fl){
-    var s=0.85+Math.random()*0.5;
-    car.mesh.flame.scale.set(s,s,0.8+Math.random()*0.7);
-    car.mesh.flame2.scale.set(s,s,0.8+Math.random()*0.7);
+    var fs=car.driftBoostTimer>0?0.8+car.driftBoostTier*0.38:1;
+    var s=(0.85+Math.random()*0.5)*fs;
+    car.mesh.flame.scale.set(s,s,(0.8+Math.random()*0.7)*fs);
+    car.mesh.flame2.scale.set(s,s,(0.8+Math.random()*0.7)*fs);
   }
   // ドリフト煙
-  if(car.drifting && Math.random()<0.75){
+  if(car.drifting && Math.random()<0.8){
     var bx=car.pos.x-Math.sin(car.heading)*1.7, bz=car.pos.z-Math.cos(car.heading)*1.7;
-    spawnSmoke(bx, car.pos.y+0.35, bz, false);
+    // 段階が付いたら煙も段階色に染まる（虹色は色相が回る）
+    var smokeCol=(car.driftTier||0)>0
+      ? driftTierColor(car.driftTier, elapsed).getHex() : undefined;
+    spawnSmoke(bx, car.pos.y+0.35, bz, (car.driftTier||0)>=2, smokeCol);
+    if((car.driftTier||0)>0 && Math.random()<0.7){
+      var sc2=driftTierColor(car.driftTier, elapsed);
+      spawnParticles(bx,car.pos.y+0.4,bz,2+car.driftTier*2,3.6,
+        [[sc2.r,sc2.g,sc2.b],[1,1,1]],0.5,0.6);
+    }
   }
   if(car.offTrack && Math.abs(car.speedF)>14 && Math.random()<0.4){
     var dustCol=courseId==='forest'?0xb08c5c:(courseId==='snow'?0xffffff:0xcfd8b8);
@@ -5739,6 +5850,18 @@ function updateHUD(dt){
     $('autoWrap').classList.toggle('ending', pc.autoTimer<1.2);
   }
   $('boostLabel').textContent=pc.boosting?'🔥 BOOST!':(pc.slip?'💨 スリップストリーム!':'BOOST');
+  var dHud=$('driftTierHud');
+  if(pc.drifting && (pc.driftTier||0)>0){
+    var dd=DRIFT_TIERS[pc.driftTier];
+    dHud.className='t'+pc.driftTier;
+    dHud.textContent=dd.icon+' ドリフト'+dd.name+'！ 離すとブースト';
+  } else if(pc.drifting){
+    dHud.className=''; dHud.textContent='💨 ドリフト中… 青まであと少し';
+  } else if(pc.driftBoostTimer>0 && pc.driftBoostTier>0){
+    var db2=DRIFT_TIERS[pc.driftBoostTier];
+    dHud.className='t'+pc.driftBoostTier;
+    dHud.textContent=db2.icon+' ドリフトブースト'+db2.name+'！';
+  } else { dHud.className=''; dHud.textContent=''; }
   // 逆走警告
   var t=track.tan[pc.idx];
   var dot=(Math.sin(pc.heading)*t.x+Math.cos(pc.heading)*t.z);
@@ -7531,7 +7654,9 @@ function netCarState(car){
     ft:car.finishTime!=null?Math.round(car.finishTime*100)/100:null,
     bl:car.bestLap!=null?Math.round(car.bestLap*100)/100:null,
     boost:Math.round(car.boost), boosting:car.boosting?1:0,
-    drift:car.drifting?1:0, steer:Math.round(car.steer*100)/100,
+    drift:car.drifting?1:0, dtier:car.driftTier||0,
+    dbt:Math.round(Math.max(car.driftBoostTimer||0,0)*100)/100, dbtier:car.driftBoostTier||0,
+    steer:Math.round(car.steer*100)/100,
     brake:car.braking?1:0, airY:Math.round((car.airY||0)*100)/100,
     spin:Math.round(Math.max(car.spinTimer,0)*100)/100,
     star:Math.round(Math.max(car.starTimer,0)*100)/100,
@@ -7570,7 +7695,9 @@ function netApplyState(msg){
       car.finishOrder=cars.filter(function(c){ return c.finished; }).length;
     }
     car.boost=st.boost; car.boosting=!!st.boosting;
-    car.drifting=!!st.drift; car.steer=st.steer||0; car.braking=!!st.brake;
+    car.drifting=!!st.drift; car.driftTier=st.dtier||0;
+    car.driftBoostTimer=Math.max(st.dbt||0,0); car.driftBoostTier=st.dbtier||0;
+    car.steer=st.steer||0; car.braking=!!st.brake;
     car.spinTimer=Math.max(st.spin||0,0);
     car.starTimer=Math.max(st.star||0,0);
     if(car.starTimer>0) car.starMax=Math.max(car.starMax||8,car.starTimer);
@@ -7776,7 +7903,9 @@ window.__RACE__={
         driftTargetDeg:Math.round((pc.driftTargetSlip||0)*180/Math.PI*10)/10,
         driftTight:Math.round((pc.driftTight||0)*100)/100,
         driftKappa:Math.round((pc.driftKappa||0)*10000)/10000,
-        driftCharge:Math.round((pc.driftCharge||0)*100)/100, steer:Math.round(pc.steer*100)/100,
+        driftCharge:Math.round((pc.driftCharge||0)*100)/100, driftTier:pc.driftTier||0,
+        driftBoostTimer:Math.round((pc.driftBoostTimer||0)*100)/100,
+        driftBoostTier:pc.driftBoostTier||0, steer:Math.round(pc.steer*100)/100,
         type:pc.type.id, typeName:pc.type.name, onIce:pc.onIce,
         boostCap:boostCap(pc),
         topSpeedKmh:Math.round(pc.type.topSpeed*(1+tuneLv('engine')*0.012)*god.topSpeed*3.6),
@@ -7788,6 +7917,7 @@ window.__RACE__={
       cars:cars.map(function(c){ return { name:c.name, type:c.type.id, rank:c.rank, lap:c.lap, kind:c.kind, netId:c.netId,
         progressM:Math.round(c.progress*track.ds), bestLap:c.bestLap,
         spin:c.spinTimer>0, item:c.items[0]||c.items[1], items:c.items.slice(), auto:c.autoTimer>0,
+        driftTier:c.driftTier||0, driftBoostTier:c.driftBoostTier||0,
         speedKmh:Math.round(Math.abs(c.speedF)*3.6), finished:c.finished }; })
     };
   },
