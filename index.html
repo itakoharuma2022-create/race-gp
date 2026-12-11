@@ -234,78 +234,342 @@
   table#resultTable td { padding:7px 4px; border-bottom:1px solid rgba(255,255,255,.12); font-weight:700; font-variant-numeric:tabular-nums; }
   table#resultTable tr.me td { background:rgba(255,213,79,.2); color:#ffe082; }
   .resDot { display:inline-block; width:12px; height:12px; border-radius:50%; border:1.5px solid #fff; vertical-align:-1px; margin-right:6px; }
+
+  /* ---------- ロビー刷新（タブ式ホーム） ---------- */
+  #homeScreen { background:linear-gradient(180deg, rgba(24,16,84,.34), rgba(10,20,50,.12) 34%, rgba(10,20,50,.28) 68%, rgba(5,10,30,.62));
+    overflow:hidden; padding:0; justify-content:flex-start; align-items:stretch; }
+  #topBar { position:relative; z-index:5; display:flex; align-items:center; gap:14px; padding:10px 18px 12px;
+    background:linear-gradient(90deg, rgba(18,10,72,.94), rgba(43,16,120,.9) 55%, rgba(18,10,72,.94));
+    border-bottom:3px solid rgba(64,196,255,.55); box-shadow:0 8px 28px rgba(0,0,0,.45); }
+  #gameTitle { font-size:min(6vw,44px); margin:0; white-space:nowrap; }
+  #gameTitle .gpYellow { background:linear-gradient(180deg,#fff59d,#ffd600 60%,#ff8f00);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #mainNav { display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+  .navTab { border:none; cursor:pointer; font-weight:900; font-size:min(3.6vw,17px); color:#263238;
+    background:linear-gradient(180deg,#eceff1,#b0bec5); padding:11px 22px 11px 26px;
+    clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%); transition:.15s; }
+  .navTab:hover { filter:brightness(1.12); }
+  .navTab.active { background:linear-gradient(180deg,#4fc3f7,#0288d1); color:#fff;
+    box-shadow:inset 0 -4px 0 rgba(255,255,255,.5); }
+  .navTab .bpDot { display:inline-block; width:9px; height:9px; border-radius:50%;
+    background:#ff4081; margin-left:5px; vertical-align:2px; box-shadow:0 0 8px #ff4081; }
+  #homeBody { position:relative; flex:1; min-height:0; }
+  .tabPage { position:absolute; inset:0; overflow-y:auto; padding:16px; }
+  .tabPage.hidden { display:none !important; }
+  /* ロビー */
+  #tab-lobby { overflow:hidden; padding:14px 16px; }
+  #lobbyGrid { display:grid; grid-template-columns:minmax(250px,340px) 1fr minmax(300px,380px);
+    gap:14px; height:100%; }
+  .lobbyCol { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  .fnCard { background:linear-gradient(160deg, rgba(38,24,110,.88), rgba(14,18,58,.9));
+    border:2px solid rgba(124,140,255,.55); padding:14px 16px;
+    clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+    box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .fnCard h3 { color:#7fd4ff; font-size:15px; letter-spacing:1px; margin-bottom:9px; }
+  #profileCard { background:linear-gradient(160deg, rgba(49,27,146,.92), rgba(21,24,80,.92)); }
+  .profTop { display:flex; gap:13px; align-items:center; }
+  .profIcon { font-size:44px; width:76px; height:76px; flex:none; display:flex; align-items:center;
+    justify-content:center; border-radius:50%; border:3px solid #4fc3f7;
+    background:radial-gradient(circle at 35% 30%, #3949ab, #141a4d); box-shadow:0 0 18px rgba(79,195,247,.55); }
+  .profName { font-size:25px; font-weight:900; line-height:1.15; word-break:break-all; }
+  .profTitle { font-size:13px; font-weight:900; color:#ffd54f; margin-top:2px; }
+  .profLv { font-size:19px; font-weight:900; color:#4fc3f7; margin-top:3px; }
+  .xpBarOuter { height:14px; background:rgba(0,0,0,.55); border:2px solid rgba(255,255,255,.35);
+    transform:skewX(-16deg); overflow:hidden; margin-top:7px; }
+  .xpBarFill { height:100%; background:linear-gradient(90deg,#29b6f6,#7e57c2,#ff4081); transition:width .4s; }
+  .xpText { font-size:12px; font-weight:800; color:#cfd8dc; text-align:right; margin-top:3px;
+    font-variant-numeric:tabular-nums; }
+  #noticeCard { margin-top:auto; }
+  #noticeCard .noticeBody { font-size:14px; font-weight:800; line-height:1.65; }
+  #noticeCard .noticeBody b { color:#ffd54f; }
+  #lobbyCenter { position:relative; min-height:220px; }
+  #carPlate { position:absolute; left:50%; bottom:8px; transform:translateX(-50%) skewX(-10deg);
+    background:rgba(10,14,48,.78); border:2px solid rgba(255,213,79,.75); padding:7px 26px;
+    font-weight:900; font-size:min(4.4vw,21px); white-space:nowrap; text-shadow:0 2px 4px #000; }
+  #carPlate small { display:block; text-align:center; font-size:11px; color:#ffe082; letter-spacing:2px; }
+  #playPanel { display:flex; flex-direction:column; gap:7px; overflow-y:auto; min-height:0; padding:12px 14px; }
+  #modeOpts { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  #modeOpts .optBtn { text-align:left; font-size:14px; padding:9px 12px; white-space:nowrap; border-radius:4px;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,16px 100%,0 calc(100% - 16px));
+    background:linear-gradient(90deg, rgba(30,36,90,.92), rgba(16,20,60,.92)); border:none; }
+  #modeOpts .optBtn.selected { background:linear-gradient(90deg,#7e57c2,#5e35b1); color:#fff;
+    box-shadow:inset 5px 0 0 #ffd54f; }
+  #playPanel .optRow { justify-content:flex-start; }
+  #playPanel .optBtn { padding:6px 10px; font-size:13px; }
+  #playPanel h3 { margin-bottom:2px; font-size:13.5px; }
+  #courseCards { grid-template-columns:1fr 1fr; gap:7px; }
+  .courseCard { padding:5px 4px; border-radius:6px; }
+  .courseCard .courseEmoji { font-size:21px; line-height:1.1; }
+  .courseCard .courseName { font-size:14px; }
+  .courseCard .courseDesc { display:none; }
+  #startBtn { width:100%; font-size:min(7vw,32px); padding:10px 10px; border-radius:6px;
+    background:linear-gradient(180deg,#ffee58,#ffd600 55%,#ffb300); color:#212121;
+    clip-path:polygon(0 0,calc(100% - 26px) 0,100% 100%,26px 100%,0 calc(100% - 26px));
+    box-shadow:0 8px 26px rgba(255,214,0,.45); letter-spacing:6px; }
+  #lobbyBottomRow { display:grid; grid-template-columns:1fr 1.25fr; gap:9px; }
+  .miniStat { background:rgba(8,12,44,.88); border:2px solid rgba(124,140,255,.45);
+    padding:9px 13px; clip-path:polygon(0 0,calc(100% - 16px) 0,100% 100%,0 100%); }
+  .miniStat .msLabel { font-size:12px; font-weight:900; color:#b0bec5; }
+  .miniStat .msValue { font-size:20px; font-weight:900; color:#ffd54f; line-height:1.2; }
+  .miniStat .msValue.purple { color:#ce93d8; }
+  #walletBar { justify-content:flex-start; margin:0; }
+  .walletChip { font-size:12px; padding:4px 11px; border-width:1.5px; }
+  #bestInfo { margin:0; text-align:left; }
+  /* 汎用タブページ */
+  .pageInner { max-width:1020px; margin:0 auto; display:flex; flex-direction:column; gap:13px;
+    padding-bottom:26px; }
+  .pageTitle { font-size:min(8vw,38px); font-weight:900; font-style:italic; letter-spacing:2px;
+    text-shadow:0 4px 0 rgba(0,0,0,.45); }
+  .pageTitle small { display:block; font-size:14px; font-style:normal; color:#b3e5fc; letter-spacing:0; }
+  #tab-garage, #tab-battlepass, #tab-profile, #tab-settings {
+    background:linear-gradient(180deg, rgba(16,12,64,.72), rgba(8,12,44,.86)); }
+  #carCards { max-height:none; }
+  /* バトルパス */
+  #bpHeader { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  #bpTrack { display:flex; gap:11px; overflow-x:auto; padding:12px 4px 18px; scroll-snap-type:x proximity; }
+  .bpTier { flex:0 0 158px; scroll-snap-align:start; text-align:center; padding:13px 10px 11px;
+    background:linear-gradient(180deg, rgba(48,32,120,.94), rgba(18,20,66,.94));
+    border:3px solid rgba(124,140,255,.4);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px)); }
+  .bpTier.reached { border-color:#7e57c2; }
+  .bpTier.claimable { border-color:#ffd54f; box-shadow:0 0 22px rgba(255,213,79,.65); }
+  .bpTier.claimed { opacity:.62; }
+  .bpTier .tierNo { font-size:13px; font-weight:900; color:#7fd4ff; letter-spacing:2px; }
+  .bpTier .tierIcon { font-size:46px; line-height:1.25; min-height:58px; }
+  .bpTier .tierName { font-weight:900; font-size:14px; min-height:40px; line-height:1.35; }
+  .bpTier .tierXp { font-size:11px; color:#b0bec5; font-weight:800; margin:4px 0 8px; }
+  .bpClaimBtn { border:none; cursor:pointer; width:100%; padding:10px 4px; font-weight:900; font-size:14px;
+    background:linear-gradient(180deg,#ffee58,#ffb300); color:#3e2723;
+    clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+  .bpClaimBtn:disabled { background:#37474f; color:#90a4ae; cursor:default; }
+  /* プロフィール */
+  .profGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:9px; }
+  .pickBtn { border:3px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff;
+    border-radius:12px; padding:10px 4px; cursor:pointer; font-weight:900; font-size:13px; text-align:center; }
+  .pickBtn .pickIcon { font-size:32px; display:block; line-height:1.3; }
+  .pickBtn.selected { border-color:#ffd54f; background:rgba(255,213,79,.2); }
+  .pickBtn.lockedPick { opacity:.45; }
+  .titleBtn { width:100%; text-align:left; padding:11px 15px; font-size:15px; margin-bottom:7px; }
+  .statGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:9px; }
+  .statCell { background:rgba(255,255,255,.08); border-radius:12px; padding:11px; text-align:center; }
+  .statCell .sv { font-size:26px; font-weight:900; color:#ffd54f; }
+  .statCell .sl { font-size:12px; font-weight:800; color:#b0bec5; }
+  #profilePreview { padding:18px; }
+  #settingsBoxMount .modalBox, #settingsModal .modalBox { width:100%; max-width:640px; }
+  #settingsBoxMount { display:flex; justify-content:center; }
+  @media (max-height:880px) and (min-width:901px){
+    #topBar { padding:6px 18px 8px; }
+    #gameTitle { font-size:36px; }
+    .navTab { padding:8px 20px 8px 24px; }
+    #tab-lobby { padding:10px 14px; }
+    #playPanel { gap:5px; padding:10px 13px; }
+    #playPanel h3 { font-size:12.5px; }
+    #modeOpts .optBtn { padding:7px 11px; font-size:13.5px; }
+    #modeDesc, #diffDesc { font-size:11px !important; }
+    .courseCard { padding:3px 4px; }
+    .courseCard .courseEmoji { font-size:18px; }
+    .courseCard .courseName { font-size:13px; margin:1px 0; }
+    #playPanel .optBtn { padding:5px 9px; font-size:12.5px; }
+    #weatherSelect { padding:5px 8px !important; font-size:13px !important; }
+    #startBtn { font-size:27px; padding:8px 10px; }
+    .miniStat { padding:5px 11px; }
+    .miniStat .msValue { font-size:18px; }
+    #courseCards { grid-template-columns:repeat(4,1fr); }
+    .courseCard .courseName { font-size:11px; }
+    #diffOpts { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    #diffOpts .optBtn { font-size:11px; padding:5px 2px; text-align:center; }
+  }
+  @media (max-width:900px){
+    #topBar { flex-wrap:wrap; padding:8px 10px; gap:8px; }
+    #mainNav { margin-left:0; width:100%; justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap;
+      padding-bottom:2px; }
+    .navTab { padding:9px 15px 9px 19px; white-space:nowrap; }
+    #tab-lobby { overflow-y:auto; }
+    #lobbyGrid { grid-template-columns:1fr; height:auto; }
+    #lobbyCenter { min-height:230px; order:-1; }
+    #noticeCard { margin-top:0; }
+    #playPanel { overflow:visible; }
+  }
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
 
-<!-- ホーム画面 -->
+<!-- ホーム画面（タブ式ロビー） -->
 <div id="homeScreen" class="screen">
-  <div id="gameTitle">RACE GP</div>
-  <div id="gameSub">🏁 NPC7台とアイテムバトルレース！ 車種13種・チューン・グランプリ 💣</div>
-  <div id="walletBar">
-    <div class="walletChip" id="walletCoins">🪙 0</div>
-    <div class="walletChip" id="walletPt">🔧 チューンpt 0</div>
-    <div class="walletChip" id="walletAch">🏅 実績 0/12</div>
-    <div class="walletChip" id="saveStatus">💾 セーブ確認中…</div>
-    <div class="walletChip" id="walletDiff">🏁 難易度 ふつう</div>
+  <div id="topBar">
+    <div id="gameTitle">🏁RACE<span class="gpYellow">GP</span></div>
+    <nav id="mainNav">
+      <button class="navTab active" data-tab="lobby">ロビー</button>
+      <button class="navTab" data-tab="garage">ガレージ</button>
+      <button class="navTab" data-tab="battlepass">バトルパス<span class="bpDot hidden" id="bpNavDot"></span></button>
+      <button class="navTab" data-tab="profile">プロフィール</button>
+      <button class="navTab" data-tab="settings">⚙️ 設定</button>
+    </nav>
   </div>
-  <div class="panel">
-    <h3>🎮 モードを選ぶ</h3>
-    <div class="optRow" id="modeOpts">
-      <button class="optBtn selected" data-mode="free">🏁 フリーレース</button>
-      <button class="optBtn" data-mode="gp">🏆 グランプリ（4戦）</button>
-      <button class="optBtn" data-mode="ta">👻 タイムアタック</button>
-      <button class="optBtn" data-mode="online">🌐 オンライン対戦</button>
-    </div>
-    <div id="modeDesc" style="text-align:center;font-size:12px;color:#cfd8dc;margin-top:8px;">好きなコースでNPC7台と1レース</div>
+  <div id="homeBody">
+    <!-- ロビー -->
+    <section id="tab-lobby" class="tabPage">
+      <div id="lobbyGrid">
+        <div class="lobbyCol">
+          <div class="fnCard" id="profileCard">
+            <div class="profTop">
+              <div class="profIcon" id="lobbyProfIcon">🏎️</div>
+              <div style="min-width:0;">
+                <div class="profName" id="lobbyProfName">レーサー</div>
+                <div class="profTitle" id="lobbyProfTitle"></div>
+                <div class="profLv" id="lobbyProfLv">Lv.1</div>
+              </div>
+            </div>
+            <div class="xpBarOuter"><div class="xpBarFill" id="lobbyXpFill" style="width:0%"></div></div>
+            <div class="xpText" id="lobbyXpText">XP 0 / 500</div>
+            <div id="walletBar" style="margin-top:9px;">
+              <div class="walletChip" id="walletPt">🔧 チューンpt 0</div>
+              <div class="walletChip" id="walletAch">🏅 実績 0/12</div>
+              <div class="walletChip" id="saveStatus">💾 セーブ確認中…</div>
+              <div class="walletChip" id="walletDiff">🏁 難易度 ふつう</div>
+            </div>
+          </div>
+          <div class="fnCard" id="noticeCard">
+            <h3>📣 お知らせ</h3>
+            <div class="noticeBody" id="noticeBody">🎁 <b>シーズン1バトルパス</b>開催中！<br>
+              レースでXPを集めて全30ティアの報酬をゲットしよう。限定カラー・称号・アイコンが待ってる！</div>
+          </div>
+        </div>
+        <div id="lobbyCenter">
+          <div id="carPlate"><small id="carPlateSub">MY MACHINE</small><span id="carPlateName">スポーツ</span></div>
+        </div>
+        <div class="fnCard" id="playPanel">
+          <h3 style="font-size:19px;color:#fff;">🎯 モード選択</h3>
+          <div id="modeOpts">
+            <button class="optBtn selected" data-mode="free">🏁 フリーレース</button>
+            <button class="optBtn" data-mode="gp">🏆 グランプリ（4戦）</button>
+            <button class="optBtn" data-mode="ta">👻 タイムアタック</button>
+            <button class="optBtn" data-mode="online">🌐 オンライン対戦</button>
+          </div>
+          <div id="modeDesc" style="font-size:12px;color:#cfd8dc;">好きなコースでNPC7台と1レース</div>
+          <h3>🗺️ コース</h3>
+          <div id="courseCards"></div>
+          <h3>🤖 NPC難易度（報酬アップ）</h3>
+          <div class="optRow" id="diffOpts">
+            <button class="optBtn" data-diff="easy">🌱 やさしい ×0.7</button>
+            <button class="optBtn" data-diff="normal">🏁 ふつう ×1</button>
+            <button class="optBtn" data-diff="hard">🔥 つよい ×1.4</button>
+            <button class="optBtn" data-diff="oni">💀 鬼 ×2</button>
+          </div>
+          <div id="diffDesc" style="font-size:12px;color:#cfd8dc;"></div>
+          <h3>🔁 周回数　／　🌦️ 天候</h3>
+          <div class="optRow">
+            <span class="optRow" id="lapOpts">
+              <button class="optBtn" data-laps="1">1周</button>
+              <button class="optBtn selected" data-laps="3">3周</button>
+              <button class="optBtn" data-laps="5">5周</button>
+            </span>
+            <select id="weatherSelect" style="font-size:15px;padding:8px 10px;border-radius:10px;border:none;font-weight:800;">
+              <option value="random">🎲 天候ランダム</option>
+              <option value="sunny">☀️ 晴れ</option>
+              <option value="cloudy">☁️ 曇り</option>
+              <option value="rain">🌧️ 雨（滑る）</option>
+              <option value="fog">🌫️ 霧（見えない）</option>
+            </select>
+          </div>
+          <button id="startBtn" class="bigBtn">▶ プレイ</button>
+          <div id="lobbyBottomRow">
+            <div class="miniStat"><div class="msLabel">🪙 コイン</div>
+              <div class="msValue" id="walletCoins">0</div></div>
+            <div class="miniStat"><div class="msLabel">⭐ バトルパス</div>
+              <div class="msValue purple" id="bpMini">Tier 0 / 30</div>
+              <div class="xpBarOuter"><div class="xpBarFill" id="bpMiniFill" style="width:0%"></div></div></div>
+          </div>
+          <div id="bestInfo"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ガレージ -->
+    <section id="tab-garage" class="tabPage hidden">
+      <div class="pageInner">
+        <div class="pageTitle">🔧 ガレージ<small>車種・カラー・チューン・ショップをここで全部設定</small></div>
+        <div class="fnCard">
+          <h3>🚗 車種を選ぶ（13種）</h3>
+          <div id="carCards"></div>
+          <h3 style="margin-top:14px;">🎨 カラー</h3>
+          <div id="colorRow" style="justify-content:flex-start;"></div>
+        </div>
+        <div class="fnCard">
+          <h3>🔩 チューンアップ</h3>
+          <div id="garageWallet" style="font-weight:900;color:#ffe082;margin-bottom:6px;"></div>
+          <p style="font-size:12px;color:#b0bec5;">チューンptを振り分けて強化！ 全車種共通で効きます。レースの順位でptとコインがもらえます。</p>
+          <div id="tuneRows"></div>
+          <h3 style="margin-top:16px;" id="garagePerfTitle">📊 性能（選択中の車＋チューン）</h3>
+          <div id="garagePerf"></div>
+          <button class="closeBtn" id="tuneResetBtn" style="background:#37474f;color:#fff;">↩ 振り分けを全部リセット（pt返却）</button>
+        </div>
+        <div class="fnCard">
+          <h3>🛒 ショップ（見た目パーツ）</h3>
+          <div id="shopRows"></div>
+        </div>
+      </div>
+    </section>
+    <!-- バトルパス -->
+    <section id="tab-battlepass" class="tabPage hidden">
+      <div class="pageInner" style="max-width:1180px;">
+        <div class="pageTitle">⭐ バトルパス シーズン1<small>レースでXPを集めよう。全30ティア・無料で全部もらえる！</small></div>
+        <div class="fnCard" id="bpHeader">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:22px;font-weight:900;" id="bpNowTier">Tier 0 / 30</div>
+            <div class="xpBarOuter"><div class="xpBarFill" id="bpXpFill" style="width:0%"></div></div>
+            <div class="xpText" id="bpXpText" style="text-align:left;"></div>
+          </div>
+          <button class="bpClaimBtn" id="bpClaimAllBtn" style="width:auto;padding:14px 30px;font-size:17px;">🎁 受け取れる報酬を全部受け取る</button>
+          <div id="bpMsg" style="width:100%;font-weight:900;color:#a5d6a7;min-height:20px;"></div>
+        </div>
+        <div id="bpTrack"></div>
+      </div>
+    </section>
+    <!-- プロフィール -->
+    <section id="tab-profile" class="tabPage hidden">
+      <div class="pageInner">
+        <div class="pageTitle">👤 プロフィール<small>名前・アイコン・バナー・称号はロビーとオンライン対戦に反映されます</small></div>
+        <div class="fnCard" id="profilePreview">
+          <div class="profTop">
+            <div class="profIcon" id="profPrevIcon">🏎️</div>
+            <div style="min-width:0;">
+              <div class="profName" id="profPrevName">レーサー</div>
+              <div class="profTitle" id="profPrevTitle"></div>
+              <div class="profLv" id="profPrevLv">Lv.1</div>
+            </div>
+          </div>
+          <div class="xpBarOuter"><div class="xpBarFill" id="profXpFill" style="width:0%"></div></div>
+          <div class="xpText" id="profXpText"></div>
+        </div>
+        <div class="fnCard">
+          <h3>✏️ ニックネーム（オンライン対戦の名前）</h3>
+          <input id="profileName" class="lobbyInput" maxlength="12" placeholder="ニックネーム（例: いたこ）">
+          <div id="profileMsg" style="font-size:13px;font-weight:800;color:#a5d6a7;margin-top:7px;min-height:18px;"></div>
+        </div>
+        <div class="fnCard"><h3>🖼️ アイコン</h3><div class="profGrid" id="iconGrid"></div></div>
+        <div class="fnCard"><h3>🎏 バナー</h3><div class="profGrid" id="bannerGrid"></div></div>
+        <div class="fnCard"><h3>🏷️ 称号</h3><div id="titleList"></div></div>
+        <div class="fnCard"><h3>📊 戦績</h3><div class="statGrid" id="profileStats"></div></div>
+        <div class="fnCard"><h3>🏅 実績</h3><div id="achList"></div></div>
+      </div>
+    </section>
+    <!-- 設定 -->
+    <section id="tab-settings" class="tabPage hidden">
+      <div class="pageInner">
+        <div class="pageTitle">⚙️ 設定<small>画質・音・セーブ管理・遊び方</small></div>
+        <div id="settingsBoxMount"></div>
+        <div class="fnCard">
+          <h3>🧰 その他</h3>
+          <div class="subBtnRow" style="justify-content:flex-start;margin-top:0;">
+            <button id="homeGodBtn" class="subBtn">👑 GOD MODE</button>
+            <button id="homeHowtoBtn" class="subBtn">📖 遊び方</button>
+            <button id="homeSaveBtn" class="subBtn">💾 セーブ管理</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
-  <div class="panel">
-    <h3>🤖 NPCの難易度（難しいほど報酬アップ！）</h3>
-    <div class="optRow" id="diffOpts">
-      <button class="optBtn" data-diff="easy">🌱 やさしい ×0.7</button>
-      <button class="optBtn" data-diff="normal">🏁 ふつう ×1</button>
-      <button class="optBtn" data-diff="hard">🔥 つよい ×1.4</button>
-      <button class="optBtn" data-diff="oni">💀 鬼 ×2</button>
-    </div>
-    <div id="diffDesc" style="text-align:center;font-size:12px;color:#cfd8dc;margin-top:8px;"></div>
-  </div>
-  <div class="panel">
-    <h3>🗺️ コースを選ぶ</h3>
-    <div id="courseCards"></div>
-  </div>
-  <div class="panel">
-    <h3>🚗 車種を選ぶ（13種）</h3>
-    <div id="carCards"></div>
-    <div id="colorRow"></div>
-  </div>
-  <div class="panel">
-    <h3>🔁 周回数　／　🌦️ 天候</h3>
-    <div class="optRow">
-      <span class="optRow" id="lapOpts">
-        <button class="optBtn" data-laps="1">1周</button>
-        <button class="optBtn selected" data-laps="3">3周</button>
-        <button class="optBtn" data-laps="5">5周</button>
-      </span>
-      <select id="weatherSelect" style="font-size:15px;padding:8px 10px;border-radius:10px;border:none;font-weight:800;">
-        <option value="random">🎲 天候ランダム</option>
-        <option value="sunny">☀️ 晴れ</option>
-        <option value="cloudy">☁️ 曇り</option>
-        <option value="rain">🌧️ 雨（滑る）</option>
-        <option value="fog">🌫️ 霧（見えない）</option>
-      </select>
-    </div>
-  </div>
-  <button id="startBtn" class="bigBtn">▶ レース開始</button>
-  <div class="subBtnRow">
-    <button id="homeGarageBtn" class="subBtn">🔧 ガレージ / チューン</button>
-    <button id="homeAchBtn" class="subBtn">🏅 実績</button>
-    <button id="homeSettingsBtn" class="subBtn">⚙️ 設定</button>
-    <button id="homeGodBtn" class="subBtn">👑 GOD MODE</button>
-    <button id="homeHowtoBtn" class="subBtn">📖 遊び方</button>
-    <button id="homeSaveBtn" class="subBtn">💾 セーブ管理</button>
-  </div>
-  <div id="bestInfo"></div>
 </div>
 
 <!-- HUD -->
@@ -443,7 +707,7 @@
 
 <!-- 設定 -->
 <div id="settingsModal" class="modal hidden">
-  <div class="modalBox">
+  <div class="modalBox" id="settingsBox">
     <h2>⚙️ 設定</h2>
     <div class="setRow"><span>FPS上限</span>
       <select id="fpsSelect">
@@ -472,6 +736,8 @@
     <div class="setRow"><span>自動画質調整（重い時に軽くする）</span><button class="toggleBtn" id="autoQualityToggle">ON</button></div>
     <div class="setRow"><span>FPSカウンター</span><button class="toggleBtn" id="fpsToggle">OFF</button></div>
     <div class="setRow"><span>効果音</span><button class="toggleBtn" id="soundToggle">ON</button></div>
+    <div class="setRow"><span>🎵 BGM</span><button class="toggleBtn" id="bgmToggle">ON</button></div>
+    <div class="setRow"><span>BGM音量</span><input type="range" id="bgmVolSlider" min="0" max="100" step="1" style="flex:1;"><span class="val" id="bgmVolVal"></span></div>
     <div class="setRow"><span>タッチボタン</span><button class="toggleBtn" id="touchToggle">OFF</button></div>
     <button class="closeBtn" data-close="settingsModal">閉じる</button>
   </div>
@@ -500,31 +766,6 @@
     <p style="font-size:12px;color:#b0bec5;margin-top:10px;">※ 速度²／×10 はレース中のみ有効。やりすぎると速度がオーバーフローします。<br>
     ※ 爆発エフェクト規模は<b>見た目と音だけ</b>が大きくなります。威力（ダメージ半径・吹っ飛び・スピン時間）は規模を変えても変わりません。</p>
     <button class="closeBtn" data-close="godModal">閉じる</button>
-  </div>
-</div>
-
-<!-- ガレージ -->
-<div id="garageModal" class="modal hidden">
-  <div class="modalBox" style="width:min(96vw,640px);">
-    <h2>🔧 ガレージ / チューンアップ</h2>
-    <div id="garageWallet" style="font-weight:900;color:#ffe082;margin-bottom:6px;"></div>
-    <p style="font-size:12px;color:#b0bec5;">チューンptを振り分けて強化！ 全車種共通で効きます。レースの順位でptとコインがもらえます。</p>
-    <div id="tuneRows"></div>
-    <h3 style="color:#ffd54f;margin:16px 0 6px;" id="garagePerfTitle">📊 性能（選択中の車＋チューン）</h3>
-    <div id="garagePerf"></div>
-    <button class="closeBtn" id="tuneResetBtn" style="background:#37474f;color:#fff;">↩ 振り分けを全部リセット（pt返却）</button>
-    <h3 style="color:#ffd54f;margin:18px 0 4px;">🛒 ショップ（見た目パーツ）</h3>
-    <div id="shopRows"></div>
-    <button class="closeBtn" data-close="garageModal">閉じる</button>
-  </div>
-</div>
-
-<!-- 実績 -->
-<div id="achModal" class="modal hidden">
-  <div class="modalBox" style="width:min(96vw,600px);">
-    <h2>🏅 実績</h2>
-    <div id="achList"></div>
-    <button class="closeBtn" data-close="achModal">閉じる</button>
   </div>
 </div>
 
@@ -688,7 +929,7 @@ function loadSlot(key, validate){
   }catch(e){}
   return null;
 }
-var settings = { fpsCap:60, quality:'high', shadows:true, fpsCounter:false, sound:true, difficulty:'normal',
+var settings = { fpsCap:60, quality:'high', shadows:true, fpsCounter:false, sound:true, bgm:true, bgmVol:0.5, difficulty:'normal',
                  reflect:true, bloom:true, sky:'sunset', autoQuality:true,
                  touch: ((window.matchMedia && window.matchMedia('(pointer:coarse)').matches)
                          || ('ontouchstart' in window)) };
@@ -753,12 +994,158 @@ var ACHIEVEMENTS = [
   { id:'tune_max', icon:'🔧', name:'フルチューン', desc:'どれか1項目をLv10にする', coins:300, pt:3 },
   { id:'formula', icon:'🏎️', name:'フォーミュラ完走', desc:'F1風フォーミュラでレースを完走する', coins:0, pt:2 }
 ];
+
+/* ================= レベル・バトルパス・プロフィール =================
+   XPはレース結果で獲得。レベルとバトルパス（シーズン1・全30ティア）の
+   両方が同じXPで進む。既存セーブには統計から換算した初期XPを付与する。 */
+var BP_TIER_XP=800, BP_MAX_TIER=30;
+var PROFILE_ICONS=[
+  { id:'racer', icon:'🏎️', name:'レーサー' },
+  { id:'cat', icon:'🐱', name:'ねこ', bpTier:3 },
+  { id:'cool', icon:'😎', name:'クール', ach:'podium' },
+  { id:'fire', icon:'🔥', name:'炎', ach:'bomb3' },
+  { id:'star', icon:'🌟', name:'スター', bpTier:10 },
+  { id:'crown', icon:'👑', name:'王冠', ach:'gp_win' },
+  { id:'snow', icon:'❄️', name:'雪', ach:'snow_win' },
+  { id:'forest', icon:'🌲', name:'森', ach:'forest_win' },
+  { id:'rocket', icon:'🚀', name:'ロケット', bpTier:18 },
+  { id:'gem', icon:'💎', name:'ダイヤ', bpTier:25 },
+  { id:'legend', icon:'🏆', name:'レジェンド', allAch:true }
+];
+var PROFILE_BANNERS=[
+  { id:'sunset', name:'夕焼け', css:'linear-gradient(160deg,#ff7043,#7e57c2 70%,#1a237e)' },
+  { id:'midnight', name:'真夜中ブルー', css:'linear-gradient(160deg,#283593,#0d1440)' },
+  { id:'violet', name:'バイオレット', css:'linear-gradient(160deg,#8e24aa,#311b92)', bpTier:6 },
+  { id:'mint', name:'ミント', css:'linear-gradient(160deg,#00bfa5,#004d40)', bpTier:14 },
+  { id:'gold', name:'ゴールド', css:'linear-gradient(160deg,#ffd54f,#e65100)', bpTier:22 },
+  { id:'galaxy', name:'ギャラクシー', css:'linear-gradient(160deg,#4a148c,#12002e 60%,#006064)', bpTier:29 }
+];
+var PROFILE_TITLES=[
+  { id:'rookie', name:'🔰 ルーキー' },
+  { id:'podium', name:'🥉 表彰台の常連', ach:'podium' },
+  { id:'bomber', name:'💣 爆弾魔', ach:'bomb3' },
+  { id:'drifter', name:'💨 ドリフト職人', ach:'drift60' },
+  { id:'collector', name:'🪙 コインコレクター', ach:'coin100' },
+  { id:'snowking', name:'❄️ 雪山の覇者', ach:'snow_win' },
+  { id:'forestking', name:'🌲 森林の覇者', ach:'forest_win' },
+  { id:'gpking', name:'👑 グランプリ王者', ach:'gp_win' },
+  { id:'bp10', name:'⭐ シーズン1の星', bpTier:10 },
+  { id:'bp20', name:'💜 紫電のレーサー', bpTier:20 },
+  { id:'bp30', name:'🌌 シーズン1コンプリート', bpTier:30 },
+  { id:'legend', name:'🏆 レジェンドレーサー', allAch:true }
+];
+/* バトルパス報酬（ティア1〜30）。kind: coins/pt/color/icon/banner/title */
+var BP_REWARDS=[
+  { kind:'coins', amount:300 }, { kind:'pt', amount:3 },
+  { kind:'icon', id:'cat' }, { kind:'coins', amount:400 },
+  { kind:'color', hex:0x7c4dff, name:'バイオレット' },
+  { kind:'banner', id:'violet' }, { kind:'pt', amount:4 },
+  { kind:'coins', amount:500 }, { kind:'pt', amount:4 },
+  { kind:'icon', id:'star' }, { kind:'coins', amount:600 },
+  { kind:'color', hex:0x00e676, name:'ネオングリーン' },
+  { kind:'pt', amount:5 }, { kind:'banner', id:'mint' },
+  { kind:'coins', amount:800 }, { kind:'pt', amount:5 },
+  { kind:'coins', amount:800 }, { kind:'icon', id:'rocket' },
+  { kind:'pt', amount:6 }, { kind:'color', hex:0xff3d00, name:'サンセットオレンジ' },
+  { kind:'coins', amount:1000 }, { kind:'banner', id:'gold' },
+  { kind:'pt', amount:6 }, { kind:'coins', amount:1200 },
+  { kind:'icon', id:'gem' }, { kind:'pt', amount:8 },
+  { kind:'coins', amount:1500 },
+  { kind:'color', hex:0xe040fb, name:'ギャラクシーパープル' },
+  { kind:'banner', id:'galaxy' }, { kind:'coins', amount:3000 }
+];
+function bpRewardLabel(r){
+  if(r.kind==='coins') return { icon:'🪙', name:'コイン +'+r.amount.toLocaleString() };
+  if(r.kind==='pt') return { icon:'🔧', name:'チューンpt +'+r.amount };
+  if(r.kind==='color') return { icon:'🎨', name:'限定カラー「'+r.name+'」' };
+  if(r.kind==='icon'){ var d=PROFILE_ICONS.filter(function(x){return x.id===r.id;})[0];
+    return { icon:d?d.icon:'🖼️', name:'アイコン「'+(d?d.name:r.id)+'」' }; }
+  if(r.kind==='banner'){ var b=PROFILE_BANNERS.filter(function(x){return x.id===r.id;})[0];
+    return { icon:'🎏', name:'バナー「'+(b?b.name:r.id)+'」' }; }
+  return { icon:'🎁', name:'報酬' };
+}
+function xpNeedForLevel(lv){ return 500+(lv-1)*120; }  // Lv→次Lvに必要なXP
+function levelInfo(xp){
+  var lv=1, rest=Math.max(0,Math.floor(xp||0));
+  while(rest>=xpNeedForLevel(lv)){ rest-=xpNeedForLevel(lv); lv++; }
+  return { level:lv, cur:rest, need:xpNeedForLevel(lv),
+           ratio:rest/xpNeedForLevel(lv) };
+}
+function bpTier(xp){
+  return Math.min(BP_MAX_TIER, Math.floor(Math.max(0,xp||0)/BP_TIER_XP));
+}
+function achCount(){ return Object.keys(profile.achievements||{}).length; }
+function profileUnlocked(def){
+  if(!def) return false;
+  if(def.ach) return !!profile.achievements[def.ach];
+  if(def.allAch) return achCount()>=ACHIEVEMENTS.length;
+  if(def.bpTier) return bpTier(profile.xp)>=def.bpTier;
+  return true;
+}
+function unlockHint(def){
+  if(def.ach){ var a=ACHIEVEMENTS.filter(function(x){return x.id===def.ach;})[0];
+    return '実績「'+(a?a.name:def.ach)+'」で解放'; }
+  if(def.allAch) return '実績全解除で解放';
+  if(def.bpTier) return 'バトルパス Tier '+def.bpTier+' で解放';
+  return '';
+}
+function profileDef(list,id,fallback){
+  var d=list.filter(function(x){ return x.id===id; })[0];
+  return (d && profileUnlocked(d)) ? d : fallback;
+}
+function myProfile(){
+  var pu=profile.profileUi||{};
+  var icon=profileDef(PROFILE_ICONS,pu.icon,PROFILE_ICONS[0]);
+  var banner=profileDef(PROFILE_BANNERS,pu.banner,PROFILE_BANNERS[0]);
+  var title=profileDef(PROFILE_TITLES,pu.title,PROFILE_TITLES[0]);
+  return { name:(pu.name||'レーサー'), icon:icon, banner:banner, title:title };
+}
+/* 旧セーブ移行: 新項目が無ければ補完し、XPは既存統計から換算して付与 */
+function migrateProfileExtras(hadSave, xpMissing){
+  var dp=defaultProfile();
+  if(!profile.profileUi || typeof profile.profileUi!=='object')
+    profile.profileUi=dp.profileUi;
+  ['name','icon','banner','title'].forEach(function(k){
+    if(typeof profile.profileUi[k]!=='string')
+      profile.profileUi[k]=dp.profileUi[k];
+  });
+  if(!profile.profileUi.name){
+    var savedName=null;
+    try{ savedName=localStorage.getItem('race_gp_nickname'); }catch(e){}
+    profile.profileUi.name=savedName||'ねこレーサー';
+  }
+  if(!Array.isArray(profile.bpClaimed)) profile.bpClaimed=[];
+  if(!isFinite(profile.xp) || xpMissing){
+    if(hadSave){
+      var st=profile.stats||{};
+      profile.xp=Math.round(
+        achCount()*400 + (st.races||0)*100 + (st.wins||0)*150
+        + (st.gpWins||0)*500 + (st.coinsCollected||0)
+        + (st.bombHits||0)*10 + (st.driftTime||0)*1.5);
+    } else profile.xp=0;
+  }
+}
+function claimBpTier(tier){
+  if(tier<1 || tier>BP_MAX_TIER) return null;
+  if(bpTier(profile.xp)<tier) return null;
+  if(profile.bpClaimed.indexOf(tier)>=0) return null;
+  var r=BP_REWARDS[tier-1];
+  if(r.kind==='coins') profile.coins+=r.amount;
+  else if(r.kind==='pt') profile.tunePt+=r.amount;
+  else if(r.kind==='color'){
+    if(profile.ownedColors.indexOf(r.hex)<0) profile.ownedColors.push(r.hex);
+  }
+  profile.bpClaimed.push(tier);
+  saveProfile(); updateWalletUI(); buildHomeUI();
+  return bpRewardLabel(r).name;
+}
 function defaultProfile(){
   return { coins:300, tunePt:10,
     tune:{ engine:0, accel:0, tire:0, boost:0, armor:0, luck:0 },
     ownedColors:[], ownedParts:[], unlockedCars:['sport'],
     part:{ spoiler:'normal', tire:'normal', neon:null },
-    achievements:{},
+    achievements:{}, xp:0, bpClaimed:[],
+    profileUi:{ name:'', icon:'racer', banner:'sunset', title:'rookie' },
     stats:{ races:0, wins:0, driftTime:0, coinsCollected:0, gpWins:0, bombHits:0 } };
 }
 var profile = defaultProfile();
@@ -785,6 +1172,7 @@ if(savedProfile){
   if(!profile.achievements || typeof profile.achievements!=='object')
     profile.achievements={};
 }
+migrateProfileExtras(!!savedProfile, !!(savedProfile && savedProfile.xp===undefined));
 function saveProfile(){ return saveSlot('race_gp_profile', profile); }
 /* 全データをまとめて保存（定期・ページ離脱・レース終了時） */
 function saveAll(){
@@ -824,9 +1212,10 @@ function unlockAch(id){
 }
 function updateWalletUI(){
   var wc=$('walletCoins'); if(!wc) return;
-  wc.textContent='🪙 '+profile.coins.toLocaleString();
+  wc.textContent=profile.coins.toLocaleString();
   $('walletPt').textContent='🔧 チューンpt '+profile.tunePt;
   $('walletAch').textContent='🏅 実績 '+Object.keys(profile.achievements).length+'/'+ACHIEVEMENTS.length;
+  if(typeof renderLobbyMeta==='function') renderLobbyMeta();
 }
 /* レース中の記録（実績・報酬用） */
 var raceStats = { bombHits:0, drift:0, coins:0, starRank:null, honks:0 };
@@ -2505,7 +2894,11 @@ var EXTRA_COLORS = [
   { hex:0xff69b4, name:'ホットピンク', price:250 },
   { hex:0x7fffd4, name:'ミント', price:250 },
   { hex:0x00e5ff, name:'サイバーシアン', price:350 },
-  { hex:0xc0c0c0, name:'シルバー', price:300 }
+  { hex:0xc0c0c0, name:'シルバー', price:300 },
+  { hex:0x7c4dff, name:'バイオレット（バトルパスTier5）', price:0, bpTier:5 },
+  { hex:0x00e676, name:'ネオングリーン（バトルパスTier12）', price:0, bpTier:12 },
+  { hex:0xff3d00, name:'サンセットオレンジ（バトルパスTier20）', price:0, bpTier:20 },
+  { hex:0xe040fb, name:'ギャラクシーパープル（バトルパスTier28）', price:0, bpTier:28 }
 ];
 var NPC_DEFS = [
   { name:'ケン',   face:'😎', color:0x1e88e5, type:8,  top:0.96,  corner:0.96, aggr:0.8,
@@ -2843,13 +3236,22 @@ function updateSmoke(dt){
 var audio = { ctx:null, engineOsc:null, engineOsc2:null, engineGain:null, engineFilter:null,
               skidGain:null, master:null };
 function initAudio(){
-  if(audio.ctx || !settings.sound) return;
+  if(audio.ctx || (!settings.sound && !settings.bgm)) return;
   try{
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return;
     var ctx = new AC(); audio.ctx = ctx;
     audio.master = ctx.createGain(); audio.master.gain.value = 0.9;
     audio.master.connect(ctx.destination);
+    // BGMバス（ロビー/レースをクロスフェード）
+    audio.bgmGain = ctx.createGain(); audio.bgmGain.gain.value = 0;
+    var bgmComp = ctx.createDynamicsCompressor();
+    bgmComp.threshold.value=-18; bgmComp.ratio.value=4;
+    audio.bgmGain.connect(bgmComp); bgmComp.connect(audio.master);
+    audio.lobbyGain = ctx.createGain(); audio.lobbyGain.gain.value = 0;
+    audio.lobbyGain.connect(audio.bgmGain);
+    audio.raceGain = ctx.createGain(); audio.raceGain.gain.value = 0;
+    audio.raceGain.connect(audio.bgmGain);
     // エンジン
     audio.engineFilter = ctx.createBiquadFilter();
     audio.engineFilter.type='lowpass'; audio.engineFilter.frequency.value=900;
@@ -2871,6 +3273,9 @@ function initAudio(){
     audio.skidGain=ctx.createGain(); audio.skidGain.gain.value=0;
     src.connect(bp); bp.connect(audio.skidGain); audio.skidGain.connect(audio.master);
     src.start();
+    bgmStartScheduler();
+    applyBgmSettings(true);
+    bgmSetScene(bgmSceneForState());
   }catch(e){}
 }
 function beep(freq, dur, vol, type){
@@ -2895,6 +3300,151 @@ function fanfare(){
   [523,659,784,1047,784,1047].forEach(function(f,i){
     setTimeout(function(){ beep(f,0.34,0.28,'triangle'); }, i*150);
   });
+}
+
+/* ================= BGM（Web Audio生成のオリジナルループ） =================
+   ロビー: BPM92 Fmaj7→Em7→Dm7→Cmaj7（夕焼けシティポップ風）
+   レース: BPM152 Am→F→C→G（疾走シンセ）最終ラップでBPM160＋レイヤー追加 */
+var bgm = { want:null, intensity:0, notes:0, timer:null, ducked:false,
+  lobby:{ step:0, nextTime:0, bpm:92 },
+  race:{ step:0, nextTime:0, bpm:152 } };
+function mf(m){ return 440*Math.pow(2,(m-69)/12); }
+var BGM_LOBBY_CHORDS=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]];
+var BGM_LOBBY_MELODY=[0,0,72,0, 0,76,0,74, 0,0,72,0, 69,0,0,0,
+                      0,0,71,0, 0,74,0,71, 0,0,67,0, 71,0,0,0,
+                      0,0,69,0, 0,72,0,74, 0,0,76,0, 74,0,72,0,
+                      0,0,72,0, 0,71,0,0,  76,0,74,0, 72,0,0,0];
+var BGM_RACE_CHORDS=[[57,60,64],[53,57,60],[55,60,64],[55,59,62]];
+var BGM_RACE_ROOTS=[45,41,48,43];
+var BGM_RACE_LEAD=[12,19,24,19, 12,19,24,19, 12,19,24,19, 24,19,12,19];
+function bgmTone(dest, midi, t, dur, type, vol, cutoff, attack){
+  var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=mf(midi);
+  var out=g;
+  if(cutoff){ var f=ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cutoff;
+    g.connect(f); out=f; }
+  var a=attack||0.005;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+a);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); out.connect(dest);
+  o.start(t); o.stop(t+dur+0.05);
+  bgm.notes++;
+}
+function bgmNoise(dest,t,dur,vol,type,freq){
+  var ctx=audio.ctx, src=ctx.createBufferSource(); src.buffer=audio.noiseBuf;
+  src.loop=true;
+  var f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(dest);
+  src.start(t, Math.random()*0.8); src.stop(t+dur+0.05);
+  bgm.notes++;
+}
+function bgmKick(dest,t,vol){
+  var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(45,t+0.11);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t+0.2);
+  bgm.notes++;
+}
+function bgmScheduleLobbyStep(step,t,stepDur){
+  var dest=audio.lobbyGain, bar=Math.floor(step/16)%4, s16=step%16;
+  var chord=BGM_LOBBY_CHORDS[bar];
+  if(s16===0){ // パッド（コード全音・ゆっくり立ち上がる）
+    chord.forEach(function(m){
+      bgmTone(dest,m+12,t,stepDur*16,'triangle',0.045,1800,0.6);
+      bgmTone(dest,m+12,t,stepDur*16,'sine',0.03,1200,0.8);
+    });
+    bgmKick(dest,t,0.10);
+  }
+  if(s16===8) bgmKick(dest,t,0.08);
+  if(s16===4||s16===12) bgmNoise(dest,t,0.09,0.035,'bandpass',1800); // 軽いクラップ
+  if(s16%2===0) bgmNoise(dest,t,0.03,s16%4===2?0.028:0.014,'highpass',7000); // シェイカー
+  if(s16===0||s16===7||s16===10) // ベース（シンコペーション）
+    bgmTone(dest,chord[0]-12,t,stepDur*3,'sine',0.16,500);
+  if(s16===14) bgmTone(dest,chord[0]-5,t,stepDur*2,'sine',0.10,500);
+  var mel=BGM_LOBBY_MELODY[step%64];
+  if(mel) bgmTone(dest,mel,t,stepDur*3.2,'triangle',0.085,3200);
+  if(s16%4===2) bgmTone(dest,chord[(s16/2)%4|0]+24,t,stepDur*1.8,'sine',0.022,4000); // きらめきアルペジオ
+}
+function bgmScheduleRaceStep(step,t,stepDur){
+  var dest=audio.raceGain, bar=Math.floor(step/16)%4, s16=step%16;
+  var chord=BGM_RACE_CHORDS[bar], root=BGM_RACE_ROOTS[bar], hot=bgm.intensity>0;
+  if(s16%4===0) bgmKick(dest,t,0.30);                       // 四つ打ち
+  if(s16===4||s16===12) bgmNoise(dest,t,0.13,0.16,'bandpass',1900); // スネア
+  if(s16%2===0) bgmNoise(dest,t,hot&&s16%4===2?0.16:0.035,
+    s16%4===2?0.075:0.04,'highpass',8000);                  // ハット
+  if(s16%2===0||hot) // ベース8分（最終ラップは16分）
+    bgmTone(dest,root+((s16%8===6)?12:0),t,stepDur*1.7,'sawtooth',0.13,750);
+  if(s16===0||s16===6||s16===10) // コードスタブ
+    chord.forEach(function(m){ bgmTone(dest,m+12,t,stepDur*1.6,'square',0.028,2600); });
+  var lead=chord[0]+BGM_RACE_LEAD[s16]-12;
+  bgmTone(dest,lead+12,t,stepDur*0.95,'square',0.042,4200); // リードアルペジオ
+  if(hot) bgmTone(dest,lead+24,t,stepDur*0.95,'triangle',0.035,6000); // 最終ラップ追加レイヤー
+}
+function bgmTrackActive(name){
+  if(!audio.ctx || !settings.bgm) return false;
+  var g=(name==='lobby'?audio.lobbyGain:audio.raceGain);
+  return g && g.gain.value>0.003;
+}
+function bgmSchedulerTick(){
+  if(!audio.ctx || document.visibilityState==='hidden') return;
+  var ctx=audio.ctx, ahead=ctx.currentTime+0.28;
+  ['lobby','race'].forEach(function(name){
+    var tr=bgm[name];
+    if(name==='race'){ // 最終ラップでテンポを滑らかに上げる
+      var target=bgm.intensity>0?160:152;
+      tr.bpm+=(target-tr.bpm)*0.08;
+    }
+    if(!bgmTrackActive(name)){ tr.nextTime=Math.max(tr.nextTime,ctx.currentTime+0.05); return; }
+    if(tr.nextTime<ctx.currentTime) tr.nextTime=ctx.currentTime+0.05;
+    while(tr.nextTime<ahead){
+      var stepDur=60/tr.bpm/4;
+      if(name==='lobby') bgmScheduleLobbyStep(tr.step,tr.nextTime,stepDur);
+      else bgmScheduleRaceStep(tr.step,tr.nextTime,stepDur);
+      tr.step=(tr.step+1)%64;
+      tr.nextTime+=stepDur;
+    }
+  });
+}
+function bgmStartScheduler(){
+  if(bgm.timer) return;
+  bgm.timer=setInterval(bgmSchedulerTick,90);
+}
+function bgmSceneForState(){
+  return (race.state==='countdown'||race.state==='racing'||race.state==='paused')
+    ? 'race' : 'lobby';
+}
+function bgmSetScene(scene){
+  bgm.want=scene;
+  if(!audio.ctx) return;
+  var ctx=audio.ctx, t=ctx.currentTime, fade=1.4;
+  var inG=(scene==='race'?audio.raceGain:audio.lobbyGain);
+  var outG=(scene==='race'?audio.lobbyGain:audio.raceGain);
+  var tr=bgm[scene];
+  if(tr.nextTime<t+0.05){ tr.nextTime=t+0.06; }
+  [inG,outG].forEach(function(g){
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value,t);
+  });
+  inG.gain.linearRampToValueAtTime(settings.bgm?1:0,t+fade);
+  outG.gain.linearRampToValueAtTime(0,t+fade);
+}
+function bgmSetIntensity(v){ bgm.intensity=v; }
+function applyBgmSettings(instant){
+  if(!audio.ctx) return;
+  var t=audio.ctx.currentTime;
+  var target=(settings.bgm && !bgm.ducked)
+    ? Math.max(0,Math.min(1,settings.bgmVol))*0.55 : 0;
+  audio.bgmGain.gain.cancelScheduledValues(t);
+  audio.bgmGain.gain.setValueAtTime(audio.bgmGain.gain.value,t);
+  audio.bgmGain.gain.linearRampToValueAtTime(target,t+(instant?0.3:0.12));
+  if(settings.bgm) bgmSetScene(bgm.want||bgmSceneForState());
 }
 function updateEngineSound(speedRatio, throttle, active){
   if(!audio.ctx) return;
@@ -2974,7 +3524,7 @@ function disposeCars(){
 function setupCars(){
   disposeCars();
   if(race.mode==='ta'){
-    var solo=makeCar({ name:'あなた', face:'😀', color:race.playerColor,
+    var solo=makeCar({ name:'あなた', face:myProfile().icon.icon, color:race.playerColor,
       type:race.playerType }, true);
     var p0=trackPoint(-10/track.ds, 0);
     solo.pos.copy(p0); solo.pos.y=p0.y;
@@ -3012,7 +3562,7 @@ function setupCars(){
     var tmp=defs[i]; defs[i]=defs[j]; defs[j]=tmp; }
   // プレイヤーは5番手グリッド
   var gridOrder = defs.slice(0,4)
-    .concat([{ name:'あなた', face:'😀', color:race.playerColor, type:race.playerType }])
+    .concat([{ name:'あなた', face:myProfile().icon.icon, color:race.playerColor, type:race.playerType }])
     .concat(defs.slice(4));
   gridOrder.forEach(function(def, gi){
     var car = makeCar(def, gi===4);
@@ -4807,6 +5357,8 @@ function showSubMsg(txt, ms){
 }
 function startRace(){
   initAudio();
+  bgmSetIntensity(race.totalLaps<=1?1:0);
+  bgmSetScene('race');
   resetRaceStats();
   achToastQueue=[];
   race.rewarded=false; race.rewardText='';
@@ -4848,6 +5400,7 @@ function goHome(){
   if(typeof NET!=='undefined' && NET.active && !NET.keepLobby) netLeave(false);
   if(typeof NET!=='undefined') NET.roster=null;
   race.state='home';
+  bgmSetIntensity(0); bgmSetScene('lobby');
   gp.active=false; gp.finished=false;
   setupCars();
   resetItems();
@@ -4856,7 +5409,7 @@ function goHome(){
   $('resultScreen').classList.add('hidden');
   $('pauseModal').classList.add('hidden');
   $('homeScreen').classList.remove('hidden');
-  hideCenterMsg(); buildHomeUI();
+  hideCenterMsg(); buildHomeUI(); switchTab('lobby');
 }
 function pauseRace(){
   if(race.mode==='online' && typeof NET!=='undefined' && NET.active){
@@ -4864,9 +5417,11 @@ function pauseRace(){
   }
   if(race.state!=='racing' && race.state!=='countdown') return;
   race.prevState=race.state; race.state='paused';
+  bgm.ducked=true; applyBgmSettings();
   $('pauseModal').classList.remove('hidden');
 }
 function resumeRace(){
+  bgm.ducked=false; applyBgmSettings();
   $('pauseModal').classList.add('hidden');
   race.state=race.prevState||'racing';
 }
@@ -4897,7 +5452,7 @@ function checkLap(car){
       car.finishOrder=cars.filter(function(c){return c.finished;}).length;
       if(car.isPlayer) onPlayerFinish();
     } else if(car.isPlayer){
-      if(car.lap===race.totalLaps) showSubMsg('🏁 ファイナルラップ！', 2200);
+      if(car.lap===race.totalLaps){ showSubMsg('🏁 ファイナルラップ！', 2200); bgmSetIntensity(1); }
       else showSubMsg('LAP '+car.lap+' / '+race.totalLaps+'　ラップタイム '+fmtTime(car.lastLap), 2200);
       beep(880,0.18,0.2,'triangle');
     }
@@ -4905,6 +5460,7 @@ function checkLap(car){
 }
 function onPlayerFinish(){
   race.state='finished'; race.finishTimer=1.6;
+  bgmSetIntensity(0); bgmSetScene('lobby');
   var pc=playerCar();
   showCenterMsg('🏁 FINISH!', '#ffd54f');
   fanfare();
@@ -4975,13 +5531,24 @@ function snapCamera(){
 function updateCamera(dt, t){
   var pc=playerCar();
   if(race.state==='home' || !pc){
-    var ang=t*0.07;
-    camera.position.set(Math.cos(ang)*225, 56+Math.sin(t*0.13)*12, Math.sin(ang)*225+45);
-    camera.lookAt(0,4,45);
-    sun.position.set(camera.position.x+(settings.sky==='sunset'?150:90),
-      settings.sky==='sunset'?70:150,
-      camera.position.z+(settings.sky==='sunset'?-90:55));
-    sun.target.position.set(0,0,45);
+    if(pc){
+      // ロビー: 自分の車を中央に大きく表示し、ゆっくり回転させる
+      pc.heading+=dt*0.35;
+      cars.forEach(function(c){ syncCarMesh(c,dt); });
+      var dist=(window.innerWidth<900)?13:8.2;
+      var ca=pc.heading+2.25;
+      camera.position.set(pc.pos.x+Math.sin(ca)*dist,
+        pc.pos.y+2.5+Math.sin(t*0.6)*0.22, pc.pos.z+Math.cos(ca)*dist);
+      camera.lookAt(pc.pos.x, pc.pos.y+0.9, pc.pos.z);
+      sun.position.set(pc.pos.x+150, pc.pos.y+70, pc.pos.z-90);
+      sun.target.position.copy(pc.pos);
+    } else {
+      var ang=t*0.07;
+      camera.position.set(Math.cos(ang)*225, 56+Math.sin(t*0.13)*12, Math.sin(ang)*225+45);
+      camera.lookAt(0,4,45);
+      sun.position.set(camera.position.x+150, 70, camera.position.z-90);
+      sun.target.position.set(0,0,45);
+    }
     if(camera.fov!==55){ camera.fov=55; camera.updateProjectionMatrix(); }
     return;
   }
@@ -5049,7 +5616,8 @@ function syncCarMesh(car, dt){
     car.mesh.bodyMat.color.setHex(car.origColor);
     car.mesh.bodyMat.emissive=new THREE.Color(0x000000);
   }
-  g.visible=!((car.ghost>0||car.invulnTimer>0) && car.spinTimer<=0
+  g.visible=!(race.state==='home' && !car.isPlayer)
+    && !((car.ghost>0||car.invulnTimer>0) && car.spinTimer<=0
     && Math.floor(elapsed*9)%2===0 && race.state==='racing');
   g.rotation.y=car.heading;
   // 坂のピッチ
@@ -5487,11 +6055,31 @@ function awardRewards(pc, sorted){
   }
   if(pc.type.id==='formula') unlockAch('formula');
   if(profile.stats.driftTime>=60) unlockAch('drift60');
+  // XP獲得（レベル＋バトルパス共通）
+  var xpByRank=[300,240,200,160,130,110,90,70];
+  var xpGain=(race.mode==='ta')?180:(xpByRank[pc.rank-1]||70);
+  xpGain=Math.round(xpGain*diffMul)
+    + raceStats.bombHits*25
+    + Math.min(100, Math.round(raceStats.drift*2))
+    + raceStats.coins*2;
+  if(race.mode==='gp' && gp.finished && gpStandings()[0]
+     && gpStandings()[0].name==='あなた') xpGain+=400;
+  var lvBefore=levelInfo(profile.xp).level, tierBefore=bpTier(profile.xp);
+  profile.xp+=xpGain;
+  var lvAfter=levelInfo(profile.xp), tierAfter=bpTier(profile.xp);
+  race.xpGain=xpGain;
   saveAll(); updateWalletUI();
   lines.push('🪙 コイン +'+(rewardCoins+raceStats.coins)
     +'（順位報酬 '+rewardCoins+' ＋ コース上 '+raceStats.coins+'）'
     +(diffMul!==1?'　'+diffDef().label+' 報酬×'+diffMul:''));
   lines.push('🔧 チューンpt +'+rewardPt+'　→ ガレージで強化しよう！');
+  lines.push('⭐ XP +'+xpGain+'　→ Lv.'+lvAfter.level
+    +'（'+lvAfter.cur.toLocaleString()+' / '+lvAfter.need.toLocaleString()+' XP）'
+    +'　バトルパス Tier '+tierAfter+' / '+BP_MAX_TIER);
+  if(lvAfter.level>lvBefore)
+    lines.push('🎉 レベルアップ！ Lv.'+lvBefore+' → Lv.'+lvAfter.level);
+  if(tierAfter>tierBefore)
+    lines.push('🎁 バトルパス Tier '+tierAfter+' 到達！ ホームのバトルパスタブで報酬を受け取ろう');
   if(gpLine) lines.push(gpLine);
   if(achToastQueue.length){
     lines.push('🏅 実績解除: '+achToastQueue.map(function(a){
@@ -5501,6 +6089,214 @@ function awardRewards(pc, sorted){
   race.rewardText=lines.join('<br>');
   return race.rewardText;
 }
+
+
+/* ================= タブ式ホーム ================= */
+var currentTab='lobby';
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('#mainNav .navTab').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab')===tab);
+  });
+  ['lobby','garage','battlepass','profile','settings'].forEach(function(id){
+    $('tab-'+id).classList.toggle('hidden', id!==tab);
+  });
+  if(tab==='garage') renderGarage();
+  if(tab==='battlepass') renderBattlePass();
+  if(tab==='profile') renderProfile();
+  if(tab==='settings'){
+    var mount=$('settingsBoxMount'), box=$('settingsBox');
+    if(box && mount && box.parentNode!==mount) mount.appendChild(box);
+    var close=box?box.querySelector('[data-close="settingsModal"]'):null;
+    if(close) close.style.display='none';
+    syncSettingsUI();
+  }
+  renderLobbyMeta();
+  beep(700,0.07,0.12,'triangle');
+}
+document.querySelectorAll('#mainNav .navTab').forEach(function(b){
+  b.addEventListener('click', function(){
+    initAudio(); switchTab(b.getAttribute('data-tab'));
+  });
+});
+function bpClaimableCount(){
+  var tier=bpTier(profile.xp), n=0;
+  for(var t2=1;t2<=tier;t2++)
+    if(profile.bpClaimed.indexOf(t2)<0) n++;
+  return n;
+}
+function renderLobbyMeta(){
+  var card=$('profileCard'); if(!card) return;
+  var me=myProfile(), li=levelInfo(profile.xp), tier=bpTier(profile.xp);
+  card.style.background=me.banner.css;
+  $('lobbyProfIcon').textContent=me.icon.icon;
+  $('lobbyProfName').textContent=me.name;
+  $('lobbyProfTitle').textContent=me.title.name;
+  $('lobbyProfLv').textContent='Lv.'+li.level;
+  $('lobbyXpFill').style.width=Math.round(li.ratio*100)+'%';
+  $('lobbyXpText').textContent='XP '+li.cur.toLocaleString()
+    +' / '+li.need.toLocaleString()+'（累計 '+profile.xp.toLocaleString()+'）';
+  var claimable=bpClaimableCount();
+  $('bpMini').textContent='Tier '+tier+' / '+BP_MAX_TIER
+    +(claimable?'　🎁'+claimable+'個受取可':'');
+  var inTier=(profile.xp%BP_TIER_XP)/BP_TIER_XP;
+  $('bpMiniFill').style.width=(tier>=BP_MAX_TIER?100:Math.round(inTier*100))+'%';
+  $('bpNavDot').classList.toggle('hidden', claimable===0);
+  var car=CAR_TYPES[race.playerType];
+  if(car){
+    $('carPlateName').textContent=car.emoji+' '+car.name;
+    $('carPlateSub').textContent='MY MACHINE　'+activeCourse.emoji+' '+activeCourse.name;
+  }
+  var notice=$('noticeBody');
+  if(notice){
+    if(claimable) notice.innerHTML='🎁 バトルパス報酬が <b>'+claimable+'個</b> 受け取れるよ！<br>上の「バトルパス」タブから受け取ろう。';
+    else if(tier>=BP_MAX_TIER) notice.innerHTML='🌌 <b>シーズン1コンプリート！</b><br>全30ティア達成おめでとう！ レベル上げはまだまだ続くよ。';
+    else notice.innerHTML='🎁 <b>シーズン1バトルパス</b>開催中！<br>次の報酬まであと <b>'
+      +(BP_TIER_XP-(profile.xp%BP_TIER_XP)).toLocaleString()+' XP</b>。限定カラー・称号・アイコンが待ってる！';
+  }
+}
+function renderBattlePass(){
+  var tier=bpTier(profile.xp);
+  $('bpNowTier').textContent='⭐ 現在 Tier '+tier+' / '+BP_MAX_TIER
+    +'（累計 '+profile.xp.toLocaleString()+' XP）';
+  var inTier=profile.xp%BP_TIER_XP;
+  $('bpXpFill').style.width=(tier>=BP_MAX_TIER?100:Math.round(inTier/BP_TIER_XP*100))+'%';
+  $('bpXpText').textContent=tier>=BP_MAX_TIER
+    ?'全ティア到達！🎉'
+    :('次のティアまであと '+(BP_TIER_XP-inTier).toLocaleString()+' XP');
+  var claimable=bpClaimableCount();
+  var allBtn=$('bpClaimAllBtn');
+  allBtn.disabled=claimable===0;
+  allBtn.textContent=claimable
+    ?'🎁 報酬を全部受け取る（'+claimable+'個）':'🎁 受け取れる報酬はまだない';
+  allBtn.style.opacity=claimable?'1':'0.55';
+  var track=$('bpTrack'); track.innerHTML='';
+  BP_REWARDS.forEach(function(r,i){
+    var t2=i+1, label=bpRewardLabel(r);
+    var reached=tier>=t2, claimed=profile.bpClaimed.indexOf(t2)>=0;
+    var card=document.createElement('div');
+    card.className='bpTier'+(claimed?' claimed':(reached?' claimable':' reached'));
+    if(!reached) card.className='bpTier';
+    var swatch=(r.kind==='color')
+      ?'<div style="width:44px;height:44px;border-radius:50%;margin:2px auto;border:3px solid #fff;background:#'
+        +r.hex.toString(16).padStart(6,'0')+'"></div>':'';
+    card.innerHTML='<div class="tierNo">TIER '+t2+'</div>'
+      +'<div class="tierIcon">'+(swatch||label.icon)+'</div>'
+      +'<div class="tierName">'+label.name+'</div>'
+      +'<div class="tierXp">'+(t2*BP_TIER_XP).toLocaleString()+' XP</div>'
+      +'<button class="bpClaimBtn" data-bp-tier="'+t2+'" '
+      +((reached&&!claimed)?'':'disabled')+'>'
+      +(claimed?'受け取り済み ✓':(reached?'🎁 受け取る':'🔒 未到達'))+'</button>';
+    track.appendChild(card);
+  });
+  track.querySelectorAll('[data-bp-tier]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var got=claimBpTier(parseInt(btn.getAttribute('data-bp-tier'),10));
+      if(got){
+        $('bpMsg').textContent='🎉 受け取った: '+got;
+        beep(1319,0.22,0.24,'triangle');
+        renderBattlePass(); renderLobbyMeta();
+      }
+    });
+  });
+}
+$('bpClaimAllBtn').addEventListener('click', function(){
+  var got=[];
+  for(var t2=1;t2<=BP_MAX_TIER;t2++){
+    var g=claimBpTier(t2); if(g) got.push(g);
+  }
+  if(got.length){
+    $('bpMsg').textContent='🎉 '+got.length+'個受け取った: '+got.join('、');
+    beep(1568,0.3,0.26,'triangle');
+    renderBattlePass(); renderLobbyMeta();
+  }
+});
+function renderProfile(){
+  var me=myProfile(), li=levelInfo(profile.xp);
+  $('profilePreview').style.background=me.banner.css;
+  $('profPrevIcon').textContent=me.icon.icon;
+  $('profPrevName').textContent=me.name;
+  $('profPrevTitle').textContent=me.title.name;
+  $('profPrevLv').textContent='Lv.'+li.level
+    +'　⭐ バトルパス Tier '+bpTier(profile.xp)+' / '+BP_MAX_TIER;
+  $('profXpFill').style.width=Math.round(li.ratio*100)+'%';
+  $('profXpText').textContent='XP '+li.cur.toLocaleString()
+    +' / '+li.need.toLocaleString()+'（累計 '+profile.xp.toLocaleString()+'）';
+  var nameInput=$('profileName');
+  if(document.activeElement!==nameInput) nameInput.value=me.name;
+  function pickGrid(elId, list, currentId, key, renderItem){
+    var el=$(elId); el.innerHTML='';
+    list.forEach(function(def){
+      var unlocked=profileUnlocked(def);
+      var btn=document.createElement('button');
+      btn.className='pickBtn'+(def.id===currentId?' selected':'')
+        +(unlocked?'':' lockedPick');
+      btn.innerHTML=renderItem(def, unlocked);
+      btn.title=unlocked?def.name:unlockHint(def);
+      btn.addEventListener('click', function(){
+        if(!unlocked){
+          $('profileMsg').textContent='🔒 '+unlockHint(def);
+          beep(220,0.18,0.18,'square'); return;
+        }
+        profile.profileUi[key]=def.id;
+        saveProfile(); renderProfile(); renderLobbyMeta(); setupCars();
+        beep(880,0.1,0.18,'triangle');
+      });
+      el.appendChild(btn);
+    });
+  }
+  pickGrid('iconGrid', PROFILE_ICONS, me.icon.id, 'icon', function(def,unlocked){
+    return '<span class="pickIcon">'+(unlocked?def.icon:'🔒')+'</span>'+def.name;
+  });
+  pickGrid('bannerGrid', PROFILE_BANNERS, me.banner.id, 'banner', function(def,unlocked){
+    return '<span class="pickIcon" style="height:38px;border-radius:9px;background:'
+      +(unlocked?def.css:'#37474f')+'"></span>'+def.name;
+  });
+  var tl=$('titleList'); tl.innerHTML='';
+  PROFILE_TITLES.forEach(function(def){
+    var unlocked=profileUnlocked(def);
+    var btn=document.createElement('button');
+    btn.className='pickBtn titleBtn'+(def.id===me.title.id?' selected':'')
+      +(unlocked?'':' lockedPick');
+    btn.textContent=(unlocked?def.name:'🔒 '+def.name)
+      +(unlocked?'':'　（'+unlockHint(def)+'）');
+    btn.addEventListener('click', function(){
+      if(!unlocked){
+        $('profileMsg').textContent='🔒 '+unlockHint(def);
+        beep(220,0.18,0.18,'square'); return;
+      }
+      profile.profileUi.title=def.id;
+      saveProfile(); renderProfile(); renderLobbyMeta();
+      beep(880,0.1,0.18,'triangle');
+    });
+    tl.appendChild(btn);
+  });
+  var st=profile.stats;
+  var winRate=st.races?Math.round(st.wins/st.races*100):0;
+  $('profileStats').innerHTML=[
+    [li.level,'レベル'], [profile.xp.toLocaleString(),'累計XP'],
+    [st.races,'レース数'], [st.wins,'優勝数（勝率'+winRate+'%）'],
+    [st.gpWins,'グランプリ総合優勝'], [achCount()+' / '+ACHIEVEMENTS.length,'実績'],
+    [Math.round(st.driftTime)+'秒','ドリフト累計'], [st.bombHits,'爆弾/ロケット命中'],
+    [st.coinsCollected,'コイン回収'], [profile.coins.toLocaleString(),'所持コイン']
+  ].map(function(x){
+    return '<div class="statCell"><div class="sv">'+x[0]
+      +'</div><div class="sl">'+x[1]+'</div></div>';
+  }).join('');
+  renderAchievements();
+}
+$('profileName').addEventListener('keydown', function(e){ e.stopPropagation(); });
+$('profileName').addEventListener('change', function(){
+  var n=String(this.value||'').replace(/[<>&\"']/g,'').trim().slice(0,12);
+  if(!n) n='ねこレーサー';
+  this.value=n;
+  profile.profileUi.name=n;
+  try{ localStorage.setItem('race_gp_nickname', n); }catch(e){}
+  var ln=$('lobbyName'); if(ln) ln.value=n;
+  saveProfile(); renderProfile(); renderLobbyMeta();
+  $('profileMsg').textContent='✅ 名前を「'+n+'」に設定したよ（オンライン対戦にも反映）';
+  beep(1047,0.16,0.2,'triangle');
+});
 
 /* ================= UI ================= */
 function buildCourseUI(){
@@ -5549,7 +6345,7 @@ function buildHomeUI(){
   $('modeDesc').textContent=MODE_DESC[race.mode];
   $('startBtn').textContent=race.mode==='gp'?'🏆 グランプリ開始'
     :(race.mode==='ta'?'👻 タイムアタック開始'
-    :(race.mode==='online'?'🌐 オンラインロビーへ':'▶ レース開始'));
+    :(race.mode==='online'?'🌐 オンラインロビーへ':'▶ プレイ'));
   var wrap=$('carCards'); wrap.innerHTML='';
   var statNames=['最高速','加速','グリップ','ブースト','重さ','アイテム運'];
   CAR_TYPES.forEach(function(t,i){
@@ -5600,9 +6396,13 @@ function buildHomeUI(){
     var d=document.createElement('div');
     d.className='colorDot'+(ec.hex===race.playerColor?' selected':'')+(owned?'':' lockedColor');
     d.style.background='#'+ec.hex.toString(16).padStart(6,'0');
-    d.title=ec.name+(owned?'':'（🪙'+ec.price+'）');
+    d.title=ec.name+(owned?'':(ec.bpTier?'':'（🪙'+ec.price+'）'));
     if(!owned) d.textContent='🔒';
     d.addEventListener('click', function(){
+      if(!owned && ec.bpTier){
+        $('modeDesc').textContent='⭐ '+ec.name+'はバトルパス報酬だよ。Tier '+ec.bpTier+' まで進めて受け取ろう！';
+        beep(220,0.2,0.2,'square'); return;
+      }
       if(!owned){
         if(profile.coins<ec.price){
           $('modeDesc').textContent='🪙 '+ec.name+'は'+ec.price+'コイン必要（あと'+(ec.price-profile.coins)+'枚）';
@@ -5616,6 +6416,7 @@ function buildHomeUI(){
     crow.appendChild(d);
   });
   updateBestInfo();
+  renderLobbyMeta();
 }
 /* ================= ガレージ / ショップ / 実績 ================= */
 var SHOP_ITEMS=[
@@ -5813,15 +6614,15 @@ $('touchToggleBtn').addEventListener('click', function(){
   settings.touch=!settings.touch; saveSettings(); syncSettingsUI(); updateTouchVisibility();
 });
 function openModal(id){ $(id).classList.remove('hidden'); }
-$('homeGarageBtn').addEventListener('click', function(){ initAudio(); renderGarage(); openModal('garageModal'); });
-$('homeAchBtn').addEventListener('click', function(){ renderAchievements(); openModal('achModal'); });
+/* ガレージ/実績/設定はタブへ移設済み */
+
 $('tuneResetBtn').addEventListener('click', function(){
   var refund=0;
   TUNE_DEFS.forEach(function(def){ refund+=tuneLv(def.id); profile.tune[def.id]=0; });
   profile.tunePt+=refund; saveProfile(); renderGarage(); updateWalletUI();
   beep(760,0.14,0.18,'triangle');
 });
-$('homeSettingsBtn').addEventListener('click', function(){ initAudio(); openModal('settingsModal'); });
+
 $('homeGodBtn').addEventListener('click', function(){ openModal('godModal'); });
 $('homeHowtoBtn').addEventListener('click', function(){ openModal('howtoModal'); });
 /* ---- セーブ管理 ---- */
@@ -5868,6 +6669,7 @@ function importSaveCode(code){
     if(g && isFinite(g.time) && Array.isArray(g.samples))
       saveSlot('race_gp_ghost_'+cid, g);
   });
+  migrateProfileExtras(true, bundle.profile.xp===undefined);
   saveAll();
   syncSettingsUI(); syncGodUI(); applyQuality(); applySkyMode();
   buildHomeUI(); setupCars(); updateWalletUI();
@@ -5898,7 +6700,13 @@ $('importSaveBtn').addEventListener('click', function(){
   $('saveMsg').style.color=err?'#ef9a9a':'#a5d6a7';
   if(!err) beep(1319,0.25,0.24,'triangle');
 });
-$('pauseSettingsBtn').addEventListener('click', function(){ openModal('settingsModal'); });
+$('pauseSettingsBtn').addEventListener('click', function(){
+  var box=$('settingsBox'), modal=$('settingsModal');
+  if(box && box.parentNode!==modal) modal.appendChild(box);
+  var close=box?box.querySelector('[data-close="settingsModal"]'):null;
+  if(close) close.style.display='';
+  syncSettingsUI(); openModal('settingsModal');
+});
 $('pauseGodBtn').addEventListener('click', function(){ openModal('godModal'); });
 document.querySelectorAll('[data-close]').forEach(function(btn){
   btn.addEventListener('click', function(){ $(btn.getAttribute('data-close')).classList.add('hidden'); });
@@ -5919,6 +6727,9 @@ function syncSettingsUI(){
   setToggle('autoQualityToggle', settings.autoQuality);
   setToggle('fpsToggle', settings.fpsCounter);
   setToggle('soundToggle', settings.sound);
+  setToggle('bgmToggle', settings.bgm);
+  $('bgmVolSlider').value=Math.round((settings.bgmVol==null?0.5:settings.bgmVol)*100);
+  $('bgmVolVal').textContent=Math.round((settings.bgmVol==null?0.5:settings.bgmVol)*100)+'%';
   setToggle('touchToggle', settings.touch);
   $('fpsCounter').classList.toggle('hidden', !settings.fpsCounter);
 }
@@ -5960,6 +6771,15 @@ $('skySelect').addEventListener('change', function(){
 });
 bindToggle('fpsToggle','fpsCounter');
 bindToggle('soundToggle','sound', function(){ if(settings.sound) initAudio(); });
+bindToggle('bgmToggle','bgm', function(){
+  if(settings.bgm){ initAudio(); if(audio.ctx&&audio.ctx.state==='suspended') audio.ctx.resume(); }
+  applyBgmSettings();
+});
+$('bgmVolSlider').addEventListener('input', function(){
+  settings.bgmVol=parseInt(this.value,10)/100;
+  $('bgmVolVal').textContent=this.value+'%';
+  saveSettings(); applyBgmSettings();
+});
 bindToggle('touchToggle','touch', updateTouchVisibility);
 /* GOD MODE UI */
 var godSliders=[
@@ -6224,12 +7044,17 @@ function netSanitizeName(n){
 }
 function netMyName(){
   var el=$('lobbyName');
-  var n=netSanitizeName(el?el.value:'');
+  var raw=(el && el.value) ? el.value : profile.profileUi.name;
+  var n=netSanitizeName(raw);
+  if(profile.profileUi.name!==n){
+    profile.profileUi.name=n; saveProfile(); renderLobbyMeta();
+  }
   try{ localStorage.setItem('race_gp_nickname', n); }catch(e){}
   return n;
 }
 function netMyInfo(){
-  return { name:netMyName(), type:race.playerType, color:race.playerColor };
+  return { name:netMyName(), face:myProfile().icon.icon,
+           type:race.playerType, color:race.playerColor };
 }
 function netStatus(msg, isErr){
   var el=$('lobbyStatus');
@@ -6267,10 +7092,7 @@ function openLobby(){
       o.value=c.id; o.textContent=c.emoji+' '+c.name; sel.appendChild(o);
     });
   }
-  try{
-    var saved=localStorage.getItem('race_gp_nickname');
-    if(saved && !$('lobbyName').value) $('lobbyName').value=saved;
-  }catch(e){}
+  $('lobbyName').value=myProfile().name;
   if(!NET.active){
     NET.settings.course=courseId;
     NET.settings.laps=race.totalLaps;
@@ -6294,7 +7116,7 @@ function renderLobby(){
     var t=CAR_TYPES[clamp(pl.type|0,0,CAR_TYPES.length-1)];
     return '<div class="lobbyPlayer"><span class="dot" style="background:#'
       +Number(pl.color||0).toString(16).padStart(6,'0')+'"></span>'
-      +'<span>'+escHtml(pl.name)+(pl.id===NET.myId?'（あなた）':'')+'</span>'
+      +'<span>'+escHtml(pl.face||'🌐')+' '+escHtml(pl.name)+(pl.id===NET.myId?'（あなた）':'')+'</span>'
       +'<span style="color:#b0bec5;font-size:12px;">'+t.emoji+' '+t.name+'</span>'
       +(pl.host?'<span class="tag">👑 ホスト</span>':'')
       +'</div>';
@@ -6390,7 +7212,7 @@ function netHostRoom(retry){
     NET.connecting=false;
     NET.active=true; NET.isHost=true; NET.code=code; NET.peer=peer;
     var me=netMyInfo();
-    NET.players=[{ id:pid, name:me.name, type:me.type, color:me.color, host:true }];
+    NET.players=[{ id:pid, name:me.name, face:me.face, type:me.type, color:me.color, host:true }];
     netStatus('部屋を作りました！ コード「'+code+'」を友達に教えてね。');
     beep(1047,0.18,0.22,'triangle');
     renderLobby();
@@ -6440,7 +7262,7 @@ function netSetupConn(conn){
     }
     if(!NET.isHost){
       var me=netMyInfo();
-      conn.send({ t:'hello', name:me.name, type:me.type, color:me.color });
+      conn.send({ t:'hello', name:me.name, face:me.face, type:me.type, color:me.color });
     }
   });
   conn.on('data', function(msg){ netOnMessage(conn, msg); });
@@ -6520,6 +7342,7 @@ function netOnMessage(conn, msg){
       if(NET.players.length>=8){ netSend(conn,{t:'reject',reason:'部屋が満員です（最大8人）。'}); return; }
       var exists=NET.players.some(function(x){ return x.id===from; });
       var info={ id:from, name:netSanitizeName(msg.name),
+        face:(typeof msg.face==='string'?msg.face.slice(0,4):'🌐'),
         type:clamp(msg.type|0,0,CAR_TYPES.length-1),
         color:isFinite(msg.color)?msg.color:0xffffff, host:false };
       if(exists){
@@ -6537,6 +7360,7 @@ function netOnMessage(conn, msg){
       NET.players=NET.players.map(function(x){
         if(x.id!==from) return x;
         return { id:x.id, name:netSanitizeName(msg.name),
+          face:(typeof msg.face==='string'?msg.face.slice(0,4):x.face),
           type:clamp(msg.type|0,0,CAR_TYPES.length-1),
           color:isFinite(msg.color)?msg.color:x.color, host:x.host };
       });
@@ -6603,10 +7427,10 @@ function netStartRaceHost(){
   var me=netMyInfo();
   NET.players=NET.players.map(function(x){
     return x.id===NET.myId
-      ? { id:x.id, name:me.name, type:me.type, color:me.color, host:true } : x;
+      ? { id:x.id, name:me.name, face:me.face, type:me.type, color:me.color, host:true } : x;
   });
   var roster=NET.players.map(function(pl){
-    return { id:pl.id, name:pl.name, face:pl.host?'👑':'🌐', type:pl.type, color:pl.color,
+    return { id:pl.id, name:pl.name, face:pl.face||(pl.host?'👑':'🌐'), type:pl.type, color:pl.color,
       kind:pl.id===NET.myId?'local':'remote' };
   });
   if(NET.settings.npcFill && roster.length<8){
@@ -6830,11 +7654,11 @@ $('lobbyName').addEventListener('change', function(){
   var me=netMyInfo();
   if(NET.isHost){
     NET.players=NET.players.map(function(x){
-      return x.id===NET.myId?{id:x.id,name:me.name,type:me.type,color:me.color,host:true}:x;
+      return x.id===NET.myId?{id:x.id,name:me.name,face:me.face,type:me.type,color:me.color,host:true}:x;
     });
     netBroadcastLobby();
   } else {
-    netBroadcast({ t:'update', name:me.name, type:me.type, color:me.color });
+    netBroadcast({ t:'update', name:me.name, face:me.face, type:me.type, color:me.color });
   }
 });
 $('lobbyCourse').addEventListener('change', function(){
@@ -6886,7 +7710,15 @@ setInterval(function(){ saveAll(); }, 10000);
 window.addEventListener('pagehide', saveAll);
 window.addEventListener('beforeunload', saveAll);
 document.addEventListener('visibilitychange', function(){
-  if(document.visibilityState==='hidden') saveAll();
+  if(document.visibilityState==='hidden'){ saveAll(); bgm.ducked=true; applyBgmSettings(); }
+  else { bgm.ducked=(race.state==='paused'); applyBgmSettings(); }
+});
+/* 自動再生制限: 最初の操作でAudioContextを開始しBGMを流す */
+['pointerdown','keydown','touchstart'].forEach(function(ev){
+  document.addEventListener(ev, function(){
+    initAudio();
+    if(audio.ctx && audio.ctx.state==='suspended') audio.ctx.resume();
+  }, { passive:true });
 });
 saveAll();  // 起動直後に二重スロットへ書き直し、旧形式データも保護する
 setupCars();
@@ -6913,6 +7745,9 @@ window.__RACE__={
       gp:{ active:gp.active, round:gp.round, finished:gp.finished,
         points:gp.points, standings:gpStandings() },
       profile:{ coins:profile.coins, tunePt:profile.tunePt, tune:profile.tune,
+        xp:profile.xp, level:levelInfo(profile.xp).level,
+        bpTier:bpTier(profile.xp), bpClaimed:profile.bpClaimed.slice(),
+        profileUi:profile.profileUi,
         achievements:Object.keys(profile.achievements).length,
         unlockedCars:profile.unlockedCars.slice(), part:profile.part,
         stats:profile.stats },
@@ -7008,6 +7843,14 @@ window.__RACE__={
   setDifficulty:function(d){ if(DIFFS[d]){ settings.difficulty=d; saveSettings(); syncSettingsUI(); buildHomeUI(); } return settings.difficulty; },
   difficulty:function(){ return settings.difficulty; },
   countLog:function(){ return (race.countLog||[]).slice(); },
+  bgm:function(){ return { ctx:audio.ctx?audio.ctx.state:'none', want:bgm.want,
+    intensity:bgm.intensity, notes:bgm.notes,
+    lobbyGain:audio.lobbyGain?Math.round(audio.lobbyGain.gain.value*100)/100:0,
+    raceGain:audio.raceGain?Math.round(audio.raceGain.gain.value*100)/100:0,
+    bgmGain:audio.bgmGain?Math.round(audio.bgmGain.gain.value*100)/100:0,
+    lobbyStep:bgm.lobby.step, raceStep:bgm.race.step,
+    raceBpm:Math.round(bgm.race.bpm*10)/10,
+    bgmOn:settings.bgm, bgmVol:settings.bgmVol }; },
   icbmWarnVisible:function(){ return !$('icbmWarn').classList.contains('hidden'); },
   giveNpcItem:function(item){
     for(var i=0;i<cars.length;i++) if(!cars[i].isPlayer){
@@ -7028,7 +7871,16 @@ window.__RACE__={
   setCarType:function(i){ race.playerType=i; buildHomeUI(); setupCars(); },
   carTypes:function(){ return CAR_TYPES.map(function(t){
     return { id:t.id, name:t.name, topSpeed:t.topSpeed, locked:!carUnlocked(t) }; }); },
-  openGarage:function(){ renderGarage(); openModal('garageModal'); },
+  openGarage:function(){ switchTab('garage'); },
+  switchTab:switchTab,
+  tab:function(){ return currentTab; },
+  level:function(){ var li=levelInfo(profile.xp);
+    return { xp:profile.xp, level:li.level, cur:li.cur, need:li.need,
+             bpTier:bpTier(profile.xp), bpClaimed:profile.bpClaimed.slice(),
+             claimable:bpClaimableCount(), profile:myProfile() }; },
+  addXp:function(n){ profile.xp+=n; saveProfile(); updateWalletUI();
+    renderLobbyMeta(); return profile.xp; },
+  claimBp:function(t2){ var g=claimBpTier(t2); renderBattlePass(); return g; },
   allocTune:function(id,dir){ return allocTune(id,dir||1); },
   resetTune:function(){ $('tuneResetBtn').click(); },
   addPt:function(n){ profile.tunePt+=n; saveProfile(); updateWalletUI(); },
