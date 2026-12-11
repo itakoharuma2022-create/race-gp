@@ -117,12 +117,13 @@
   #standings .dot { width:11px; height:11px; border-radius:50%; border:1.5px solid #fff; flex:none; }
   #standings .me { color:#ffd54f; }
   /* ミニマップは爆風・フラッシュ・ICBM警告より前面（z35）に固定し常時読める */
-  #minimapWrap { position:fixed; left:14px; bottom:32px; z-index:35; pointer-events:none;
-    background:rgba(4,10,28,.85); border:2px solid rgba(255,255,255,.7);
-    border-radius:14px; padding:7px; box-shadow:0 4px 22px rgba(0,0,0,.65); }
-  #minimap { display:block; width:min(36vw,208px); height:min(36vw,208px); }
-  #minimapWrap[data-size="small"] #minimap { width:min(26vw,142px); height:min(26vw,142px); }
-  #minimapWrap[data-size="large"] #minimap { width:min(50vw,292px); height:min(50vw,292px); }
+  /* 順位表示（右上）の対角＝左下。デフォルト300px級に拡大 */
+  #minimapWrap { position:fixed; left:14px; bottom:14px; z-index:35; pointer-events:none;
+    background:rgba(4,10,28,.88); border:3px solid rgba(255,255,255,.8);
+    border-radius:16px; padding:8px; box-shadow:0 4px 22px rgba(0,0,0,.65); }
+  #minimap { display:block; width:min(300px,52vw,46vh); height:min(300px,52vw,46vh); }
+  #minimapWrap[data-size="small"] #minimap { width:min(220px,40vw,36vh); height:min(220px,40vw,36vh); }
+  #minimapWrap[data-size="large"] #minimap { width:min(380px,62vw,58vh); height:min(380px,62vw,58vh); }
   #hudBottomRight { position:absolute; right:16px; bottom:14px; text-align:right; text-shadow:0 2px 5px rgba(0,0,0,.7); }
   #speedDisplay { font-size:min(13vw,64px); font-weight:900; font-style:italic; line-height:1; font-variant-numeric:tabular-nums; }
   #speedDisplay small { font-size:.3em; color:#ffd54f; }
@@ -154,8 +155,8 @@
     background:rgba(10,20,50,.45); border:3px solid rgba(255,255,255,.55); color:#fff; font-size:30px; font-weight:900;
     display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; }
   .touchBtn.active { background:rgba(255,213,79,.65); color:#333; }
-  #btnLeft { left:18px; bottom:190px; }
-  #btnRight { left:112px; bottom:190px; }
+  #btnLeft { left:calc(min(300px,52vw,46vh) + 34px); bottom:120px; }
+  #btnRight { left:calc(min(300px,52vw,46vh) + 128px); bottom:120px; }
   #btnGas { right:18px; bottom:196px; width:92px; height:92px; font-size:17px; background:rgba(46,125,50,.5); }
   #btnBrake { right:124px; bottom:176px; font-size:15px; background:rgba(183,28,28,.5); }
   #btnBoost { right:30px; bottom:300px; width:70px; height:70px; font-size:14px; background:rgba(106,27,154,.55); }
@@ -187,10 +188,21 @@
   .itemIcon { font-size:36px; line-height:1.05; min-height:40px; }
   .itemName { font-size:10px; white-space:nowrap; font-weight:900; color:#ffe082; text-shadow:0 1px 3px #000; line-height:1.25; }
   #itemKey { font-size:10px; color:#cfd8dc; font-weight:700; }
-  #btnItem { left:22px; bottom:286px; width:82px; height:82px; font-size:36px;
+  #btnItem { left:calc(min(300px,52vw,46vh) + 38px); bottom:216px; width:82px; height:82px; font-size:36px;
     background:rgba(255,143,0,.55); border-color:#ffd54f; }
+  #btnRocket { left:calc(min(300px,52vw,46vh) + 132px); bottom:216px; width:82px; height:82px; font-size:34px;
+    background:rgba(183,28,28,.55); border-color:#ff8a80; }
+  #btnRocket.noRocket { opacity:.35; }
   #flashOverlay { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:30; }
-  #starWrap { position:absolute; left:14px; top:238px; width:150px; background:rgba(40,26,0,.72);
+  #rocketSlot { margin-top:6px; border-radius:12px; border:2px dashed rgba(255,138,128,.7);
+    background:rgba(183,28,28,.18); padding:4px 6px 5px; pointer-events:auto; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; }
+  #rocketSlot.hasRocket { border-style:solid; border-color:#ff5252; background:rgba(183,28,28,.5);
+    animation:itemPulse .55s infinite alternate; box-shadow:0 0 16px rgba(255,82,82,.7); }
+  #rocketSlot.roulette { border-color:#ff4081; background:rgba(255,64,129,.3); }
+  #rocketSlotIcon { font-size:28px; line-height:1; }
+  #rocketSlotTxt { font-size:11px; font-weight:900; color:#ffcdd2; text-shadow:0 1px 3px #000; line-height:1.3; text-align:left; }
+  #starWrap { position:absolute; left:14px; top:306px; width:150px; background:rgba(40,26,0,.72);
     border:3px solid #ffd54f; border-radius:14px; padding:6px 9px 8px; box-shadow:0 0 22px rgba(255,213,79,.75); }
   #starLabel { font-size:13px; font-weight:900; color:#ffe082; text-shadow:0 1px 3px #000; white-space:nowrap; }
   #starBarOuter { height:13px; background:rgba(0,0,0,.6); border:2px solid rgba(255,255,255,.75);
@@ -198,7 +210,7 @@
   #starBar { height:100%; width:100%;
     background:linear-gradient(90deg,#ff4081,#ffd54f,#69f0ae,#40c4ff,#b388ff); }
   #starWrap.ending { animation:blink .28s infinite alternate; }
-  #autoWrap { position:absolute; left:14px; top:306px; width:172px; background:rgba(0,30,60,.78);
+  #autoWrap { position:absolute; left:14px; top:374px; width:172px; background:rgba(0,30,60,.78);
     border:3px solid #40c4ff; border-radius:14px; padding:6px 9px 8px; box-shadow:0 0 22px rgba(64,196,255,.8); }
   #autoLabel { font-size:13px; font-weight:900; color:#b3e5fc; text-shadow:0 1px 3px #000; white-space:nowrap; }
   #autoBarOuter { height:13px; background:rgba(0,0,0,.6); border:2px solid rgba(255,255,255,.75);
@@ -241,7 +253,7 @@
     box-shadow:0 0 8px rgba(57,255,106,.8); }
   #lockHorizon .hzL { left:0; width:32%; } #lockHorizon .hzR { right:0; width:32%; }
   #lockHorizon .hzTick { position:absolute; top:-7px; width:2px; height:14px; background:#39ff6a; }
-  #lockData { position:absolute; left:16px; bottom:196px; font-size:14px; font-weight:900;
+  #lockData { position:absolute; left:198px; top:118px; font-size:14px; font-weight:900;
     line-height:1.75; letter-spacing:1px; background:rgba(0,32,12,.42);
     border:2px solid rgba(57,255,106,.65); border-radius:6px; padding:7px 12px; }
   #lockData .lockRedTxt { color:#ff5252; text-shadow:0 0 8px rgba(255,60,60,.9), 0 2px 4px #000; }
@@ -282,19 +294,19 @@
   #lockBar { height:100%; width:0%; background:linear-gradient(90deg,#ff2d2d,#ffb300,#39ff6a);
     box-shadow:0 0 12px rgba(57,255,106,.8); }
   @media (max-width:600px) {
-    #lockData { bottom:178px; font-size:12px; padding:5px 9px; }
+    #lockData { left:158px; top:104px; font-size:12px; padding:5px 9px; }
     #lockReticle { width:112px; height:112px; }
     #lockCompass { top:128px; }
   }
   @media (max-width:600px) {
     #itemSlot { top:104px; width:140px; left:10px; }
-    #starWrap { top:224px; left:10px; width:140px; }
-    #autoWrap { top:292px; left:10px; width:140px; }
+    #starWrap { top:292px; left:10px; width:140px; }
+    #autoWrap { top:360px; left:10px; width:140px; }
     .itemIcon { font-size:30px; min-height:34px; }
     .itemSub { min-height:66px; }
-    #btnItem { bottom:272px; width:74px; height:74px; }
+    #btnItem,#btnRocket { bottom:206px; width:74px; height:74px; }
   }
-  @media (max-height:500px) { #btnItem { bottom:216px; } #itemSlot { top:96px; } }
+  @media (max-height:500px) { #btnItem,#btnRocket { bottom:196px; } #itemSlot { top:96px; } }
   @media (max-width:600px) {
     #standings { font-size:11px; min-width:102px; padding:6px 9px; }
     #hudBtns { top:172px; }
@@ -305,7 +317,7 @@
   }
   @media (max-height:500px) {
     #btnLeft,#btnRight { bottom:120px; } #btnGas { bottom:126px; } #btnBrake { bottom:106px; }
-    #btnBoost { bottom:228px; } #btnDrift { bottom:196px; } #minimap { width:min(30vw,150px); height:min(30vw,150px); }
+    #btnBoost { bottom:228px; } #btnDrift { bottom:196px; }
   }
   /* ---------- 結果 ---------- */
   #resultScreen { background:rgba(5,10,30,.55); }
@@ -735,7 +747,11 @@
         <div class="itemName" id="itemName1">なし</div>
       </div>
     </div>
-    <div id="itemKey">E=1枠目 / Q=2枠目 / 各枠タップで使用</div>
+    <div id="rocketSlot" title="追尾ロケット専用枠 (Enterキーで発射)">
+      <div id="rocketSlotIcon">🚀</div>
+      <div id="rocketSlotTxt">ロケット専用枠<br>Enterで発射</div>
+    </div>
+    <div id="itemKey">E=通常アイテム / Enter=ロケット</div>
   </div>
   <div id="starWrap" class="hidden">
     <div id="starLabel">🌟 超新星スター！</div>
@@ -745,7 +761,7 @@
     <div id="autoLabel">🛸 オートロケット！</div>
     <div id="autoBarOuter"><div id="autoBar"></div></div>
   </div>
-  <div id="minimapWrap" data-size="normal"><canvas id="minimap" width="440" height="440"></canvas></div>
+  <div id="minimapWrap" data-size="normal"><canvas id="minimap" width="560" height="560"></canvas></div>
   <div id="hudBottomRight">
     <div id="speedDisplay">0<small> km/h</small></div>
     <div id="boostWrap"><div id="boostBar"></div></div>
@@ -769,6 +785,7 @@
   <div class="touchBtn" id="btnBoost">ブースト</div>
   <div class="touchBtn" id="btnDrift">ドリフト</div>
   <div class="touchBtn" id="btnItem">❔</div>
+  <div class="touchBtn noRocket" id="btnRocket">🚀</div>
 </div>
 <div id="flashOverlay"></div>
 <div id="icbmWarn" class="hidden">
@@ -943,9 +960,9 @@
       ・カメラ切替: <b>C</b>　コース復帰: <b>R</b>　ポーズ: <b>Esc / P</b><br><br>
       <b>タッチ</b>: 画面のボタンで操作（設定でON/OFF）<br><br>
       <b>ブーストゲージ</b>はドリフトと、前の車の真後ろにつく<b>スリップストリーム</b>で溜まる。芝生に出ると減速するので注意！<br><br>
-      <b>アイテム</b>: コース上の<b>✦アイテムボックス</b>を取るとルーレットでアイテムGET！ <b>Eキー</b>（タッチは右の丸ボタン）で使用。爆弾💣・追尾ロケット🚀・雷雲⚡・キラキラ無敵✨など全12種。順位が後ろほど強力なアイテムが出やすい。NPCも容赦なく使ってくる！<br>
+      <b>アイテム</b>: コース上の<b>✦アイテムボックス</b>を取るとルーレットでアイテムGET！ <b>Eキー</b>（タッチは丸ボタン）で使用。爆弾💣・雷雲⚡・キラキラ無敵✨など全12種。<b>追尾ロケット🚀だけは専用枠</b>に入り、<b>Enterキー</b>（タッチは🚀ボタン）で発射。ロケット所持中も通常アイテムは使える。順位が後ろほど強力なアイテムが出やすい。NPCも容赦なく使ってくる！<br>
       <b>アイテム枠は2つ</b>！ 最大2個まで持てる。<b>Eキーを押すたびに、取った順に両枠を使える</b>（Qキーで2枠目だけ、各枠タップでも使用可）。2個持ってる時はボックスを取れないので、使って空きを作ろう。<br>
-      <b>🚀追尾ロケットのロックオン</b>: 所持中は戦闘機風HUDが表示される。追跡できる相手がいない時は<b>緑の照準</b>で探索中、前方の相手が射程に入ると<b>赤い照準</b>が相手に吸い付いて「ピピピピピ」とロックオン進行。<b>追跡準備OK</b>になったら発射でその相手を確実に追尾する。1位でも<b>周回遅れの相手</b>が前方にいればロックできる（後方の相手は撃てない。それはICBMの仕事！）。ロックなしで発射した場合は従来通り前方へ飛ぶ。<br>
+      <b>🚀追尾ロケットのロックオン</b>: 所持中は戦闘機風HUDが表示される。追跡できる相手がいない時は<b>緑の照準</b>で探索中、前方の相手が射程に入ると<b>赤い照準</b>が相手に吸い付いて「ピピピピピ」とロックオン進行。<b>追跡準備OK</b>になったら発射でその相手を確実に追尾する。1位でも<b>周回遅れの相手</b>が前方にいればロックできる（後方の相手は撃てない。それはICBMの仕事！）。ロックなしで発射した場合は従来通り前方へ飛ぶ。専用枠が埋まっている時はルーレットでロケット以外が出る。<br>
       <b>🛸オートロケット</b>は一定時間、車がロケットに包まれて<b>自動操縦</b>になる。レーシングライン取りがめっちゃ上手くて、アイテムボックスやコインも拾いに行く。後方の順位ほど出やすく長く続く。無敵ではないので爆弾には注意！<br>
       <b>☄️ICBM</b>は発射すると空高く上がり、<b>自分より1つ上位の相手</b>（1位の時は2位）を上空から爆撃する優良アイテム。標的には警告マーカーが出る。自分が狙われると画面の端に<b>黄黒テープ</b>と赤い警告が出る！自分は巻き込まれない。<br>
       爆弾は<b>ブレーキを押しながら</b>使うと後ろに置ける。爆発は白い閃光とキノコ雲が立ち上る、もはや核爆弾級の大げさ演出です💥（威力自体は従来通り。GOD MODEの爆発エフェクト規模は見た目と音だけ変わります）<br>
@@ -4604,7 +4621,7 @@ function updateLockHud(dt){
   var pc=playerCar();
   var el=$('lockHud');
   if(!el) return;
-  var hasRocket=!!pc && pc.items && pc.items.indexOf('rocket')>=0;
+  var hasRocket=!!pc && !!pc.rocketSlot;
   var on=hasRocket && race.state==='racing' && !pc.finished && pc.autoTimer<=0;
   if(!on){
     if(lockHud.active) resetLockHud();
@@ -4929,6 +4946,7 @@ function makeCar(def, isPlayer){
     laneBias:(Math.random()-0.5)*3, boostTimer:0, rank:8, speedF:0, speedL:0,
     gridLat:0, stuck:0,
     items:[null,null], itemSeq:[0,0], itemSeqNext:1, pendingItem:null, pendingSlot:0, rouletteT:0, itemThink:[0,0], lastUsed:null,
+    rocketSlot:false, rocketThink:0,
     autoTimer:0, autoMax:0, autoWarned:false, driftCharge:0, driftTier:0,
     driftBoostTimer:0, driftBoostTier:0, driftBoostMax:0, mistakeUntil:0, nextMistake:8+Math.random()*20,
     spinTimer:0, spinDir:1, invulnTimer:0, barrier:false, invincTimer:0,
@@ -5014,6 +5032,8 @@ window.addEventListener('keydown', function(e){
     useItem(playerCar());   // Eキーだけで両枠を取った順に使える
   if(e.code==='KeyQ' && race.state==='racing' && !e.repeat)
     useItem(playerCar(), 1);
+  if(e.code==='Enter' && race.state==='racing' && !e.repeat)
+    useItem(playerCar(), 'rocket');   // 追尾ロケット専用枠はEnterで発射
   if((e.code==='Escape'||e.code==='KeyP')){
     if(race.state==='racing') pauseRace();
     else if(race.state==='paused') resumeRace();
@@ -5048,6 +5068,12 @@ $('itemSub0').addEventListener('pointerdown', function(e){
 });
 $('itemSub1').addEventListener('pointerdown', function(e){
   e.preventDefault(); initAudio(); useItem(playerCar(), 1);
+});
+$('btnRocket').addEventListener('pointerdown', function(e){
+  e.preventDefault(); initAudio(); useItem(playerCar(), 'rocket');
+});
+$('rocketSlot').addEventListener('pointerdown', function(e){
+  e.preventDefault(); initAudio(); useItem(playerCar(), 'rocket');
 });
 bindTouch('btnLeft','left'); bindTouch('btnRight','right');
 bindTouch('btnGas','gas'); bindTouch('btnBrake','brake');
@@ -5659,6 +5685,7 @@ function weightedItem(rank, car, slotIdx){
       return [t[0], t[1]*(STRONG_ITEMS[t[0]] ? (firstStrong?0.18:0.5) : 1)];
     });
   }
+  if(car && car.rocketSlot) table=table.filter(function(t){ return t[0]!=='rocket'; });
   var total=0; table.forEach(function(t){ total+=t[1]; });
   var r=Math.random()*total;
   for(var i=0;i<table.length;i++){ r-=table[i][1]; if(r<=0) return table[i][0]; }
@@ -5728,13 +5755,30 @@ function updateItemSlot(){
   }
   var first=pc.items[0]||pc.items[1];
   $('btnItem').textContent=first?ITEMS[first].icon:'❔';
+  var rSlot=$('rocketSlot');
+  var rRoulette=(pc.rouletteT>0 && pc.pendingSlot==='rocket');
+  rSlot.classList.toggle('roulette', rRoulette);
+  rSlot.classList.toggle('hasRocket', !!pc.rocketSlot);
+  if(rRoulette){
+    var rkeys=Object.keys(ITEMS);
+    $('rocketSlotIcon').textContent=ITEMS[rkeys[Math.floor(performance.now()/70)%rkeys.length]].icon;
+    $('rocketSlotTxt').innerHTML='ロケット専用枠<br>ルーレット中…';
+  } else if(pc.rocketSlot){
+    $('rocketSlotIcon').textContent='🚀';
+    $('rocketSlotTxt').innerHTML='追尾ロケット装填中<br>Enterで発射！';
+  } else {
+    $('rocketSlotIcon').textContent='🚀';
+    $('rocketSlotTxt').innerHTML='ロケット専用枠<br>Enterで発射';
+  }
+  $('btnRocket').classList.toggle('noRocket', !pc.rocketSlot);
 }
 function giveRoulette(car){
   var slot=freeSlot(car);
   if(slot<0) return;
-  car.pendingSlot=slot;
   car.rouletteT=0.95;
   car.pendingItem=weightedItem(car.rank, car, slot);
+  // 追尾ロケットは通常枠でなく専用枠へ（通常枠は空いたまま）
+  car.pendingSlot=(car.pendingItem==='rocket' && !car.rocketSlot)?'rocket':slot;
   if(car.isPlayer){ beep(990,0.09,0.16,'square'); }
 }
 function hitCar(car, source, knockX, knockZ, power){
@@ -6277,9 +6321,16 @@ function useItem(car, slotIdx){
       slotIdx=((car.itemSeq&&car.itemSeq[1])||0)<((car.itemSeq&&car.itemSeq[0])||0)?1:0;
     else slotIdx=car.items[0]?0:1;
   }
-  var item=car.items[slotIdx];
-  if(!item) return false;
-  car.items[slotIdx]=null; car.lastUsed=item;
+  var item;
+  if(slotIdx==='rocket'){
+    if(!car.rocketSlot) return false;
+    item='rocket'; car.rocketSlot=false;
+  } else {
+    item=car.items[slotIdx];
+    if(!item || item==='rocket') return false; // ロケットは専用枠からのみ発射
+    car.items[slotIdx]=null;
+  }
+  car.lastUsed=item;
   itemStats.lastItem=item;
   if(car.isPlayer){
     profile.stats.itemsUsed++;
@@ -6523,6 +6574,14 @@ function useItem(car, slotIdx){
 }
 function npcItemThink(car, dt){
   if(car.isPlayer || car.isRemote || car.autoTimer>0) return;
+  // ロケット専用枠は通常アイテムと並行して判断する
+  if(car.rocketSlot){
+    car.rocketThink-=dt*diffDef().item;
+    var rc=rocketTargetFor(car,75);
+    if((rc && car.rocketThink<1.6) || car.rocketThink<-7){
+      useItem(car,'rocket');
+    }
+  }
   var ahead=null, behind=null, gapA=1e9, gapB=1e9;
   cars.forEach(function(o){
     if(o===car) return;
@@ -6546,7 +6605,6 @@ function npcItemThink(car, dt){
       use=reserve ? ((behind&&gapB<18)||think<-4) : think<1.4;
     }
     else if(item==='dash') use=Math.abs(track.kappa[car.idx])<0.008 && think<2.2;
-    else if(item==='rocket') use=ahead && gapA<75 && think<1.6;
     else if(item==='bomb') use=(behind&&gapB<26)||(ahead&&gapA<30)||think<0;
     else if(item==='oil') use=(behind&&gapB<30)||think<0;
     else if(item==='thunder') use=car.rank>=4 && think<2.0;
@@ -6575,7 +6633,7 @@ function resetItems(){
     sh.active=false; sh.vel=null;
   });
   cars.forEach(function(c){
-    c.items=[null,null]; c.itemSeq=[0,0]; c.itemSeqNext=1; c.pendingItem=null; c.pendingSlot=0; c.rouletteT=0; c.spinTimer=0; c.autoTimer=0; c.driftCharge=0;
+    c.items=[null,null]; c.itemSeq=[0,0]; c.itemSeqNext=1; c.pendingItem=null; c.pendingSlot=0; c.rouletteT=0; c.rocketSlot=false; c.rocketThink=0; c.spinTimer=0; c.autoTimer=0; c.driftCharge=0;
     c.driftTier=0; c.driftBoostTimer=0; c.driftBoostTier=0; c.driftBoostMax=0;
     c.invulnTimer=0; c.barrier=false; c.invincTimer=0; c.giantTimer=0;
     c.shrinkTimer=0; c.dashTimer=0; c.magnetTimer=0; c.starTimer=0; c.airY=0; c.vy=0;
@@ -6617,7 +6675,16 @@ function updateItems(dt){
       car.rouletteT-=dt;
       if(car.isPlayer && Math.random()<0.55) beep(600+Math.random()*700,0.05,0.07,'square');
       if(car.rouletteT<=0){
-        var slot2=(car.pendingSlot!=null && !car.items[car.pendingSlot])
+        if(car.pendingSlot==='rocket' && car.pendingItem==='rocket' && !car.rocketSlot){
+          car.rocketSlot=true;
+          car.rocketThink=(1.8+Math.random()*3.2)/(car.isPlayer?1:diffDef().item);
+          if(car.isPlayer){
+            beep(1047,0.16,0.24,'triangle');
+            setTimeout(function(){ beep(1319,0.22,0.24,'triangle'); },90);
+            showSubMsg('🚀 追尾ロケット GET！（専用枠・Enterで発射）',1500);
+          }
+        } else {
+        var slot2=(car.pendingSlot!=null && car.pendingSlot!=='rocket' && !car.items[car.pendingSlot])
           ? car.pendingSlot : freeSlot(car);
         if(slot2>=0){
           car.items[slot2]=car.pendingItem;
@@ -6630,6 +6697,7 @@ function updateItems(dt){
             showSubMsg(ITEMS[car.items[slot2]].icon+' '+ITEMS[car.items[slot2]].name
               +' GET！（'+(slot2+1)+'枠目）',1300);
           }
+        }
         }
         car.pendingItem=null;
       }
@@ -7250,7 +7318,7 @@ function drawMinimap(){
   if(wrap.parentNode!==document.body) document.body.appendChild(wrap); // 最前面へ
   wrap.style.display=(race.state==='home')?'none':'block';
   if(race.state==='home' || !mmBounds) return;
-  var w=mmCanvas.width, h=mmCanvas.height, b=mmBounds, pad=34;
+  var w=mmCanvas.width, h=mmCanvas.height, b=mmBounds, pad=42;
   var bw=Math.max(1,b.maxX-b.minX), bh=Math.max(1,b.maxZ-b.minZ);
   var s=Math.min((w-pad*2)/bw,(h-pad*2)/bh);
   var ox=(w-bw*s)/2, oy=(h-bh*s)/2;
@@ -7271,10 +7339,10 @@ function drawMinimap(){
     mmCtx.closePath();
   }
   mmCtx.lineJoin='round'; mmCtx.lineCap='round';
-  coursePath(); mmCtx.strokeStyle='rgba(64,196,255,.4)'; mmCtx.lineWidth=24; mmCtx.stroke();
-  coursePath(); mmCtx.strokeStyle='#ffffff'; mmCtx.lineWidth=16; mmCtx.stroke();
-  coursePath(); mmCtx.strokeStyle='#22384a'; mmCtx.lineWidth=10; mmCtx.stroke();
-  coursePath(); mmCtx.strokeStyle='rgba(255,213,79,.85)'; mmCtx.lineWidth=2.5;
+  coursePath(); mmCtx.strokeStyle='rgba(64,196,255,.45)'; mmCtx.lineWidth=34; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='#ffffff'; mmCtx.lineWidth=23; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='#22384a'; mmCtx.lineWidth=15; mmCtx.stroke();
+  coursePath(); mmCtx.strokeStyle='rgba(255,213,79,.85)'; mmCtx.lineWidth=3.5;
   mmCtx.setLineDash([10,12]); mmCtx.stroke(); mmCtx.setLineDash([]);
   /* スタート地点（チェッカー風） */
   var sx0=mx(track.pts[0].x), sz0=mz(track.pts[0].z);
@@ -7285,26 +7353,26 @@ function drawMinimap(){
   cars.forEach(function(c){
     if(c.isPlayer) return;
     mmCtx.beginPath();
-    mmCtx.arc(mx(c.pos.x),mz(c.pos.z),10,0,Math.PI*2);
+    mmCtx.arc(mx(c.pos.x),mz(c.pos.z),14,0,Math.PI*2);
     mmCtx.fillStyle='#'+c.color.toString(16).padStart(6,'0');
     mmCtx.fill();
-    mmCtx.lineWidth=3.5; mmCtx.strokeStyle='#fff'; mmCtx.stroke();
+    mmCtx.lineWidth=5; mmCtx.strokeStyle='#fff'; mmCtx.stroke();
   });
   var pc=playerCar();
   if(pc){
     var px=mx(pc.pos.x), pz=mz(pc.pos.z);
-    var pulse=17+Math.sin(elapsed*6)*2.5;
+    var pulse=24+Math.sin(elapsed*6)*3.5;
     mmCtx.beginPath(); mmCtx.arc(px,pz,pulse,0,Math.PI*2);
     mmCtx.fillStyle='rgba(255,213,79,.35)'; mmCtx.fill();
     var ang=Math.atan2(Math.cos(pc.heading),Math.sin(pc.heading));
     mmCtx.save(); mmCtx.translate(px,pz); mmCtx.rotate(ang);
     mmCtx.beginPath();
-    mmCtx.moveTo(19,0); mmCtx.lineTo(-12,-12); mmCtx.lineTo(-6,0); mmCtx.lineTo(-12,12);
+    mmCtx.moveTo(27,0); mmCtx.lineTo(-17,-17); mmCtx.lineTo(-8,0); mmCtx.lineTo(-17,17);
     mmCtx.closePath();
     mmCtx.fillStyle='#ffd54f'; mmCtx.fill();
-    mmCtx.lineWidth=4; mmCtx.strokeStyle='#10204a'; mmCtx.stroke();
+    mmCtx.lineWidth=6; mmCtx.strokeStyle='#10204a'; mmCtx.stroke();
     mmCtx.restore();
-    mmCtx.beginPath(); mmCtx.arc(px,pz,6,0,Math.PI*2);
+    mmCtx.beginPath(); mmCtx.arc(px,pz,8,0,Math.PI*2);
     mmCtx.fillStyle='#fff'; mmCtx.fill();
   }
 }
@@ -9406,8 +9474,9 @@ function netApplyItem(msg){
   var p=trackPoint(car.progress, car.lat);
   car.pos.copy(p); car.pos.y=p.y;
   car.idx=((Math.round(car.progress)%N)+N)%N;
-  var slot=freeSlot(car); if(slot<0) slot=0;
-  car.items[slot]=msg.item;
+  var slot;
+  if(msg.item==='rocket'){ car.rocketSlot=true; slot='rocket'; }
+  else { slot=freeSlot(car); if(slot<0) slot=0; car.items[slot]=msg.item; }
   car.netDropBack=!!msg.back;
   car.netTargetId=msg.target||null;
   NET.applying=true;
@@ -9570,7 +9639,7 @@ window.__RACE__={
       player: pc?{ rank:pc.rank, lap:pc.lap, speedKmh:Math.round(Math.abs(pc.speedF)*3.6),
         progressM:Math.round(pc.progress*track.ds), boost:Math.round(pc.boost),
         bestLap:pc.bestLap, finished:pc.finished, offTrack:pc.offTrack,
-        item:pc.items[0]||pc.items[1], items:pc.items.slice(), autoTimer:Math.round(pc.autoTimer*10)/10,
+        item:pc.items[0]||pc.items[1], items:pc.items.slice(), rocketSlot:!!pc.rocketSlot, autoTimer:Math.round(pc.autoTimer*10)/10,
         roulette:pc.rouletteT>0, spin:pc.spinTimer>0, drifting:pc.drifting,
         driftDeg:Math.round(Math.atan2(pc.speedL||0,Math.max(pc.speedF||0,1))*180/Math.PI*10)/10,
         driftTargetDeg:Math.round((pc.driftTargetSlip||0)*180/Math.PI*10)/10,
@@ -9590,7 +9659,7 @@ window.__RACE__={
         x:Math.round(pc.pos.x), z:Math.round(pc.pos.z) }:null,
       cars:cars.map(function(c){ return { name:c.name, type:c.type.id, rank:c.rank, lap:c.lap, kind:c.kind, netId:c.netId,
         progressM:Math.round(c.progress*track.ds), bestLap:c.bestLap,
-        spin:c.spinTimer>0, item:c.items[0]||c.items[1], items:c.items.slice(), auto:c.autoTimer>0,
+        spin:c.spinTimer>0, item:c.items[0]||c.items[1], items:c.items.slice(), rocketSlot:!!c.rocketSlot, auto:c.autoTimer>0,
         driftTier:c.driftTier||0, driftBoostTier:c.driftBoostTier||0,
         speedKmh:Math.round(Math.abs(c.speedF)*3.6), finished:c.finished }; })
     };
@@ -9611,7 +9680,7 @@ window.__RACE__={
   },
   godSpeed2:function(){ godSpeedMul('sq'); },
   setCourse:function(id){ activateCourse(id); setupCars(); buildHomeUI(); resetItems(); },
-  giveItem:function(name,slot){ var pc=playerCar(); if(pc){ var sl=(slot!=null?slot:freeSlot(pc)); if(sl<0)sl=0; pc.items[sl]=name; if(!pc.itemSeq)pc.itemSeq=[0,0]; pc.itemSeq[sl]=pc.itemSeqNext=(pc.itemSeqNext||1)+1; pc.rouletteT=0; updateItemSlot(); return sl; } },
+  giveItem:function(name,slot){ var pc=playerCar(); if(pc){ if(name==='rocket'){ pc.rocketSlot=true; pc.rouletteT=0; updateItemSlot(); return 'rocket'; } var sl=(slot!=null?slot:freeSlot(pc)); if(sl<0)sl=0; pc.items[sl]=name; if(!pc.itemSeq)pc.itemSeq=[0,0]; pc.itemSeq[sl]=pc.itemSeqNext=(pc.itemSeqNext||1)+1; pc.rouletteT=0; updateItemSlot(); return sl; } },
   useItem:function(slot){ return useItem(playerCar(), slot); },
   setExplosion:function(v){ god.explosion=v; saveSettings(); syncGodUI(); },
   explodeAtPlayer:function(dist){
@@ -9643,7 +9712,10 @@ window.__RACE__={
     pc.ghost=0.5; snapCamera();
   },
   setStar:function(sec){ var pc=playerCar(); if(pc){ pc.starTimer=(sec==null?8:sec); pc.starMax=(sec==null?8:sec)||8; } },
-  weightedItem:function(rank,slot){ return weightedItem(rank,null,slot); },
+  weightedItem:function(rank,slot,usePlayer){ return weightedItem(rank,usePlayer?playerCar():null,slot); },
+  forceRoulette:function(item){ var pc=playerCar(); if(!pc) return null;
+    pc.pendingItem=item; pc.pendingSlot=(item==='rocket'&&!pc.rocketSlot)?'rocket':freeSlot(pc);
+    pc.rouletteT=0.05; return pc.pendingSlot; },
   setDifficulty:function(d){ if(DIFFS[d]){ settings.difficulty=d; saveSettings(); syncSettingsUI(); buildHomeUI(); } return settings.difficulty; },
   difficulty:function(){ return settings.difficulty; },
   countLog:function(){ return (race.countLog||[]).slice(); },
@@ -9687,6 +9759,7 @@ window.__RACE__={
   },
   giveNpcItem:function(item){
     for(var i=0;i<cars.length;i++) if(!cars[i].isPlayer){
+      if(item==='rocket'){ cars[i].rocketSlot=true; cars[i].rocketThink=0; cars[i].rouletteT=0; return cars[i].name; }
       var sl=freeSlot(cars[i]); if(sl<0)sl=0; cars[i].items[sl]=item; cars[i].rouletteT=0; cars[i].itemThink[sl]=2.4; return cars[i].name; }
     return null;
   },
