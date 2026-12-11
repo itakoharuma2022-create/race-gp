@@ -545,6 +545,43 @@
     #noticeCard { margin-top:0; }
     #playPanel { overflow:visible; }
   }
+
+  /* v20: おすすめ/ガチャ/ペイント/リプレイ/フォト */
+  .recRow{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.12);}
+  .recRow:last-child{border-bottom:none;}
+  .recIcon{font-size:26px;flex:none;}
+  .recBody{flex:1;min-width:0;}
+  .recTitle{font-weight:900;color:#ffe082;}
+  .recReason{font-size:12px;color:#cfd8dc;line-height:1.55;}
+  .recBtn{flex:none;}
+  .gachaMsg{font-weight:900;color:#a5d6a7;margin:8px 0;}
+  .gachaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
+  .gachaCard{background:linear-gradient(160deg,rgba(38,24,110,.9),rgba(14,18,58,.92));
+    border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 6px;text-align:center;
+    animation:gachaPop .45s both;}
+  @keyframes gachaPop{from{transform:scale(.4) rotateY(90deg);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .gachaCard .gIcon{font-size:34px;}
+  .gachaCard .gName{font-weight:900;font-size:13px;margin:4px 0;}
+  .gachaCard .gNew{font-size:11px;color:#ffe082;font-weight:900;}
+  .rarCard3{border-color:#4fc3f7;box-shadow:0 0 14px rgba(79,195,247,.55);}
+  .rarCard4{border-color:#ba68c8;box-shadow:0 0 18px rgba(186,104,200,.7);}
+  .rarCard5{border-color:#ffd54f;box-shadow:0 0 24px rgba(255,213,79,.9);}
+  .paintRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-weight:800;font-size:13px;}
+  .paintRow select,.paintRow input[type=number]{font-size:14px;padding:7px 9px;border-radius:9px;border:none;font-weight:800;}
+  .paintRow input[type=color]{width:46px;height:34px;border:none;border-radius:9px;background:none;cursor:pointer;}
+  #replayBar,#photoBar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;
+    display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;
+    background:rgba(10,14,40,.88);border:2px solid rgba(255,213,79,.65);border-radius:16px;
+    padding:10px 14px;max-width:96vw;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+  #replayBar.hidden,#photoBar.hidden{display:none;}
+  #replayBar button,#photoBar button{background:linear-gradient(180deg,#ffd54f,#ff8f00);color:#4e2600;
+    border:none;border-radius:10px;padding:9px 14px;font-weight:900;cursor:pointer;font-size:14px;}
+  #replaySeek{width:min(300px,44vw);}
+  #replayTime{font-weight:900;color:#ffe082;min-width:128px;text-align:center;}
+  .partBtnRow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .partBtnRow button{flex:1;background:linear-gradient(180deg,#4fc3f7,#0288d1);color:#fff;border:none;
+    border-radius:8px;padding:6px 4px;font-weight:900;font-size:11px;cursor:pointer;}
+  .partBtnRow button:disabled{opacity:.38;cursor:default;}
 </style>
 </head>
 <body>
@@ -585,6 +622,7 @@
               <div class="walletChip" id="walletDiff">🏁 難易度 ふつう</div>
             </div>
           </div>
+          <div class="fnCard" id="recommendLobby"></div>
           <div class="fnCard" id="noticeCard">
             <h3>📣 お知らせ</h3>
             <div class="noticeBody" id="noticeBody">🎁 <b>シーズン1バトルパス</b>開催中！<br>
@@ -647,7 +685,7 @@
       <div id="garageLeft">
         <div class="pageTitle">🔧 ガレージ<small>車種・カラー・チューン・ショップをここで全部設定</small></div>
         <div class="fnCard">
-          <h3>🚗 車種を選ぶ（13種）</h3>
+          <h3>🚗 車種を選ぶ（17種）</h3>
           <div id="carCards"></div>
           <h3 style="margin-top:14px;">🎨 カラー</h3>
           <div id="colorRow" style="justify-content:flex-start;"></div>
@@ -655,18 +693,33 @@
         <div class="fnCard">
           <h3>🔩 チューンアップ</h3>
           <div id="garageWallet" style="font-weight:900;color:#ffe082;margin-bottom:6px;"></div>
-          <p style="font-size:12px;color:#b0bec5;">チューンptを振り分けて強化！ 全車種共通で効きます。レースの順位でptとコインがもらえます。</p>
+          <p style="font-size:12px;color:#b0bec5;">チューンptを振り分けて強化！ <b>車ごとに保存</b>されるので、車種を変えるとその車専用の振り分けに自動で切り替わります。</p>
           <div id="tuneRows"></div>
           <h3 style="margin-top:16px;" id="garagePerfTitle">📊 性能（選択中の車＋チューン）</h3>
           <div id="garagePerf"></div>
           <button class="closeBtn" id="tuneResetBtn" style="background:#37474f;color:#fff;">↩ 振り分けを全部リセット（pt返却）</button>
         </div>
         <div class="fnCard">
-          <h3>🧩 カーパーツ（ストーリー報酬）</h3>
-          <p style="font-size:12px;color:#b0bec5;">ストーリーモードでゲットしたエンジン・サスペンション等をカテゴリごとに装備。チューンpt振り分けと合算で効きます。</p>
+          <h3>🧩 カーパーツ（ストーリー報酬＋ガチャ）</h3>
+          <p style="font-size:12px;color:#b0bec5;">エンジン・サスペンション等をカテゴリごとに装備（<b>車ごとに保存</b>）。重複パーツは強化素材になり、<b>強化</b>（Lv5まで・効果+12%/Lv）と<b>合成</b>（上位レアリティ化）ができます。</p>
           <div id="partRows"></div>
           <h3 style="margin-top:16px;">📚 パーツ図鑑</h3>
           <div id="partCollection"></div>
+        </div>
+        <div class="fnCard" id="recommendGarage"></div>
+        <div class="fnCard">
+          <h3>🎰 パーツガチャ</h3>
+          <p style="font-size:12px;color:#b0bec5;">コインでパーツを引こう。確率: ノーマル45%／レア15%／エピック7%／レジェンド3%（ノーマルは2段階）。10連はレア以上1個確定＋10%オフ。重複パーツは<b>強化素材</b>になるので無駄なし！</p>
+          <div id="gachaWallet" style="font-weight:900;color:#ffe082;margin:6px 0;"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="shopBtn" id="gacha1Btn">🎰 1回 🪙300</button>
+            <button class="shopBtn" id="gacha10Btn">🎰 10連 🪙2,700（レア確定）</button>
+          </div>
+          <div id="gachaResult"></div>
+        </div>
+        <div class="fnCard">
+          <h3>🎨 ペイント工房</h3>
+          <div id="paintShop"></div>
         </div>
         <div class="fnCard">
           <h3>🛒 ショップ（見た目パーツ）</h3>
@@ -730,7 +783,7 @@
         <div class="fnCard"><h3>🎏 バナー</h3><div class="profGrid" id="bannerGrid"></div></div>
         <div class="fnCard"><h3>🏷️ 称号</h3><div id="titleList"></div></div>
         <div class="fnCard"><h3>📊 戦績</h3><div class="statGrid" id="profileStats"></div></div>
-        <div class="fnCard"><h3>🏅 実績（全50個）</h3><div id="achList"></div></div>
+        <div class="fnCard"><h3>🏅 実績（全75個・シーズン2追加）</h3><div id="achList"></div></div>
       </div>
     </section>
     <!-- 設定 -->
@@ -778,6 +831,7 @@
     <button class="hudBtn" id="respawnBtn" title="コース復帰">↩</button>
     <button class="hudBtn" id="touchToggleBtn" title="タッチボタン">🕹</button>
     <button class="hudBtn" id="hornBtn" title="クラクション (H)">📯</button>
+    <button class="hudBtn" id="photoBtn" title="フォトモード">🖼️</button>
   </div>
   <div id="itemSlot" title="アイテムを使う">
     <div id="itemSlotsRow">
@@ -865,6 +919,22 @@
   </div>
 </div>
 
+
+<div id="replayBar" class="hidden">
+  <span id="replayTime">🎬 0:00.00 / 0:00.00</span>
+  <button id="replayPlayBtn">⏸ 一時停止</button>
+  <input type="range" id="replaySeek" min="0" max="1000" value="0">
+  <button id="replayCamBtn">📷 追跡</button>
+  <button id="replaySpeedBtn">⏩ ×1</button>
+  <button id="replayPhotoBtn">📷 フォト</button>
+  <button id="replayExitBtn">結果へ戻る</button>
+  <button id="replayHomeBtn">🏠 ホーム</button>
+</div>
+<div id="photoBar" class="hidden">
+  <span style="font-weight:900;color:#ffe082;">📷 フォトモード（ドラッグ回転／ホイールズーム）</span>
+  <button id="photoShotBtn">📸 写真を保存</button>
+  <button id="photoExitBtn">戻る</button>
+</div>
 
 <!-- オンラインロビー -->
 <div id="lobbyModal" class="modal hidden">
@@ -1015,7 +1085,7 @@
       <b>🌲森林ラリー</b>: 土路面で滑りやすくドリフト天国。ラリーカーが有利。ジャンプ台と木に注意！<br>
       <b>❄️雪山ステージ</b>: 雪でツルツル、凍った湖の氷区間は超滑る。モンスタートラックとラリーカーが強い！<br>
       <b>♾️8の字サーキット</b>: 橋で立体交差する8の字レイアウト。S字連続・ヘアピン・スプーン風複合コーナーと長いホームストレート。橋の上から下のコースが見える！<br><br>
-      <b>🚗車種13種</b>: 軽自動車からF1風フォーミュラ、バス、ベル＆タピのねこカーまで。重さ・ブースト・アイテム運も車ごとに違う。NPCもいろんな車に乗ってくる。<br>
+      <b>🚗車種17種</b>: 軽自動車からF1風フォーミュラ、バス、消防車、救急車、ダンプ、トレーラー、ベル＆タピのねこカーまで。重さ・ブースト・アイテム運も車ごとに違う。NPCもいろんな車に乗ってくる。<br>
       <b>🔧チューン</b>: レース結果でチューンptとコインGET。ガレージでエンジン/加速/タイヤ/ブーストタンク/アーマー/アイテム運に振り分けて強化しよう（リセットでpt返却）。<br>
       <b>📖ストーリー</b>: 全6章・48ステージの長編。ベル＆タピと転戦し、ステージクリアでエンジンやサスペンション等の車パーツをゲットしてガレージで装備しよう。第7章はCOMING SOON…！<br>
       <b>🏆グランプリ</b>: サーキット→森林→雪山→8の字サーキットの4戦合計ポイントで総合優勝を競う。<br>
@@ -1025,7 +1095,12 @@
       <b>🤖NPCの難易度</b>: 🌱やさしい／🏁ふつう／🔥つよい／💀鬼。難しいほどNPCが速くて上手く、報酬のコイン・チューンptも増える（鬼は×2！）。<br>
       <b>🚀スタートダッシュ</b>: カウントダウンの「<b>2</b>」のタイミングでアクセルを踏み始め、そのままGOまで踏み続けるとスタートブースト！ ジャストタイミングなら大ブースト。早すぎ・遅すぎ・踏みっぱなしは通常スタートだよ。<br>
       <b>💨ドリフト</b>: Spaceを押しながら曲がるとドリフト。角度はカーブのきつさに合わせて自動調整（緩いカーブは浅く、ヘアピンは深く）。ドリフトを続けるとタイヤが<b style="color:#40c4ff">青</b>→<b style="color:#ff7043">赤</b>→<b>虹色</b>に光ってブーストが溜まる！ 離した瞬間に段階に応じた<b>ドリフトブースト</b>発動（虹色は大ブースト）。溜まり方は<b>角度重視</b>！ ヘアピンの深いドリフトなら一瞬で虹色、浅いドリフトでは長く続けても青止まり。深く滑らせるほど速く溜まり、ドリフト専用車はさらに速い。NPCも使うので、タイヤの色で相手の溜め具合が分かるよ。<br>
-      <b>🏅実績</b>: 全50個！ レース・アイテム・ドリフト・オンラインなどカテゴリ別に用意。プロフィール画面で進捗が見られて、解除するとコイン・チューンpt・XPボーナスがもらえる（XPはバトルパスも進む）。<br>
+      <b>🏅実績</b>: 全75個（シーズン2追加）！ レース・アイテム・ドリフト・オンラインなどカテゴリ別に用意。プロフィール画面で進捗が見られて、解除するとコイン・チューンpt・XPボーナスがもらえる（XPはバトルパスも進む）。<br>
+      <b>🎬リプレイ／📷フォト</b>: レース結果からリプレイ再生（追跡/車載/俯瞰カメラ、速度変更、シーク）。ポーズ中やリプレイ中はフォトモードで自由カメラ＋写真保存もできる。<br>
+      <b>🎰パーツガチャ／⬆️強化／⚗️合成</b>: ガレージでコインを払ってパーツガチャ（10連はレア確定）。重複は強化素材になり、パーツ強化（Lv5まで）と上位レアリティへの合成に使える。<br>
+      <b>🔧車ごとの設定</b>: チューン振り分け・パーツ装備・ペイントは車ごとに保存され、車種を変えると自動で切り替わる。<br>
+      <b>🎨ペイント工房</b>: ストライプ（色・本数・太さ・位置）とデカール（肉球・星・炎・稲妻・数字）を自作できる。<br>
+      <b>💡おすすめアップグレード</b>: ロビーとガレージに、次に強化すると良いものを理由付きで提案。ワンタップで実行できる。<br>
       <b>📯クラクション</b>: <b>Hキー</b>で鳴らすと前のNPCがびっくりして道を譲るかも。<br><br>
       <b>🌐オンライン対戦</b>: 友達と<b>同じHTMLファイル</b>を開き、どちらかが「部屋を作る」で発行される<b>6文字のルームコード</b>を共有。もう片方はコードを入力して参加（最大8人、足りない枠はNPC補充も選べる）。ホストがコースと周回数を決めて開始します。ネット接続が必要で、回線によっては相手の車が少し遅れて見えることがあります。名前はニックネームだけが相手に伝わります。
     </div>
@@ -1038,6 +1113,7 @@
   <div class="modalBox" style="text-align:center;">
     <h2>⏸ ポーズ中</h2>
     <button class="closeBtn" id="resumeBtn">▶ レースに戻る</button>
+    <button class="closeBtn" id="pausePhotoBtn" style="background:linear-gradient(180deg,#ba68c8,#7b1fa2);color:#fff;">📷 フォトモード</button>
     <button class="closeBtn" id="pauseRestartBtn" style="background:linear-gradient(180deg,#4fc3f7,#0288d1);color:#fff;">🔁 最初から</button>
     <div style="display:flex;gap:10px;margin-top:12px;">
       <button class="subBtn" id="pauseSettingsBtn" style="flex:1;">⚙️ 設定</button>
@@ -1059,6 +1135,7 @@
     <div id="resultReward"></div>
     <button class="closeBtn hidden" id="nextGpBtn" style="background:linear-gradient(180deg,#69f0ae,#00c853);color:#063;">▶ 次のレースへ</button>
     <button class="closeBtn hidden" id="nextStoryBtn" style="background:linear-gradient(180deg,#69f0ae,#00c853);color:#063;">📖 次のステージへ</button>
+    <button class="closeBtn" id="replayBtn" style="background:linear-gradient(180deg,#4fc3f7,#0288d1);color:#fff;">🎬 リプレイを見る</button>
     <button class="closeBtn" id="againBtn">🔁 もう一度レース</button>
     <button class="closeBtn" id="resultHomeBtn" style="background:#37474f;color:#fff;">🏠 ホームへ</button>
   </div>
@@ -1208,7 +1285,7 @@ var TUNE_DEFS = [
   { id:'armor',  name:'🛡️ アーマー', desc:'スピン時間-5%・吹っ飛び軽減/Lv' },
   { id:'luck',   name:'🍀 アイテム運', desc:'強いアイテムが出やすい/Lv' }
 ];
-/* 実績 全50個（既存12個を維持＋新規38個）。
+/* 実績 全75個（既存50個を維持＋シーズン2で25個追加）。
    prog: [現在値, 目標値] を返す関数。checkAchievements() が一括判定する。
    既存統計から判定できるものは初回ロード時に遡って解除される。 */
 var ACH_CATS=[
@@ -1218,7 +1295,8 @@ var ACH_CATS=[
   { id:'drift',   name:'💨 ドリフト' },
   { id:'collect', name:'⭐ コレクション' },
   { id:'online',  name:'🌐 オンライン' },
-  { id:'challenge', name:'🔥 チャレンジ' }
+  { id:'challenge', name:'🔥 チャレンジ' },
+  { id:'season2', name:'🌟 シーズン2' }
 ];
 function achStat(k){ return (profile.stats&&profile.stats[k])||0; }
 function achMap(k){ return (profile.stats&&profile.stats[k])||{}; }
@@ -1263,8 +1341,8 @@ var ACHIEVEMENTS = [
     prog:function(){ return [achMapVal('winsByCar','cat'),1]; } },
   { id:'formula_win', cat:'car', icon:'🏎️', name:'フォーミュラで優勝', desc:'F1風フォーミュラで優勝する', coins:500, pt:5, xp:200,
     prog:function(){ return [achMapVal('winsByCar','formula'),1]; } },
-  { id:'all_cars_finish', cat:'car', icon:'🚗', name:'全車種コンプリート', desc:'13車種すべてでレースを完走する', coins:1000, pt:10, xp:400,
-    prog:function(){ return [achMapCount('finishedCars'),13]; } },
+  { id:'all_cars_finish', cat:'car', icon:'🚗', name:'全車種コンプリート', desc:'13車種でレースを完走する', coins:1000, pt:10, xp:400,
+    prog:function(){ return [Math.min(achMapCount('finishedCars'),13),13]; } },
   /* ---- 💣 アイテム ---- */
   { id:'bomb3', cat:'item', icon:'💣', name:'爆弾魔', desc:'1レースで爆弾/ロケットで3台吹っ飛ばす', coins:250, pt:3, xp:150,
     prog:function(){ return [Math.min(3,(typeof raceStats!=='undefined'?raceStats.bombHits:0)),3]; } },
@@ -1332,7 +1410,61 @@ var ACHIEVEMENTS = [
   { id:'oni_win', cat:'challenge', icon:'💀', name:'鬼退治', desc:'NPC難易度「鬼」で優勝する', coins:1000, pt:10, xp:400,
     prog:function(){ return [achStat('oniWins'),1]; } },
   { id:'ta_best', cat:'challenge', icon:'👻', name:'自分超え', desc:'タイムアタックで自己ベストを更新する', coins:400, pt:4, xp:200,
-    prog:function(){ return [achStat('taBestUpdates'),1]; } }
+    prog:function(){ return [achStat('taBestUpdates'),1]; } },
+  /* ---- 🌟 シーズン2（v20追加。新アイテム関連はなし） ---- */
+  { id:'s2_fire_finish', cat:'season2', icon:'🚒', name:'消防車デビュー', desc:'消防車でレースを完走する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achMapVal('finishedCars','fire'),1]; } },
+  { id:'s2_amb_finish', cat:'season2', icon:'🚑', name:'救急車デビュー', desc:'救急車でレースを完走する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achMapVal('finishedCars','ambulance'),1]; } },
+  { id:'s2_dump_finish', cat:'season2', icon:'🚛', name:'ダンプデビュー', desc:'ダンプでレースを完走する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achMapVal('finishedCars','dump'),1]; } },
+  { id:'s2_trailer_finish', cat:'season2', icon:'🚚', name:'トレーラーデビュー', desc:'トレーラーでレースを完走する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achMapVal('finishedCars','trailer'),1]; } },
+  { id:'s2_all17', cat:'season2', icon:'🚗', name:'全17車種コンプリート', desc:'17車種すべてでレースを完走する', coins:1500, pt:12, xp:500,
+    prog:function(){ return [achMapCount('finishedCars'),17]; } },
+  { id:'s2_fire_win', cat:'season2', icon:'🚒', name:'火消しレーサー', desc:'消防車で優勝する', coins:600, pt:6, xp:250,
+    prog:function(){ return [achMapVal('winsByCar','fire'),1]; } },
+  { id:'s2_trailer_win', cat:'season2', icon:'🚚', name:'長距離の王者', desc:'トレーラーで優勝する', coins:700, pt:7, xp:300,
+    prog:function(){ return [achMapVal('winsByCar','trailer'),1]; } },
+  { id:'s2_story8', cat:'season2', icon:'📖', name:'物語の始まり', desc:'ストーリーを8ステージクリアする', coins:400, pt:4, xp:200,
+    prog:function(){ return [typeof storyProgress==='function'?storyProgress().cleared:0,8]; } },
+  { id:'s2_story24', cat:'season2', icon:'📚', name:'物語も半ば', desc:'ストーリーを24ステージクリアする', coins:700, pt:7, xp:300,
+    prog:function(){ return [typeof storyProgress==='function'?storyProgress().cleared:0,24]; } },
+  { id:'s2_story48', cat:'season2', icon:'🌅', name:'夕焼けグランプリ制覇', desc:'ストーリー全48ステージをクリアする', coins:1500, pt:12, xp:500,
+    prog:function(){ return [typeof storyProgress==='function'?storyProgress().cleared:0,48]; } },
+  { id:'s2_stars100', cat:'season2', icon:'⭐', name:'星集め名人', desc:'ストーリーの星を合計100個集める', coins:1000, pt:10, xp:400,
+    prog:function(){ return [typeof storyProgress==='function'?storyProgress().stars:0,100]; } },
+  { id:'s2_parts10', cat:'season2', icon:'🧩', name:'パーツコレクター', desc:'カーパーツを10種類所持する', coins:400, pt:4, xp:200,
+    prog:function(){ ensureStoryParts(); return [Object.keys(profile.carParts.owned).length,10]; } },
+  { id:'s2_parts25', cat:'season2', icon:'🧩', name:'パーツマニア', desc:'カーパーツを25種類所持する', coins:800, pt:8, xp:350,
+    prog:function(){ ensureStoryParts(); return [Object.keys(profile.carParts.owned).length,25]; } },
+  { id:'s2_parts40', cat:'season2', icon:'👑', name:'パーツ完全収集', desc:'カーパーツ全40種類を所持する', coins:1500, pt:12, xp:500,
+    prog:function(){ ensureStoryParts(); return [Object.keys(profile.carParts.owned).length,40]; } },
+  { id:'s2_enhance1', cat:'season2', icon:'⬆️', name:'はじめての強化', desc:'パーツを1回強化する', coins:300, pt:3, xp:150,
+    prog:function(){ return [achStat('partEnhances'),1]; } },
+  { id:'s2_partlv5', cat:'season2', icon:'🔝', name:'限界突破', desc:'どれかのパーツをLv5にする', coins:800, pt:8, xp:350,
+    prog:function(){ ensureV20(); var m=1;
+      Object.keys(profile.partLevels).forEach(function(k){ m=Math.max(m,profile.partLevels[k]); });
+      return [m,5]; } },
+  { id:'s2_synth1', cat:'season2', icon:'⚗️', name:'はじめての合成', desc:'パーツを1回合成する', coins:400, pt:4, xp:200,
+    prog:function(){ return [achStat('partSynths'),1]; } },
+  { id:'s2_gacha1', cat:'season2', icon:'🎰', name:'ガチャデビュー', desc:'パーツガチャを1回引く', coins:200, pt:2, xp:100,
+    prog:function(){ return [achStat('gachaPulls'),1]; } },
+  { id:'s2_gacha50', cat:'season2', icon:'🎰', name:'ガチャの達人', desc:'パーツガチャを累計50回引く', coins:800, pt:8, xp:350,
+    prog:function(){ return [achStat('gachaPulls'),50]; } },
+  { id:'s2_paint1', cat:'season2', icon:'🎨', name:'ペイントデビュー', desc:'ペイント工房で車をカスタムする', coins:250, pt:3, xp:120,
+    prog:function(){ return [achStat('paintChanges'),1]; } },
+  { id:'s2_replay1', cat:'season2', icon:'🎬', name:'リプレイ鑑賞', desc:'リプレイを再生する', coins:250, pt:3, xp:120,
+    prog:function(){ return [achStat('replayViews'),1]; } },
+  { id:'s2_photo1', cat:'season2', icon:'📷', name:'フォトグラファー', desc:'フォトモードを使う', coins:250, pt:3, xp:120,
+    prog:function(){ return [achStat('photoCount'),1]; } },
+  { id:'s2_races50', cat:'season2', icon:'🎽', name:'50レースの男', desc:'レースを累計50回完走する', coins:700, pt:7, xp:300,
+    prog:function(){ return [achStat('races'),50]; } },
+  { id:'s2_wins25', cat:'season2', icon:'🏆', name:'25勝の壁', desc:'累計25勝する', coins:1000, pt:10, xp:400,
+    prog:function(){ return [achStat('wins'),25]; } },
+  { id:'s2_level30', cat:'season2', icon:'🎖️', name:'レベル30到達', desc:'レベル30になる', coins:1200, pt:10, xp:0,
+    prog:function(){ return [levelInfo(profile.xp).level,30]; } }
+
 ];
 
 /* ================= レベル・バトルパス・プロフィール =================
@@ -1351,7 +1483,12 @@ var PROFILE_ICONS=[
   { id:'rocket', icon:'🚀', name:'ロケット', bpTier:18 },
   { id:'gem', icon:'💎', name:'ダイヤ', bpTier:25 },
   { id:'legend', icon:'🏆', name:'レジェンド', achNeed:12 },
-  { id:'achmaster', icon:'🌌', name:'実績マスター', allAch:true }
+  { id:'achmaster', icon:'🌌', name:'実績マスター', achNeed:50 },
+  { id:'firefighter', icon:'🚒', name:'消防士', ach:'s2_fire_finish' },
+  { id:'medic', icon:'🚑', name:'救急隊員', ach:'s2_amb_finish' },
+  { id:'painter', icon:'🎨', name:'ペインター', ach:'s2_paint1' },
+  { id:'director', icon:'🎬', name:'監督', ach:'s2_replay1' },
+  { id:'s2master', icon:'🌟', name:'シーズン2マスター', allAch:true }
 ];
 var PROFILE_BANNERS=[
   { id:'sunset', name:'夕焼け', css:'linear-gradient(160deg,#ff7043,#7e57c2 70%,#1a237e)' },
@@ -1374,7 +1511,13 @@ var PROFILE_TITLES=[
   { id:'bp20', name:'💜 紫電のレーサー', bpTier:20 },
   { id:'bp30', name:'🌌 シーズン1コンプリート', bpTier:30 },
   { id:'legend', name:'🏆 レジェンドレーサー', achNeed:12 },
-  { id:'achmaster', name:'🌌 実績コンプリート', allAch:true }
+  { id:'achmaster', name:'🌌 実績コンプリート', achNeed:50 },
+  { id:'firefighter', name:'🚒 火消しレーサー', ach:'s2_fire_win' },
+  { id:'trucker', name:'🚚 長距離の王者', ach:'s2_trailer_win' },
+  { id:'storymaster', name:'🌅 夕焼けグランプリ制覇', ach:'s2_story48' },
+  { id:'gachaking', name:'🎰 ガチャの達人', ach:'s2_gacha50' },
+  { id:'painter', name:'🎨 ペイント職人', ach:'s2_paint1' },
+  { id:'s2master', name:'🌟 シーズン2コンプリート', allAch:true }
 ];
 /* バトルパス報酬（ティア1〜30）。kind: coins/pt/color/icon/banner/title */
 var BP_REWARDS=[
@@ -1491,13 +1634,16 @@ function defaultProfile(){
     part:{ spoiler:'normal', tire:'normal', neon:null },
     achievements:{}, xp:0, bpClaimed:[],
     story:{ cleared:{}, chapterBonus:{} }, carParts:{ owned:{}, equipped:{} },
+    carSetup:{}, partLevels:{}, partMats:0,
     profileUi:{ name:'', icon:'racer', banner:'sunset', title:'rookie' },
     stats:{ races:0, wins:0, driftTime:0, coinsCollected:0, gpWins:0, bombHits:0,
       podiums:0, winsByCourse:{}, winsByCar:{}, finishedCars:{},
       icbmHits:0, starUses:0, autoRankups:0, bombMulti:0, thunderAll:0,
       itemsUsed:0, driftBoosts:0, rainbowBoosts:0,
       onlineRaces:0, onlineWins:0, noDamageWins:0, comebackWins:0,
-      rainWins:0, oniWins:0, taBestUpdates:0 } };
+      rainWins:0, oniWins:0, taBestUpdates:0,
+      gachaPulls:0, partEnhances:0, partSynths:0, paintChanges:0,
+      replayViews:0, photoCount:0 } };
 }
 var profile = defaultProfile();
 function validProfile(d){
@@ -1541,7 +1687,8 @@ function saveAll(){
     saveSlot('race_gp_ghost_'+courseId, ghost.data);
   updateSaveStatusUI();
 }
-function tuneLv(id){ return (profile.tune && profile.tune[id])||0; }
+function tuneLv(id){ try{ return setupFor(currentCarId()).tune[id]||0; }
+  catch(e){ return (profile.tune && profile.tune[id])||0; } }
 
 /* ================= ストーリーモード & カーパーツ =================
    章データは配列 STORY_CHAPTERS で持つ。将来の章追加は、comingSoon の章に
@@ -1574,9 +1721,13 @@ function ensureStoryParts(){
 function partBonus(){
   ensureStoryParts();
   var b={top:0,accel:0,grip:0,brake:0,boostCap:0,boostGain:0,luck:0};
+  var setupParts=(typeof setupFor==='function')?setupFor(currentCarId()).parts
+    :profile.carParts.equipped;
   PART_CATS.forEach(function(cat){
-    var p=partById(profile.carParts.equipped[cat.id]);
-    if(!p||!profile.carParts.owned[p.id]) return;
+    var p0=partById(setupParts[cat.id]);
+    if(!p0||!profile.carParts.owned[p0.id]) return;
+    var p={id:p0.id,cat:p0.cat,tier:p0.tier,
+      val:(typeof partEffVal==='function'?partEffVal(p0):p0.val)};
     if(cat.id==='engine') b.top+=p.val;
     else if(cat.id==='turbo') b.accel+=p.val;
     else if(cat.id==='suspension'||cat.id==='tire') b.grip+=p.val;
@@ -1590,14 +1741,18 @@ function partBonus(){
 function grantPart(id){
   ensureStoryParts(); var p=partById(id); if(!p) return '';
   if(profile.carParts.owned[id]){
-    var coins=[0,100,180,350,700,1200][p.tier];
-    profile.coins+=coins;
-    return '🧩 '+p.icon+' '+p.name+'（'+p.rarity+'）は所持済み → 🪙+'+coins+' に変換！';
+    ensureV20();
+    var mats=[0,1,2,4,7,12][p.tier];
+    var coins=[0,30,50,100,200,350][p.tier];
+    profile.partMats+=mats; profile.coins+=coins;
+    return '🧩 '+p.icon+' '+p.name+'（'+p.rarity+'）は所持済み → 強化素材+'+mats+' 🪙+'+coins+' に変換！';
   }
   profile.carParts.owned[id]=1;
-  var cur=partById(profile.carParts.equipped[p.cat]);
+  var setup=setupFor(currentCarId());
+  var cur=partById(setup.parts[p.cat]);
   var auto=false;
-  if(!cur||p.tier>cur.tier){ profile.carParts.equipped[p.cat]=id; auto=true; }
+  if(!cur||p.tier>cur.tier){ setup.parts[p.cat]=id; auto=true; }
+  syncLegacySetup();
   return '🧩 パーツGET！ '+p.icon+' <b>'+p.name+'</b>（'+p.rarity+'／'+p.desc+'）'+(auto?' → 自動で装備した！':' → ガレージで装備できるよ');
 }
 var STORY_CHAPTERS=[
@@ -1812,10 +1967,11 @@ function renderParts(){
   rows.innerHTML='';
   PART_CATS.forEach(function(cat){
     var owned=PARTS.filter(function(p2){return p2.cat===cat.id&&profile.carParts.owned[p2.id];});
+    var setupParts2=setupFor(currentCarId()).parts;
     var row=document.createElement('div'); row.className='partRow';
     var opts='<option value="">なし</option>'+owned.map(function(p2){
-      return '<option value="'+p2.id+'"'+(profile.carParts.equipped[cat.id]===p2.id?' selected':'')+'>'
-        +p2.name+'（'+p2.rarity+'／'+p2.desc+'）</option>'; }).join('');
+      return '<option value="'+p2.id+'"'+(setupParts2[cat.id]===p2.id?' selected':'')+'>'
+        +p2.name+' Lv'+partLevel(p2.id)+'（'+p2.rarity+'／'+p2.desc+'）</option>'; }).join('');
     row.innerHTML='<div class="pCat">'+cat.icon+' '+cat.name+'</div>'
       +'<select data-part-cat="'+cat.id+'"'+(owned.length?'':' disabled')+'>'+opts+'</select>'
       +'<div style="font-size:11px;color:#b0bec5;width:52px;">'+owned.length+' / 5</div>';
@@ -1824,19 +1980,54 @@ function renderParts(){
   rows.querySelectorAll('[data-part-cat]').forEach(function(sel){
     sel.addEventListener('change',function(){
       var cat=sel.getAttribute('data-part-cat');
-      if(sel.value) profile.carParts.equipped[cat]=sel.value;
-      else delete profile.carParts.equipped[cat];
+      var st2=setupFor(currentCarId());
+      if(sel.value) st2.parts[cat]=sel.value;
+      else delete st2.parts[cat];
+      syncLegacySetup();
       saveProfile(); renderGarage(); beep(880,0.1,0.18,'triangle');
     });
   });
   var ownedCount=PARTS.filter(function(p2){return profile.carParts.owned[p2.id];}).length;
-  $('partCollection').innerHTML='<div style="font-weight:900;color:#ffe082;">🧩 '+ownedCount+' / '+PARTS.length+' 種類所持</div>'
+  ensureV20();
+  var setupParts3=setupFor(currentCarId()).parts;
+  $('partCollection').innerHTML='<div style="font-weight:900;color:#ffe082;">🧩 '+ownedCount+' / '+PARTS.length
+    +' 種類所持　🔩 強化素材 '+profile.partMats+'個　🪙 '+profile.coins.toLocaleString()+'</div>'
     +'<div class="partGrid">'+PARTS.map(function(p2){
       var has=!!profile.carParts.owned[p2.id];
-      var eq=profile.carParts.equipped[p2.cat]===p2.id;
-      return '<div class="partCard'+(has?'':' locked')+'"><div class="pName">'+p2.icon+' '+(has?p2.name:'？？？')+(eq?' ✓装備中':'')+'</div>'
-        +'<span class="rar'+p2.tier+'">'+p2.rarity+'</span> '+(has?p2.desc:'入手: '+partSourceHint(p2.id))+'</div>';
+      var eq=setupParts3[p2.cat]===p2.id;
+      var lv=partLevel(p2.id), cost=has?enhanceCost(p2.id):null;
+      var sc=has&&p2.tier<5?synthCost(p2):null;
+      var btns='';
+      if(has){
+        btns='<div class="partBtnRow">'
+          +(cost?'<button data-enhance="'+p2.id+'"'
+            +((profile.partMats<cost.mats||profile.coins<cost.coins)?' disabled':'')
+            +'>⬆️ 強化 Lv'+lv+'→'+cost.nextLv+'（素材'+cost.mats+'・🪙'+cost.coins+'）</button>'
+            :'<button disabled>⬆️ Lv5 MAX</button>')
+          +(sc?'<button data-synth="'+p2.id+'"'
+            +((profile.partMats<sc.mats||profile.coins<sc.coins)?' disabled':'')
+            +'>⚗️ 合成→上位（素材'+sc.mats+'・🪙'+sc.coins+'）</button>':'')
+          +'</div>';
+      }
+      return '<div class="partCard'+(has?'':' locked')+'"><div class="pName">'+p2.icon+' '+(has?p2.name+' Lv'+lv:'？？？')+(eq?' ✓装備中':'')+'</div>'
+        +'<span class="rar'+p2.tier+'">'+p2.rarity+'</span> '+(has?p2.desc:'入手: '+partSourceHint(p2.id)+'／🎰ガチャ')+btns+'</div>';
     }).join('')+'</div>';
+  $('partCollection').querySelectorAll('[data-enhance]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var r=enhancePart(btn.getAttribute('data-enhance'));
+      showSubMsg(r.msg,2200); if(r.ok) beep(1175,0.18,0.22,'triangle');
+      renderGarage();
+    });
+  });
+  $('partCollection').querySelectorAll('[data-synth]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var r=synthPart(btn.getAttribute('data-synth'));
+      showSubMsg(r.msg,2600); if(r.ok) beep(1319,0.22,0.24,'triangle');
+      renderGarage();
+    });
+  });
+  var gw=$('gachaWallet');
+  if(gw) gw.textContent='🪙 '+profile.coins.toLocaleString()+'　🔩 強化素材 '+profile.partMats+'個';
 }
 
 function boostCap(car){
@@ -3794,7 +3985,23 @@ var CAR_TYPES = [
   { id:'cat', name:'ベル＆タピのねこカー', emoji:'🐱', shape:'cat', desc:'猫耳としっぽ付き。アイテム運MAXで幸福度もMAX',
     topSpeed:57, accel:18, grip:1.15, yaw:1.2, brake:33, mass:0.85, boostPow:1.1, luck:4, offBonus:3, armor:0.1,
     aff:{circuit:1.02,forest:1.1,snow:1.05},
-    stats:[0.58,0.82,0.9,0.8,0.4,1.0], bodyH:0.6, bodyW:1.9, len:4.3, spoiler:0.3, wheelR:0.37 }
+    stats:[0.58,0.82,0.9,0.8,0.4,1.0], bodyH:0.6, bodyW:1.9, len:4.3, spoiler:0.3, wheelR:0.37 },
+  { id:'fire', name:'消防車', emoji:'🚒', shape:'fire', desc:'はしご付きの重戦車。重くてタフ、悪路にも強い',
+    topSpeed:50, accel:13, grip:0.92, yaw:0.74, brake:30, mass:2.6, boostPow:0.8, luck:1, offBonus:8, armor:0.45,
+    aff:{circuit:0.96,forest:1.08,snow:1.05},
+    stats:[0.42,0.4,0.62,0.5,1.0,0.6], bodyH:1.5, bodyW:2.35, len:6.6, spoiler:0.0, wheelR:0.5 },
+  { id:'ambulance', name:'救急車', emoji:'🚑', shape:'ambulance', desc:'急いで運ぶ！加速とブーストが自慢の白い箱型',
+    topSpeed:58, accel:17.5, grip:1.02, yaw:0.9, brake:36, mass:1.7, boostPow:1.2, luck:1, offBonus:2, armor:0.25,
+    aff:{circuit:1.03,forest:0.98,snow:0.95},
+    stats:[0.62,0.8,0.72,0.85,0.7,0.6], bodyH:1.35, bodyW:2.15, len:5.9, spoiler:0.0, wheelR:0.46 },
+  { id:'dump', name:'ダンプ', emoji:'🚛', shape:'dump', desc:'土砂満載。重さで押し切る、悪路・雪に強い',
+    topSpeed:47, accel:12, grip:0.9, yaw:0.7, brake:27, mass:3.0, boostPow:0.75, luck:0, offBonus:14, armor:0.55,
+    aff:{circuit:0.94,forest:1.14,snow:1.12},
+    stats:[0.36,0.35,0.6,0.45,1.0,0.45], bodyH:1.3, bodyW:2.4, len:6.2, spoiler:0.0, wheelR:0.55 },
+  { id:'trailer', name:'トレーラー', emoji:'🚚', shape:'trailer', desc:'長〜い連結コンテナ。直線は安定、曲がるのは大変',
+    topSpeed:54, accel:11, grip:0.8, yaw:0.58, brake:25, mass:3.4, boostPow:0.7, luck:2, offBonus:0, armor:0.6,
+    aff:{circuit:0.98,forest:0.9,snow:0.9},
+    stats:[0.5,0.3,0.48,0.4,1.0,0.75], bodyH:1.45, bodyW:2.4, len:8.6, spoiler:0.0, wheelR:0.5 }
 ];
 CAR_TYPES.forEach(function(t){ if(t.aff && t.aff.figure8===undefined) t.aff.figure8=t.aff.circuit; if(t.aff && t.aff.long===undefined) t.aff.long=t.aff.circuit; });
 var PLAYER_COLORS = [0xe53935,0x1e88e5,0xfdd835,0x43a047,0xfb8c00,0x8e24aa,0xf5f5f5,0x212121];
@@ -3893,7 +4100,9 @@ function buildCarMesh(type, colorHex, opts){
     pickup:{top:1.78,base:0.48,wb:0.66}, bus:{top:2.95,base:0.42,wb:0.68},
     police:{top:1.42,base:0.32,wb:0.66}, taxi:{top:1.48,base:0.32,wb:0.65},
     classic:{top:1.42,base:0.36,wb:0.66}, drift:{top:1.24,base:0.28,wb:0.66},
-    cat:{top:1.38,base:0.32,wb:0.64}
+    cat:{top:1.38,base:0.32,wb:0.64},
+    fire:{top:2.85,base:0.45,wb:0.62}, ambulance:{top:2.62,base:0.4,wb:0.64},
+    dump:{top:2.25,base:0.55,wb:0.6}, trailer:{top:2.8,base:0.45,wb:0.55}
   }[shape]||{top:1.3,base:0.32,wb:0.66};
   var TOP=DIM.top, BASE=DIM.base;
   var wheelZ=L*DIM.wb/2;
@@ -4184,6 +4393,173 @@ function buildCarMesh(type, colorHex, opts){
     archDiscs([wheelZ,-wheelZ]);
     exhaustX=W*0.36;
   }
+  else if(shape==='fire'||shape==='ambulance'||shape==='dump'||shape==='trailer'){
+    /* ===== v20 新車種: 消防車/救急車/ダンプ/トレーラー ===== */
+    var silverMat=new THREE.MeshStandardMaterial({color:0xc9d2d9,metalness:0.75,roughness:0.32});
+    var brownMat=new THREE.MeshStandardMaterial({color:0x7a5a3a,roughness:0.95});
+    function lightBar(y,z){
+      box(W*0.62,0.12,0.34,darkMat,0,y,z);
+      box(W*0.29,0.2,0.36,new THREE.MeshBasicMaterial({color:0xff2222}),-W*0.16,y+0.03,z);
+      box(W*0.29,0.2,0.36,new THREE.MeshBasicMaterial({color:0x2266ff}),W*0.16,y+0.03,z);
+    }
+    function cabUnit(cabFrontZ,cabBackZ,cabTop,glassY){
+      profile([[cabBackZ,BASE],[cabBackZ,cabTop-0.08],[cabBackZ+0.25,cabTop],
+        [cabFrontZ-0.55,cabTop],[cabFrontZ-0.18,cabTop-0.42],[cabFrontZ,glassY-0.35],
+        [cabFrontZ,BASE+0.12],[cabFrontZ-0.1,BASE]],W,bodyMat,0.05);
+      box(W*0.86,0.72,0.06,glassMat,0,glassY,cabFrontZ-0.28);
+      [-1,1].forEach(function(sd){
+        box(0.05,0.62,(cabFrontZ-cabBackZ)*0.52,glassMat,sd*(W/2+0.01),glassY,
+          (cabFrontZ+cabBackZ)/2+0.15);
+        box(0.42,0.26,0.07,headMat,sd*W*0.34,BASE+0.52,cabFrontZ+0.03);
+        box(0.18,0.14,0.07,amberMat,sd*W*0.46,BASE+0.52,cabFrontZ+0.03);
+      });
+      box(W*0.56,0.4,0.07,darkMat,0,BASE+0.42,cabFrontZ+0.02);
+      box(W*0.98,0.26,0.16,trimMat,0,BASE+0.1,cabFrontZ+0.03);
+      mirrors(cabTop-0.45,cabFrontZ-0.55,true);
+    }
+    if(shape==='fire'){
+      /* 消防車: 箱型後部＋はしご＋赤色灯＋ホースリール＋シャッター */
+      cabUnit(L/2,L*0.08,TOP-0.55,TOP-0.95);
+      profile([[-L/2+0.05,BASE],[-L/2+0.05,TOP-0.12],[-L/2+0.3,TOP],
+        [L*0.06,TOP],[L*0.08,TOP-0.2],[L*0.08,BASE]],W,bodyMat,0.05);
+      [-1,1].forEach(function(sd){
+        box(0.04,0.34,L*0.9,whiteMat,sd*(W/2+0.015),1.32,-L*0.12); // 白帯
+        for(var sh=0;sh<3;sh++)
+          box(0.045,0.95,0.78,silverMat,sd*(W/2+0.02),1.95,L*0.0-sh*0.92);
+        if(detail>=2) for(var sl=0;sl<4;sl++)
+          box(0.05,0.05,0.72,darkMat,sd*(W/2+0.045),1.62+sl*0.22,-L*0.18);
+        /* ホースリール（丸い巻き） */
+        var reel=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.15,10,24),
+          new THREE.MeshStandardMaterial({color:0xf2e3c6,roughness:0.8}));
+        reel.position.set(sd*(W/2+0.06),1.05,-L*0.34);
+        reel.rotation.y=Math.PI/2; reel.castShadow=true; car.add(reel);
+        box(0.24,0.5,0.07,redLensMat,sd*W*0.4,1.15,-L/2-0.03);
+      });
+      /* はしご（レール＋横桟） */
+      [-1,1].forEach(function(sd){
+        box(0.09,0.14,L*0.78,silverMat,sd*0.42,TOP+0.28,-L*0.16);
+        box(0.07,0.3,0.5,darkMat,sd*0.42,TOP+0.08,L*0.12);
+      });
+      for(var rg=0;rg<9;rg++)
+        cyl(0.035,0.035,0.84,silverMat,0,TOP+0.28,L*0.18-rg*L*0.085,0,0,Math.PI/2);
+      box(0.7,0.22,0.9,darkMat,0,TOP+0.1,-L*0.42);                  // はしご台座
+      lightBar(TOP-0.32,L*0.3);
+      if(detail>=2){
+        var fireTex=carTextTexture('消防','#ffffff','#c62828');
+        [-1,1].forEach(function(sd){
+          var fp=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.56),
+            new THREE.MeshBasicMaterial({map:fireTex}));
+          fp.position.set(sd*(W/2+0.05),2.62,-L*0.18);
+          fp.rotation.y=sd>0?Math.PI/2:-Math.PI/2; car.add(fp);
+        });
+      }
+      plate(L/2+0.12,0.55,false); plate(-L/2-0.1,0.6,true);
+      archDiscs([wheelZ,-wheelZ]);
+    } else if(shape==='ambulance'){
+      /* 救急車: 白い箱型＋オリジナル星ハートマーク＋「救急」表示 */
+      cabUnit(L/2,L*0.1,TOP-0.5,TOP-0.92);
+      profile([[-L/2+0.05,BASE],[-L/2+0.05,TOP-0.14],[-L/2+0.32,TOP],
+        [L*0.08,TOP],[L*0.1,TOP-0.2],[L*0.1,BASE]],W,whiteMat,0.06);
+      [-1,1].forEach(function(sd){
+        box(0.04,0.42,L*0.92,bodyMat,sd*(W/2+0.015),1.35,-L*0.1);  // 色帯（選択色）
+        box(0.05,0.66,0.9,glassMat,sd*(W/2+0.02),TOP-0.62,-L*0.02);
+        box(0.05,0.66,0.7,glassMat,sd*(W/2+0.02),TOP-0.62,-L*0.3);
+        box(0.24,0.56,0.07,redLensMat,sd*W*0.4,1.2,-L/2-0.03);
+        box(0.24,0.18,0.07,amberMat,sd*W*0.4,1.62,-L/2-0.03);
+      });
+      box(W*0.78,0.85,0.06,glassMat,0,TOP-0.68,-L/2-0.01);
+      box(W*0.9,0.08,L*0.5,whiteMat,0,TOP+0.04,-L*0.2);
+      if(detail>=2) box(W*0.45,0.2,L*0.3,trimMat,0,TOP+0.16,-L*0.2);
+      lightBar(TOP-0.28,L*0.32);
+      if(detail>=2){
+        var ambTex=carTextTexture('救急','#ffffff','#1565c0');
+        [-1,1].forEach(function(sd){
+          var ap=new THREE.Mesh(new THREE.PlaneGeometry(1.6,0.6),
+            new THREE.MeshBasicMaterial({map:ambTex}));
+          ap.position.set(sd*(W/2+0.05),2.35,-L*0.16);
+          ap.rotation.y=sd>0?Math.PI/2:-Math.PI/2; car.add(ap);
+          /* 星ハートのオリジナルマーク（赤十字は使わない） */
+          var heart=sph(0.3,new THREE.MeshBasicMaterial({color:0x29b6f6}),
+            sd*(W/2+0.07),1.82,-L*0.16,0.25,1,1.15);
+          heart.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
+        });
+      }
+      plate(L/2+0.12,0.55,false); plate(-L/2-0.1,0.6,true);
+      archDiscs([wheelZ,-wheelZ]);
+    } else if(shape==='dump'){
+      /* ダンプ: キャブ＋開いた荷台＋土砂の山＋油圧シリンダー */
+      cabUnit(L/2,L*0.12,TOP-0.35,TOP-0.78);
+      var bedY=BASE+0.78;
+      box(W*0.94,0.14,L*0.58,darkMat,0,bedY,-L*0.2);               // 荷台床
+      [-1,1].forEach(function(sd){
+        var wall=box(0.09,0.95,L*0.58,bodyMat,sd*(W/2-0.03),bedY+0.52,-L*0.2);
+        wall.rotation.z=-sd*0.07;
+        for(var rib=0;rib<4;rib++)
+          box(0.06,0.9,0.12,darkMat,sd*(W/2+0.03),bedY+0.52,L*0.02-rib*L*0.15);
+        box(0.24,0.44,0.07,redLensMat,sd*W*0.4,bedY+0.1,-L/2-0.03);
+      });
+      box(W*0.96,1.0,0.1,bodyMat,0,bedY+0.55,L*0.09);               // 荷台前壁（キャブ保護）
+      box(W*0.96,0.92,0.1,bodyMat,0,bedY+0.5,-L/2+0.04);            // あおり
+      /* 土砂の山 */
+      sph(0.95,brownMat,0,bedY+0.72,-L*0.16,1.05,0.62,1.7);
+      sph(0.62,brownMat,-W*0.22,bedY+0.95,-L*0.3,1,0.7,1.2);
+      sph(0.55,new THREE.MeshStandardMaterial({color:0x8d6e4c,roughness:1}),
+        W*0.24,bedY+0.9,-L*0.05,1,0.65,1.1);
+      if(detail>=2){ for(var rock=0;rock<6;rock++)
+        sph(0.13+Math.random()*0.08,brownMat,(Math.random()-0.5)*W*0.6,
+          bedY+1.08+Math.random()*0.18,-L*0.2+(Math.random()-0.5)*L*0.3); }
+      cyl(0.11,0.13,1.15,chromeMat,0,bedY-0.28,L*0.02,0.7);         // 油圧シリンダー
+      box(W*0.7,0.3,L*0.5,darkMat,0,BASE+0.28,-L*0.18);             // シャーシ
+      lightBar(TOP-0.12,L*0.32);
+      plate(L/2+0.12,0.55,false); plate(-L/2-0.1,0.6,true);
+      archDiscs([wheelZ,-wheelZ]);
+      exhaustX=W*0.36;
+    } else {
+      /* トレーラー: トラクタ＋連結コンテナ＋追加の後輪 */
+      cabUnit(L*0.5,L*0.16,TOP-0.45,TOP-0.88);
+      box(W*0.72,0.5,0.9,darkMat,0,BASE+0.42,L*0.1);                // 連結部
+      cyl(0.16,0.16,0.3,darkMat,0,BASE+0.72,L*0.08);                // カプラ
+      var contBack=-L/2, contFront=L*0.06, contLen=contFront-contBack;
+      profile([[contBack+0.04,BASE+0.55],[contBack+0.04,TOP-0.1],
+        [contBack+0.3,TOP],[contFront-0.25,TOP],[contFront,TOP-0.18],
+        [contFront,BASE+0.55]],W*0.98,whiteMat,0.04);
+      [-1,1].forEach(function(sd){
+        box(0.04,0.5,contLen*0.96,bodyMat,sd*(W/2+0.01),1.55,(contBack+contFront)/2);
+        if(detail>=2) for(var rib2=0;rib2<7;rib2++)
+          box(0.045,TOP-BASE-0.75,0.09,silverMat,sd*(W/2+0.015),(TOP+BASE+0.5)/2,
+            contFront-0.4-rib2*contLen*0.13);
+        box(0.24,0.5,0.07,redLensMat,sd*W*0.4,1.05,contBack-0.03);
+      });
+      if(detail>=2){
+        var contTex=carTextTexture('RACE GP','#ffffff','#37474f');
+        [-1,1].forEach(function(sd){
+          var cp=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.95),
+            new THREE.MeshBasicMaterial({map:contTex}));
+          cp.position.set(sd*(W/2+0.05),2.3,(contBack+contFront)/2);
+          cp.rotation.y=sd>0?Math.PI/2:-Math.PI/2; car.add(cp);
+        });
+        /* コンテナ後扉の分割線 */
+        box(0.06,TOP-BASE-0.7,0.06,darkMat,0,(TOP+BASE+0.5)/2,contBack-0.02);
+      }
+      lightBar(TOP-0.22,L*0.34);
+      plate(L/2+0.12,0.55,false); plate(contBack-0.1,0.6,true);
+      archDiscs([wheelZ,-wheelZ]);
+      /* トレーラー側の追加後輪（見た目用） */
+      [-1,1].forEach(function(sd){
+        [contBack+0.75,contBack+1.65].forEach(function(z){
+          var tw=new THREE.Mesh(new THREE.CylinderGeometry(WR,WR,0.4,detail>=2?24:14),
+            new THREE.MeshStandardMaterial({color:0x14171a,roughness:0.92}));
+          tw.rotation.z=Math.PI/2;
+          tw.position.set(sd*(W/2-0.08),WR,z); tw.castShadow=true; car.add(tw);
+          var hub=new THREE.Mesh(new THREE.CylinderGeometry(WR*0.5,WR*0.5,0.44,14),
+            silverMat);
+          hub.rotation.z=Math.PI/2;
+          hub.position.set(sd*(W/2-0.08),WR,z); car.add(hub);
+        });
+      });
+      exhaustX=-W*0.36;
+    }
+  }
   else {
     /* ===== 通常系: sport/super/rally/police/taxi/classic/drift/cat ===== */
     var hoodY={sport:0.82,super:0.72,rally:0.95,police:0.92,taxi:0.95,
@@ -4376,7 +4752,8 @@ function buildCarMesh(type, colorHex, opts){
   var spoilerH=type.spoiler||0;
   if(spoilerStyle==='gt') spoilerH=Math.max(spoilerH,0.62);
   if(spoilerStyle!=='none' && spoilerH>0.03 &&
-     shape!=='formula' && shape!=='bus' && shape!=='monster'){
+     shape!=='formula' && shape!=='bus' && shape!=='monster' &&
+     shape!=='fire' && shape!=='ambulance' && shape!=='dump' && shape!=='trailer'){
     var wingW=spoilerStyle==='gt'?W*1.24:(shape==='drift'?W*1.16:W*1.02);
     var wingMat=spoilerStyle==='gt'
       ? new THREE.MeshStandardMaterial({color:0xffd700,metalness:0.9,roughness:0.2,
@@ -4396,7 +4773,7 @@ function buildCarMesh(type, colorHex, opts){
   }
   /* ---- ライトの光のにじみ ---- */
   var glowTex=softCircleTexture();
-  var headGlowY=shape==='bus'?0.78:(shape==='kei'?0.88:BASE+0.45);
+  var headGlowY=(shape==='bus'||shape==='fire'||shape==='ambulance'||shape==='dump'||shape==='trailer')?0.95:(shape==='kei'?0.88:BASE+0.45);
   if(shape!=='formula') [-1,1].forEach(function(sd){
     var hg=new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xfff2b0,
       transparent:true, opacity:0.5, blending:THREE.AdditiveBlending, depthWrite:false }));
@@ -4439,7 +4816,7 @@ function buildCarMesh(type, colorHex, opts){
   }
   /* ================= タイヤ＆ホイール（車種別） ================= */
   var tireW=shape==='monster'?0.66:(shape==='formula'?0.52:
-    (shape==='drift'?0.4:(shape==='bus'?0.42:0.32)));
+    (shape==='drift'?0.4:((shape==='bus'||shape==='fire'||shape==='dump'||shape==='trailer')?0.46:0.32)));
   var treadTex=treadTexture();
   var tireMat=new THREE.MeshStandardMaterial({ map:treadTex, bumpMap:treadTex,
     bumpScale:0.07, color:0xaeb4ba, roughness:0.94, metalness:0 });
@@ -4451,7 +4828,7 @@ function buildCarMesh(type, colorHex, opts){
   hubMat.userData.envBase=1.6;
   var brakeDiscMat=new THREE.MeshStandardMaterial({ color:0x9aa4ac, metalness:0.85, roughness:0.35 });
   var caliperMat=new THREE.MeshBasicMaterial({ color:shape==='cat'?0xff7fab:0xd81f26 });
-  var spokeCount={kei:4,classic:10,formula:5,monster:6,bus:6,pickup:6}[shape]||5;
+  var spokeCount={kei:4,classic:10,formula:5,monster:6,bus:6,pickup:6,fire:6,ambulance:6,dump:6,trailer:6}[shape]||5;
   var wheels=[], steerGroups=[], driftGlowMats=[];
   [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(function(wp){
     var rear=wp[1]<0;
@@ -4483,7 +4860,7 @@ function buildCarMesh(type, colorHex, opts){
     var rimR=R*(shape==='kei'?0.52:(shape==='classic'?0.58:0.62));
     var rim=new THREE.Mesh(carGeo('rim'+rimR.toFixed(3)+'_'+TW.toFixed(3),function(){
       return new THREE.CylinderGeometry(rimR,rimR,TW*0.72,detail>=2?22:12); }),
-      shape==='bus'||shape==='pickup'||shape==='monster'?darkMat:hubMat);
+      (shape==='bus'||shape==='pickup'||shape==='monster'||shape==='fire'||shape==='dump'||shape==='trailer')?darkMat:hubMat);
     rim.rotation.z=Math.PI/2; spin.add(rim);
     if(detail>=3){
       for(var sp2=0;sp2<spokeCount;sp2++){
@@ -5257,6 +5634,9 @@ function makeCar(def, isPlayer){
   var meshOpts = isPlayer ? { spoiler:profile.part.spoiler, tire:profile.part.tire,
     neon:profile.part.neon } : {};
   var mesh = buildCarMesh(type, def.color, meshOpts);
+  if(isPlayer && typeof applyPaintToMesh==='function'){
+    try{ applyPaintToMesh(mesh.group, type, setupFor(type.id).paint); }catch(e){}
+  }
   // バリア球（アイテム用）
   var barrierMesh=new THREE.Mesh(new THREE.SphereGeometry(2.9,18,12),
     new THREE.MeshBasicMaterial({ color:0x7fd8ff, transparent:true, opacity:0.3,
@@ -5339,7 +5719,13 @@ function setupCars(){
     });
     return;
   }
-  var defs = NPC_DEFS.slice();
+  var defs = NPC_DEFS.map(function(d){ return Object.assign({},d); });
+  // NPCにも新車種（消防車/救急車/ダンプ/トレーラー）を混ぜる
+  var newTypes=[13,14,15,16];
+  for(var ni=0;ni<2;ni++){
+    var pick=Math.floor(Math.random()*defs.length);
+    defs[pick].type=newTypes[Math.floor(Math.random()*newTypes.length)];
+  }
   // NPCのグリッド順をシャッフル
   for(var i=defs.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1));
     var tmp=defs[i]; defs[i]=defs[j]; defs[j]=tmp; }
@@ -5381,8 +5767,13 @@ window.addEventListener('keydown', function(e){
   if(e.code==='Enter' && race.state==='racing' && !e.repeat)
     useItem(playerCar(), 'rocket');   // 追尾ロケット専用枠はEnterで発射
   if((e.code==='Escape'||e.code==='KeyP')){
-    if(race.state==='racing') pauseRace();
+    if(race.state==='photo') exitPhoto();
+    else if(race.state==='replay') endReplay(false);
+    else if(race.state==='racing') pauseRace();
     else if(race.state==='paused') resumeRace();
+  }
+  if(e.code==='Space' && race.state==='replay' && !e.repeat){
+    e.preventDefault(); var rpb=$('replayPlayBtn'); if(rpb) rpb.click();
   }
 });
 window.addEventListener('keyup', function(e){ keys[e.code]=false; });
@@ -7277,6 +7668,7 @@ function startRace(){
   if(audio.ctx && audio.ctx.state==='suspended') audio.ctx.resume();
   setupCars();
   setupGhost();
+  if(typeof replayStartRecording==='function') replayStartRecording();
   race.state='countdown'; race.time=0; race.countdown=3.0; race.countStage=4; race.countLog=[];
   startDashReset();
   setStartLamps(-1);
@@ -7307,6 +7699,10 @@ function startRace(){
   }
 }
 function goHome(){
+  if(typeof replay!=='undefined'){ replay.active=false; replay.playing=false; }
+  if(typeof photo!=='undefined') photo.active=false;
+  var rb2=$('replayBar'); if(rb2) rb2.classList.add('hidden');
+  var pb2=$('photoBar'); if(pb2) pb2.classList.add('hidden');
   saveAll();
   if(typeof NET!=='undefined' && NET.active && !NET.keepLobby) netLeave(false);
   if(typeof NET!=='undefined') NET.roster=null;
@@ -7461,6 +7857,8 @@ function snapCamera(){
 }
 function updateCamera(dt, t){
   var pc=playerCar();
+  if(race.state==='photo'){ if(typeof photoCamera==='function') photoCamera(); return; }
+  if(race.state==='replay'){ if(typeof replayCamera==='function') replayCamera(dt,t); return; }
   if(race.state==='home' || !pc){
     if(pc && currentTab==='garage'){
       // ガレージ: 右側ステージに実写風に大きく表示。ドラッグ回転＋ゆっくり自動回転
@@ -7471,7 +7869,7 @@ function updateCamera(dt, t){
       }
       cars.forEach(function(c){ syncCarMesh(c,dt); });
       var gLen=(pc.type&&pc.type.len)||4.4;
-      var gDist=clamp(5.2+gLen*0.85,7.6,11.2)*garageView.zoom
+      var gDist=clamp(5.2+gLen*0.85,7.6,13.8)*garageView.zoom
         *clamp(Math.sqrt(0.95/Math.max(camera.aspect,0.3)),1,1.55); // 縦画面は引いて全体を収める
       var ga=garageView.angle;
       camera.position.set(pc.pos.x+Math.sin(ga)*gDist,
@@ -8229,6 +8627,7 @@ function bpClaimableCount(){
   return n;
 }
 function renderLobbyMeta(){
+  if(typeof renderRecommendations==='function') renderRecommendations();
   var card=$('profileCard'); if(!card) return;
   var me=myProfile(), li=levelInfo(profile.xp), tier=bpTier(profile.xp);
   card.style.background=me.banner.css;
@@ -8581,6 +8980,8 @@ function renderGarage(){
       +'<span style="width:110px;text-align:left;color:#ffe082;">'+p2[2]+'</span></div>';
   }).join('');
   renderParts();
+  renderPaintShop();
+  renderRecommendations();
   // ショップ
   var shop=$('shopRows'); shop.innerHTML='';
   SHOP_ITEMS.forEach(function(item){
@@ -8613,15 +9014,16 @@ function renderGarage(){
 }
 function allocTune(id, dir){
   var lv=tuneLv(id);
+  var setup=setupFor(currentCarId());
   if(dir>0){
     if(lv>=10 || profile.tunePt<=0) return false;
-    profile.tune[id]=lv+1; profile.tunePt--;
+    setup.tune[id]=lv+1; profile.tunePt--; syncLegacySetup();
     if(lv+1>=10) unlockAch('tune_max');
     checkAchievements();
     beep(990,0.12,0.2,'triangle');
   } else {
     if(lv<=0) return false;
-    profile.tune[id]=lv-1; profile.tunePt++;
+    setup.tune[id]=lv-1; profile.tunePt++; syncLegacySetup();
     beep(660,0.1,0.16,'triangle');
   }
   saveProfile(); renderGarage(); updateWalletUI();
@@ -8780,7 +9182,9 @@ function openModal(id){ $(id).classList.remove('hidden'); }
 
 $('tuneResetBtn').addEventListener('click', function(){
   var refund=0;
-  TUNE_DEFS.forEach(function(def){ refund+=tuneLv(def.id); profile.tune[def.id]=0; });
+  var setupR=setupFor(currentCarId());
+  TUNE_DEFS.forEach(function(def){ refund+=tuneLv(def.id); setupR.tune[def.id]=0; });
+  syncLegacySetup();
   profile.tunePt+=refund; saveProfile(); renderGarage(); updateWalletUI();
   beep(760,0.14,0.18,'triangle');
 });
@@ -9063,6 +9467,8 @@ function startDashGo(){
 /* ================= メインループ ================= */
 var lastTime=performance.now(), lastRender=0, fpsCount=0, fpsTimer=0, elapsed=0;
 function simulate(dt){
+  if(race.state==='replay'){ if(typeof replayStep==='function') replayStep(dt); return; }
+  if(race.state==='photo') return;
   if(race.state==='countdown'){
     // 3・2・1・GO を等間隔1秒で。GO表示・音・操作解禁を同じ瞬間に同期させる
     race.countdown-=dt;
@@ -9109,6 +9515,7 @@ function simulate(dt){
     netTick(dt);
   }
   updateItems(dt);
+  if(typeof replayTick==='function') replayTick(dt);
   updateCoins(dt);
   recordGhost(dt);
   updateGhost();
@@ -9236,7 +9643,7 @@ function loop(now){
   updateWeatherParticles(dt);
   updateCamera(dt, elapsed);
   updateLockHud(dt);
-  if(race.state!=='home') updateHUD(dt);
+  if(race.state!=='home' && race.state!=='replay' && race.state!=='photo') updateHUD(dt);
   var pc=playerCar();
   if(pc){
     var inp=(race.state==='racing'&&!race.autoDrive)?playerInput():{throttle:0};
@@ -9920,6 +10327,575 @@ $('lobbyLeaveBtn').addEventListener('click', function(){
   $('lobbyModal').classList.add('hidden');
 });
 
+
+/* ================= v20: 車ごとの設定・パーツ強化/合成/ガチャ・ペイント・
+   リプレイ/フォト・おすすめアップグレード =================
+   新アイテムは追加しない（既存12種のまま）。 */
+function defaultPaint(){ return { stripeColor:'#ffffff', stripeCount:0, stripeWidth:2,
+  stripePos:'center', decal:'none', decalColor:'#ffd54f', number:7 }; }
+function currentCarId(){
+  if(typeof race!=='undefined' && race && CAR_TYPES[race.playerType])
+    return CAR_TYPES[race.playerType].id;
+  return 'sport';
+}
+function ensureV20(){
+  if(!profile.carSetup || typeof profile.carSetup!=='object') profile.carSetup={};
+  if(!profile.partLevels || typeof profile.partLevels!=='object') profile.partLevels={};
+  if(!isFinite(profile.partMats)) profile.partMats=0;
+  if(!profile.stats || typeof profile.stats!=='object') profile.stats={};
+  ['gachaPulls','partEnhances','partSynths','paintChanges','replayViews','photoCount']
+    .forEach(function(k){ if(!isFinite(profile.stats[k])) profile.stats[k]=0; });
+}
+function setupFor(carId){
+  ensureV20(); ensureStoryParts();
+  carId=carId||currentCarId();
+  if(!profile.carSetup[carId]){
+    var first=Object.keys(profile.carSetup).length===0;
+    var tune={};
+    TUNE_DEFS.forEach(function(d){
+      tune[d.id]=first?((profile.tune&&profile.tune[d.id])||0):0; });
+    var parts={};
+    PART_CATS.forEach(function(c){
+      if(profile.carParts.equipped[c.id]) parts[c.id]=profile.carParts.equipped[c.id]; });
+    profile.carSetup[carId]={ tune:tune, parts:parts, paint:defaultPaint() };
+  }
+  var s=profile.carSetup[carId];
+  if(!s.tune) s.tune={};
+  TUNE_DEFS.forEach(function(d){ if(!isFinite(s.tune[d.id])) s.tune[d.id]=0; });
+  if(!s.parts) s.parts={};
+  if(!s.paint) s.paint=defaultPaint();
+  var dp=defaultPaint();
+  for(var k in dp) if(s.paint[k]===undefined) s.paint[k]=dp[k];
+  return s;
+}
+function syncLegacySetup(){
+  var s=setupFor(currentCarId());
+  profile.tune=JSON.parse(JSON.stringify(s.tune));
+  ensureStoryParts();
+  profile.carParts.equipped=JSON.parse(JSON.stringify(s.parts));
+}
+function partLevel(id){ ensureV20(); return clamp(profile.partLevels[id]||1,1,5); }
+function partEffVal(p){ return p.val*(1+0.12*(partLevel(p.id)-1)); }
+var ENHANCE_MATS=[0,2,4,7,11], ENHANCE_COINS=[0,100,200,350,550];
+function enhanceCost(id){
+  var lv=partLevel(id); if(lv>=5) return null;
+  return { mats:ENHANCE_MATS[lv], coins:ENHANCE_COINS[lv], nextLv:lv+1 };
+}
+function enhancePart(id){
+  ensureV20(); ensureStoryParts();
+  var p=partById(id); if(!p||!profile.carParts.owned[id]) return {ok:false,msg:'未所持パーツ'};
+  var cost=enhanceCost(id); if(!cost) return {ok:false,msg:'すでに最大Lv5'};
+  if(profile.partMats<cost.mats) return {ok:false,msg:'素材が足りない（あと'+(cost.mats-profile.partMats)+'個）'};
+  if(profile.coins<cost.coins) return {ok:false,msg:'コインが足りない（あと'+(cost.coins-profile.coins)+'枚）'};
+  profile.partMats-=cost.mats; profile.coins-=cost.coins;
+  profile.partLevels[id]=cost.nextLv; profile.stats.partEnhances++;
+  saveProfile(); checkAchievements();
+  if(currentTab==='garage') renderGarage();
+  updateWalletUI();
+  return {ok:true,msg:p.icon+' '+p.name+' が Lv'+cost.nextLv+' になった！（効果 +'+Math.round(0.12*(cost.nextLv-1)*100)+'%）'};
+}
+function synthCost(p){ return { mats:6*p.tier, coins:300*p.tier }; }
+function synthPart(id){
+  ensureV20(); ensureStoryParts();
+  var p=partById(id); if(!p||!profile.carParts.owned[id]) return {ok:false,msg:'未所持パーツ'};
+  if(p.tier>=5) return {ok:false,msg:'レジェンドは合成できない'};
+  var next=partById(p.cat+(p.tier+1)); if(!next) return {ok:false,msg:'合成先がない'};
+  var cost=synthCost(p);
+  if(profile.partMats<cost.mats) return {ok:false,msg:'素材が足りない（あと'+(cost.mats-profile.partMats)+'個）'};
+  if(profile.coins<cost.coins) return {ok:false,msg:'コインが足りない（あと'+(cost.coins-profile.coins)+'枚）'};
+  profile.partMats-=cost.mats; profile.coins-=cost.coins;
+  profile.stats.partSynths++;
+  var msg=grantPart(next.id);
+  saveProfile(); checkAchievements();
+  if(currentTab==='garage') renderGarage();
+  updateWalletUI();
+  return {ok:true,msg:'⚗️ 合成成功！ '+msg.replace(/<[^>]+>/g,'')};
+}
+/* ---- パーツガチャ ---- */
+var GACHA_RATES=[[1,45],[2,30],[3,15],[4,7],[5,3]];
+var GACHA_PRICE=300, GACHA10_PRICE=2700;
+function gachaRollTier(forceRare){
+  var r=Math.random()*100, acc=0, tier=1;
+  for(var i=0;i<GACHA_RATES.length;i++){ acc+=GACHA_RATES[i][1];
+    if(r<acc){ tier=GACHA_RATES[i][0]; break; } }
+  if(forceRare && tier<3) tier=3+(Math.random()<0.25?1:0)+(Math.random()<0.06?1:0);
+  return Math.min(tier,5);
+}
+function pullGacha(count){
+  ensureV20(); ensureStoryParts();
+  count=(count===10)?10:1;
+  var price=count===10?GACHA10_PRICE:GACHA_PRICE;
+  if(profile.coins<price)
+    return {ok:false,msg:'🪙 コインが足りない…（あと'+(price-profile.coins)+'枚）レースやストーリーで稼ごう！',results:[]};
+  profile.coins-=price;
+  var results=[], gotRare=false;
+  for(var i=0;i<count;i++){
+    var force=(count===10 && i===count-1 && !gotRare);
+    var tier=gachaRollTier(force);
+    if(tier>=3) gotRare=true;
+    var cat=PART_CATS[Math.floor(Math.random()*PART_CATS.length)];
+    var p=partById(cat.id+tier);
+    var isNew=!profile.carParts.owned[p.id];
+    var msg=grantPart(p.id);
+    results.push({id:p.id,name:p.name,icon:p.icon,rarity:p.rarity,tier:p.tier,
+      isNew:isNew,msg:msg.replace(/<[^>]+>/g,'')});
+    profile.stats.gachaPulls++;
+  }
+  saveProfile(); checkAchievements(); updateWalletUI();
+  return {ok:true,price:price,results:results,
+    msg:count+'連ガチャ完了！ 素材は現在 '+profile.partMats+'個'};
+}
+function renderGachaResult(res){
+  var el=$('gachaResult'); if(!el) return;
+  if(!res.ok){ el.innerHTML='<div class="gachaMsg">'+res.msg+'</div>'; return; }
+  el.innerHTML='<div class="gachaMsg">🎰 '+res.msg+'</div><div class="gachaGrid">'
+    +res.results.map(function(r,i){
+      return '<div class="gachaCard rarCard'+r.tier+'" style="animation-delay:'+(i*0.14)+'s">'
+        +'<div class="gIcon">'+r.icon+'</div><div class="gName">'+r.name+'</div>'
+        +'<div class="rar'+r.tier+'">'+r.rarity+'</div>'
+        +'<div class="gNew">'+(r.isNew?'✨ NEW!':'素材に変換')+'</div></div>';
+    }).join('')+'</div>';
+}
+/* ---- ペイント工房 ---- */
+var PAINT_DECALS=[
+  {id:'none',name:'なし'},{id:'paw',name:'🐾 肉球'},{id:'star',name:'⭐ 星'},
+  {id:'flame',name:'🔥 炎'},{id:'bolt',name:'⚡ 稲妻'},{id:'number',name:'🔢 数字'}];
+function decalTexture(paint){
+  var key='decal|'+paint.decal+'|'+paint.decalColor+'|'+paint.number;
+  if(_carTexCache[key]) return _carTexCache[key];
+  var c=document.createElement('canvas'); c.width=c.height=256;
+  var g=c.getContext('2d'); g.clearRect(0,0,256,256);
+  g.fillStyle=paint.decalColor; g.strokeStyle=paint.decalColor;
+  if(paint.decal==='paw'){
+    g.beginPath(); g.ellipse(128,160,58,46,0,0,Math.PI*2); g.fill();
+    [[58,92],[102,66],[152,66],[198,92]].forEach(function(p){
+      g.beginPath(); g.ellipse(p[0],p[1],24,32,0,0,Math.PI*2); g.fill(); });
+  } else if(paint.decal==='star'){
+    g.beginPath();
+    for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5, r=i%2?46:104;
+      var x=128+Math.cos(a)*r, y=128+Math.sin(a)*r;
+      if(i===0)g.moveTo(x,y); else g.lineTo(x,y); }
+    g.closePath(); g.fill();
+  } else if(paint.decal==='flame'){
+    g.beginPath(); g.moveTo(128,14);
+    g.bezierCurveTo(168,80,224,104,208,168);
+    g.bezierCurveTo(196,220,160,244,128,244);
+    g.bezierCurveTo(92,244,56,218,48,168);
+    g.bezierCurveTo(42,122,76,96,92,58);
+    g.bezierCurveTo(104,92,122,104,128,14); g.fill();
+    g.globalCompositeOperation='destination-out';
+    g.beginPath(); g.moveTo(128,120);
+    g.bezierCurveTo(152,156,168,176,156,208);
+    g.bezierCurveTo(146,232,110,232,100,208);
+    g.bezierCurveTo(90,182,112,152,128,120); g.fill();
+  } else if(paint.decal==='bolt'){
+    g.beginPath(); g.moveTo(148,8); g.lineTo(62,142); g.lineTo(118,142);
+    g.lineTo(96,248); g.lineTo(198,104); g.lineTo(138,104); g.closePath(); g.fill();
+  } else if(paint.decal==='number'){
+    g.beginPath(); g.arc(128,128,104,0,Math.PI*2); g.fill();
+    g.fillStyle='#17202a'; g.font='900 128px sans-serif';
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillText(String(paint.number==null?7:paint.number),128,134);
+  }
+  var tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  _carTexCache[key]=tex; return tex;
+}
+function applyPaintToMesh(carGroup,type,paint){
+  if(!paint) return;
+  var L=type.len, W=type.bodyW;
+  var topY={sport:1.2,super:1.1,rally:1.44,kei:1.74,formula:1.0,monster:2.37,
+    pickup:1.8,bus:2.97,police:1.44,taxi:1.5,classic:1.44,drift:1.26,cat:1.4,
+    fire:2.87,ambulance:2.64,dump:2.27,trailer:2.82}[type.shape]||1.32;
+  var n=clamp(Math.round(paint.stripeCount||0),0,3);
+  if(n>0){
+    var col=new THREE.Color(paint.stripeColor||'#ffffff');
+    var mat=new THREE.MeshStandardMaterial({color:col,metalness:0.4,roughness:0.35});
+    var wdt=0.14+(paint.stripeWidth||2)*0.09;
+    for(var i=0;i<n;i++){
+      var off=(i-(n-1)/2)*(wdt+0.13);
+      if(paint.stripePos==='side'){
+        [-1,1].forEach(function(sd){
+          var s=new THREE.Mesh(new THREE.BoxGeometry(0.035,wdt,L*0.92),mat);
+          s.position.set(sd*(W/2+0.035),0.78+off*0.7,0); carGroup.add(s);
+        });
+      } else {
+        var s2=new THREE.Mesh(new THREE.BoxGeometry(wdt,0.035,L*0.8),mat);
+        s2.position.set(off,topY+0.02,0);
+        if(paint.stripePos==='diag') s2.rotation.y=0.5;
+        carGroup.add(s2);
+        var s3=new THREE.Mesh(new THREE.BoxGeometry(wdt,0.035,L*0.3),mat);
+        s3.position.set(off,topY*0.72,L*0.36); s3.rotation.x=0.32;
+        if(paint.stripePos==='diag') s3.rotation.y=0.5;
+        carGroup.add(s3);
+      }
+    }
+  }
+  if(paint.decal && paint.decal!=='none'){
+    var tex=decalTexture(paint);
+    var dmat=new THREE.MeshBasicMaterial({map:tex,transparent:true,
+      depthWrite:false,side:THREE.DoubleSide});
+    [-1,1].forEach(function(sd){
+      var d=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.15),dmat);
+      d.position.set(sd*(W/2+0.045),Math.min(topY*0.62,1.25),-L*0.05);
+      d.rotation.y=sd>0?Math.PI/2:-Math.PI/2;
+      carGroup.add(d);
+    });
+    var hood=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.95),dmat);
+    hood.rotation.x=-Math.PI/2;
+    hood.position.set(0,topY*0.74+0.06,L*0.32);
+    carGroup.add(hood);
+  }
+}
+function renderPaintShop(){
+  var el=$('paintShop'); if(!el) return;
+  var paint=setupFor(currentCarId()).paint;
+  var car=CAR_TYPES[race.playerType];
+  el.innerHTML='<p style="font-size:12px;color:#b0bec5;">'
+    +car.emoji+' '+car.name+'専用のペイント（車ごとに保存）。右のモデルとレース中の自車に反映されます。</p>'
+    +'<div class="paintRow"><span>ストライプ色</span>'
+    +'<input type="color" id="paintStripeColor" value="'+paint.stripeColor+'">'
+    +'<span>本数</span><select id="paintStripeCount">'
+    +[0,1,2,3].map(function(n){return '<option value="'+n+'"'+(paint.stripeCount===n?' selected':'')+'>'+n+'本</option>';}).join('')
+    +'</select><span>太さ</span><select id="paintStripeWidth">'
+    +[1,2,3].map(function(n){return '<option value="'+n+'"'+(paint.stripeWidth===n?' selected':'')+'>'+['','細','中','太'][n]+'</option>';}).join('')
+    +'</select><span>位置</span><select id="paintStripePos">'
+    +[['center','中央'],['side','サイド'],['diag','斜め']].map(function(o){
+      return '<option value="'+o[0]+'"'+(paint.stripePos===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')
+    +'</select></div>'
+    +'<div class="paintRow"><span>デカール</span><select id="paintDecal">'
+    +PAINT_DECALS.map(function(d){return '<option value="'+d.id+'"'+(paint.decal===d.id?' selected':'')+'>'+d.name+'</option>';}).join('')
+    +'</select><span>デカール色</span><input type="color" id="paintDecalColor" value="'+paint.decalColor+'">'
+    +'<span>数字</span><input type="number" id="paintNumber" min="0" max="99" value="'+paint.number+'" style="width:64px;">'
+    +'<button class="shopBtn" id="paintRandomBtn">🎲 おまかせ</button>'
+    +'<button class="shopBtn" id="paintClearBtn">消す</button></div>';
+  function upd(mut){
+    var p=setupFor(currentCarId()).paint; mut(p);
+    profile.stats.paintChanges++; saveProfile(); checkAchievements();
+    setupCars(); beep(820,0.09,0.15,'triangle');
+  }
+  $('paintStripeColor').addEventListener('input',function(){ upd(function(p){p.stripeColor=this.value;}.bind(this)); });
+  $('paintStripeCount').addEventListener('change',function(){ var v=parseInt(this.value,10); upd(function(p){p.stripeCount=v;}); });
+  $('paintStripeWidth').addEventListener('change',function(){ var v=parseInt(this.value,10); upd(function(p){p.stripeWidth=v;}); });
+  $('paintStripePos').addEventListener('change',function(){ var v=this.value; upd(function(p){p.stripePos=v;}); });
+  $('paintDecal').addEventListener('change',function(){ var v=this.value; upd(function(p){p.decal=v;}); });
+  $('paintDecalColor').addEventListener('input',function(){ var v=this.value; upd(function(p){p.decalColor=v;}); });
+  $('paintNumber').addEventListener('change',function(){ var v=clamp(parseInt(this.value,10)||0,0,99); upd(function(p){p.number=v;}); });
+  $('paintRandomBtn').addEventListener('click',function(){
+    var cols=['#ffffff','#ffd54f','#ff5252','#40c4ff','#69f0ae','#ff80ab','#b388ff','#212121'];
+    upd(function(p){
+      p.stripeColor=cols[Math.floor(Math.random()*cols.length)];
+      p.stripeCount=1+Math.floor(Math.random()*3);
+      p.stripeWidth=1+Math.floor(Math.random()*3);
+      p.stripePos=['center','side','diag'][Math.floor(Math.random()*3)];
+      p.decal=PAINT_DECALS[1+Math.floor(Math.random()*(PAINT_DECALS.length-1))].id;
+      p.decalColor=cols[Math.floor(Math.random()*cols.length)];
+      p.number=Math.floor(Math.random()*100);
+    });
+    renderPaintShop();
+  });
+  $('paintClearBtn').addEventListener('click',function(){
+    var s=setupFor(currentCarId()); s.paint=defaultPaint();
+    saveProfile(); setupCars(); renderPaintShop(); beep(660,0.1,0.15,'triangle');
+  });
+}
+/* ---- おすすめアップグレード（初心者向け） ---- */
+function recommendations(){
+  ensureV20(); ensureStoryParts();
+  var recs=[], car=CAR_TYPES[race.playerType], s=setupFor(currentCarId());
+  var pb=partBonus();
+  if(profile.tunePt>0){
+    var order=['engine','accel','tire','boost','armor','luck'];
+    var weak=order.slice().sort(function(a,b){ return tuneLv(a)-tuneLv(b); })[0];
+    var def=TUNE_DEFS.filter(function(d){return d.id===weak;})[0];
+    var reason={engine:'最高速が伸びて直線で抜きやすくなります',
+      accel:'スタートとコーナー立ち上がりが速くなります',
+      tire:'曲がりやすくなって壁にぶつかりにくくなります',
+      boost:'ブーストを長く使えて逆転しやすくなります',
+      armor:'アイテムでやられても復帰が速くなります',
+      luck:'強いアイテムが出やすくなります'}[weak];
+    recs.push({icon:'🔧',title:car.name+'の'+def.name+'をLv'+(tuneLv(weak)+1)+'へ',
+      reason:'チューンptが'+profile.tunePt+'ptあります。'+reason+'（'+def.desc+'）',
+      label:'ワンタップ強化',act:'tune:'+weak});
+  }
+  var ownedParts=PARTS.filter(function(p){return profile.carParts.owned[p.id];});
+  var enh=null;
+  PART_CATS.forEach(function(c){
+    var p=partById(s.parts[c.id]); if(!p) return;
+    var cost=enhanceCost(p.id);
+    if(cost&&profile.partMats>=cost.mats&&profile.coins>=cost.coins&&(!enh||p.tier>enh.p.tier))
+      enh={p:p,cost:cost};
+  });
+  if(enh) recs.push({icon:'⬆️',title:enh.p.name+'をLv'+enh.cost.nextLv+'に強化',
+    reason:'素材'+enh.cost.mats+'個と'+enh.cost.coins+'コインで効果が+12%アップ。今すぐ強くなれます',
+    label:'強化する',act:'enhance:'+enh.p.id});
+  if(profile.coins>=GACHA10_PRICE&&ownedParts.length<PARTS.length)
+    recs.push({icon:'🎰',title:'パーツガチャ10連',
+      reason:'コインが'+profile.coins.toLocaleString()+'枚あります。10連はレア以上1個確定＋10%オフで、重複は強化素材になります',
+      label:'10連を引く',act:'gacha10'});
+  else if(profile.coins>=GACHA_PRICE&&ownedParts.length<8)
+    recs.push({icon:'🎰',title:'パーツガチャを1回',
+      reason:'300コインでエンジンやサスペンション等のパーツが手に入ります。重複しても強化素材になるので無駄なし',
+      label:'1回引く',act:'gacha1'});
+  var prog=storyProgress();
+  if(prog.cleared<prog.total){
+    var next=STORY_STAGES[prog.cleared];
+    if(next) recs.push({icon:'📖',title:'ストーリー第'+(next.chapter+1)+'章「'+next.name+'」',
+      reason:'クリア報酬: '+storyRewardText(next).replace(/<[^>]+>/g,'')+'。パーツ集めの近道です',
+      label:'挑戦する',act:'story'});
+  }
+  var paint=s.paint;
+  if(!paint.stripeCount&&paint.decal==='none')
+    recs.push({icon:'🎨',title:'ペイント工房で自分だけの車に',
+      reason:'ストライプや肉球デカールを付けられます。見た目が変わると走るのも楽しくなります',
+      label:'ペイントする',act:'paint'});
+  if(car.grip<0.9&&tuneLv('tire')<3&&profile.tunePt===0)
+    recs.push({icon:'🛞',title:'グリップ不足に注意',
+      reason:car.name+'は滑りやすい車です。チューンptが貯まったらタイヤ強化がおすすめ',
+      label:'ガレージへ',act:'garage'});
+  if(!recs.length) recs.push({icon:'🏁',title:'まずは1レース走ろう',
+    reason:'レースでコインとチューンptとXPが貯まります。貯まったらここでおすすめが出ます',
+    label:'ロビーへ',act:'lobby'});
+  return recs.slice(0,4);
+}
+function runRecommendation(act){
+  initAudio();
+  if(act.indexOf('tune:')===0){ allocTune(act.slice(5),1); switchTab('garage'); }
+  else if(act.indexOf('enhance:')===0){ var r=enhancePart(act.slice(8));
+    showSubMsg(r.msg,2200); switchTab('garage'); }
+  else if(act==='gacha1'||act==='gacha10'){
+    switchTab('garage');
+    var res=pullGacha(act==='gacha10'?10:1);
+    renderGarage(); renderGachaResult(res);
+    if(res.ok){ beep(1047,0.2,0.24,'triangle');
+      setTimeout(function(){beep(1568,0.3,0.24,'triangle');},140); }
+  }
+  else if(act==='story'){ race.mode='story'; buildHomeUI(); switchTab('story'); }
+  else if(act==='paint'||act==='garage') switchTab('garage');
+  else switchTab('lobby');
+  renderRecommendations();
+}
+function renderRecommendations(){
+  var html=recommendations().map(function(r){
+    return '<div class="recRow"><div class="recIcon">'+r.icon+'</div>'
+      +'<div class="recBody"><div class="recTitle">'+r.title+'</div>'
+      +'<div class="recReason">'+r.reason+'</div></div>'
+      +'<button class="shopBtn recBtn" data-rec="'+r.act+'">'+r.label+'</button></div>';
+  }).join('');
+  ['recommendLobby','recommendGarage'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    el.innerHTML='<h3>💡 おすすめアップグレード</h3>'+html;
+    el.querySelectorAll('[data-rec]').forEach(function(btn){
+      btn.addEventListener('click',function(){ runRecommendation(btn.getAttribute('data-rec')); });
+    });
+  });
+}
+/* ---- リプレイ＆フォトモード ---- */
+var replay={ frames:[], meta:null, acc:0, playing:false, t:0, speed:1,
+  camMode:0, active:false, dur:0 };
+var photo={ active:false, prevState:null, angle:0.7, pitch:0.35, dist:11,
+  dragging:false, lastX:0, lastY:0, fromReplay:false };
+function replayStartRecording(){
+  replay.frames=[]; replay.acc=0; replay.active=false; replay.playing=false;
+  replay.meta={ course:courseId, mode:race.mode, laps:race.totalLaps,
+    cars:cars.map(function(c){ return {name:c.name,type:c.type.id,color:c.color,
+      isPlayer:!!c.isPlayer,face:c.face}; }) };
+  replayRecordFrame(true);
+}
+function replayRecordFrame(force){
+  if(!replay.meta || race.state==='home' || race.state==='replay' || race.state==='photo') return;
+  if(replay.frames.length>=7200) return; // 10Hz×12分で打ち止め（メモリ保護）
+  var f=[Math.round(race.time*100)/100];
+  cars.forEach(function(c){
+    f.push(Math.round(c.pos.x*10)/10, Math.round(c.pos.y*10)/10,
+      Math.round(c.pos.z*10)/10, Math.round(c.heading*1000)/1000,
+      Math.round((c.airY||0)*10)/10, Math.round((c.scaleCur||1)*100)/100);
+  });
+  replay.frames.push(f);
+}
+function replayTick(dt){
+  if(race.state!=='racing'&&race.state!=='finished') return;
+  replay.acc+=dt;
+  if(replay.acc>=0.1){ replay.acc=0; replayRecordFrame(); }
+}
+function replayFrameAt(t){
+  var fr=replay.frames; if(!fr.length) return null;
+  if(t<=fr[0][0]) return {a:fr[0],b:fr[0],k:0};
+  if(t>=fr[fr.length-1][0]) return {a:fr[fr.length-1],b:fr[fr.length-1],k:0};
+  var lo=0, hi=fr.length-1;
+  while(hi-lo>1){ var mid=(lo+hi)>>1; if(fr[mid][0]<=t) lo=mid; else hi=mid; }
+  var span=Math.max(fr[hi][0]-fr[lo][0],0.0001);
+  return {a:fr[lo],b:fr[hi],k:clamp((t-fr[lo][0])/span,0,1)};
+}
+function replayApply(t){
+  var s=replayFrameAt(t); if(!s) return;
+  cars.forEach(function(c,i){
+    var o=1+i*6; if(s.a.length<o+6) return;
+    c.pos.x=lerp(s.a[o],s.b[o],s.k);
+    c.pos.y=lerp(s.a[o+1],s.b[o+1],s.k);
+    c.pos.z=lerp(s.a[o+2],s.b[o+2],s.k);
+    c.heading=s.a[o+3]+angleWrap(s.b[o+3]-s.a[o+3])*s.k;
+    c.airY=lerp(s.a[o+4],s.b[o+4],s.k);
+    c.scaleCur=lerp(s.a[o+5],s.b[o+5],s.k);
+    c.speedF=30; c.drifting=false; c.boosting=false;
+    syncCarMesh(c,0.016);
+  });
+  var seek=$('replaySeek');
+  if(seek && document.activeElement!==seek)
+    seek.value=replay.dur>0?String(Math.round(t/replay.dur*1000)):'0';
+  var lbl=$('replayTime');
+  if(lbl) lbl.textContent='🎬 '+fmtTime(t)+' / '+fmtTime(replay.dur);
+}
+function startReplay(){
+  if(replay.frames.length<5){ showSubMsg('🎬 リプレイがまだありません',1600); return false; }
+  replay.dur=replay.frames[replay.frames.length-1][0];
+  replay.t=0; replay.playing=true; replay.active=true; replay.speed=1;
+  race.state='replay';
+  $('resultScreen').classList.add('hidden');
+  $('homeScreen').classList.add('hidden');
+  $('hud').classList.add('hidden');
+  $('touchControls').classList.add('hidden');
+  $('replayBar').classList.remove('hidden');
+  hideCenterMsg();
+  profile.stats.replayViews++; saveProfile(); checkAchievements();
+  replayApply(0); snapCamera();
+  showSubMsg('🎬 リプレイ再生中（カメラ切替・速度・シークOK）',2000);
+  return true;
+}
+function endReplay(toHome){
+  replay.active=false; replay.playing=false;
+  $('replayBar').classList.add('hidden');
+  if(toHome){ goHome(); return; }
+  race.state='finished';
+  $('resultScreen').classList.remove('hidden');
+}
+function replayStep(dt){
+  if(race.state!=='replay') return;
+  if(replay.playing){
+    replay.t+=dt*replay.speed;
+    if(replay.t>=replay.dur){ replay.t=replay.dur; replay.playing=false;
+      var b=$('replayPlayBtn'); if(b) b.textContent='▶ 再生'; }
+  }
+  replayApply(replay.t);
+}
+function replayCamera(dt,t){
+  var pc=playerCar(); if(!pc) return;
+  if(replay.camMode===2){ // 俯瞰
+    camera.position.set(pc.pos.x,pc.pos.y+85,pc.pos.z+0.01);
+    camera.lookAt(pc.pos.x,pc.pos.y,pc.pos.z);
+  } else if(replay.camMode===1){ // 車載
+    var fx=Math.sin(pc.heading), fz=Math.cos(pc.heading);
+    camera.position.set(pc.pos.x+fx*0.4,pc.pos.y+(pc.airY||0)+1.4,pc.pos.z+fz*0.4);
+    camera.lookAt(pc.pos.x+fx*30,pc.pos.y+(pc.airY||0)+0.9,pc.pos.z+fz*30);
+  } else { // 追跡
+    var back=12.5;
+    var desired=new THREE.Vector3(pc.pos.x-Math.sin(pc.heading)*back,
+      pc.pos.y+(pc.airY||0)+5, pc.pos.z-Math.cos(pc.heading)*back);
+    camPos.lerp(desired,1-Math.exp(-dt*6));
+    camera.position.copy(camPos);
+    camera.lookAt(pc.pos.x+Math.sin(pc.heading)*8,
+      pc.pos.y+(pc.airY||0)+1.3, pc.pos.z+Math.cos(pc.heading)*8);
+  }
+  if(Math.abs(camera.fov-62)>0.05){ camera.fov=62; camera.updateProjectionMatrix(); }
+  sun.position.set(pc.pos.x+150,pc.pos.y+62,pc.pos.z-88);
+  sun.target.position.copy(pc.pos);
+}
+function enterPhoto(){
+  if(photo.active) return false;
+  photo.prevState=race.state;
+  photo.fromReplay=(race.state==='replay');
+  if(photo.fromReplay) replay.playing=false;
+  photo.active=true; race.state='photo';
+  $('pauseModal').classList.add('hidden');
+  $('replayBar').classList.add('hidden');
+  $('photoBar').classList.remove('hidden');
+  profile.stats.photoCount++; saveProfile(); checkAchievements();
+  showSubMsg('📷 フォトモード：ドラッグで回転、ホイール/ピンチでズーム',2200);
+  return true;
+}
+function exitPhoto(){
+  if(!photo.active) return;
+  photo.active=false;
+  $('photoBar').classList.add('hidden');
+  race.state=photo.prevState||'paused';
+  if(photo.fromReplay){ $('replayBar').classList.remove('hidden'); }
+  else if(race.state==='paused'){ $('pauseModal').classList.remove('hidden'); }
+  photo.fromReplay=false;
+}
+function photoCamera(){
+  var pc=playerCar(); if(!pc) return;
+  var d=photo.dist;
+  camera.position.set(
+    pc.pos.x+Math.sin(photo.angle)*Math.cos(photo.pitch)*d,
+    pc.pos.y+(pc.airY||0)+Math.sin(photo.pitch)*d+0.8,
+    pc.pos.z+Math.cos(photo.angle)*Math.cos(photo.pitch)*d);
+  camera.lookAt(pc.pos.x,pc.pos.y+(pc.airY||0)+0.8,pc.pos.z);
+  if(Math.abs(camera.fov-50)>0.05){ camera.fov=50; camera.updateProjectionMatrix(); }
+}
+function bindReplayPhotoUI(){
+  var rb=$('replayBtn'); if(rb) rb.addEventListener('click',function(){ initAudio(); startReplay(); });
+  var pb=$('photoBtn'); if(pb) pb.addEventListener('click',function(){ initAudio(); enterPhoto(); });
+  var pp=$('pausePhotoBtn'); if(pp) pp.addEventListener('click',function(){ initAudio(); enterPhoto(); });
+  var play=$('replayPlayBtn');
+  if(play) play.addEventListener('click',function(){
+    if(replay.t>=replay.dur-0.01) replay.t=0;
+    replay.playing=!replay.playing;
+    play.textContent=replay.playing?'⏸ 一時停止':'▶ 再生';
+  });
+  var cam=$('replayCamBtn');
+  if(cam) cam.addEventListener('click',function(){
+    replay.camMode=(replay.camMode+1)%3;
+    cam.textContent=['📷 追跡','📷 車載','📷 俯瞰'][replay.camMode];
+    snapCamera();
+  });
+  var spd=$('replaySpeedBtn');
+  if(spd) spd.addEventListener('click',function(){
+    var speeds=[0.5,1,2,4];
+    replay.speed=speeds[(speeds.indexOf(replay.speed)+1)%speeds.length];
+    spd.textContent='⏩ ×'+replay.speed;
+  });
+  var seek=$('replaySeek');
+  if(seek) seek.addEventListener('input',function(){
+    replay.t=replay.dur*(parseInt(seek.value,10)/1000);
+    replayApply(replay.t);
+  });
+  var rp=$('replayPhotoBtn');
+  if(rp) rp.addEventListener('click',function(){ enterPhoto(); });
+  var exit=$('replayExitBtn');
+  if(exit) exit.addEventListener('click',function(){ endReplay(false); });
+  var home=$('replayHomeBtn');
+  if(home) home.addEventListener('click',function(){ endReplay(true); });
+  var px=$('photoExitBtn');
+  if(px) px.addEventListener('click',exitPhoto);
+  var shot=$('photoShotBtn');
+  if(shot) shot.addEventListener('click',function(){
+    try{
+      renderFrame(0,0);
+      var a=document.createElement('a');
+      a.download='race_gp_photo.png';
+      a.href=$('gameCanvas').toDataURL('image/png');
+      a.click();
+      showSubMsg('📷 写真を保存しました！',1800);
+    }catch(e){ showSubMsg('📷 保存に失敗しました',1800); }
+  });
+  var cv=$('gameCanvas');
+  cv.addEventListener('pointerdown',function(e){
+    if(!photo.active) return;
+    photo.dragging=true; photo.lastX=e.clientX; photo.lastY=e.clientY;
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!photo.active||!photo.dragging) return;
+    photo.angle-=(e.clientX-photo.lastX)*0.008;
+    photo.pitch=clamp(photo.pitch+(e.clientY-photo.lastY)*0.006,-0.15,1.25);
+    photo.lastX=e.clientX; photo.lastY=e.clientY;
+  });
+  window.addEventListener('pointerup',function(){ photo.dragging=false; });
+  cv.addEventListener('wheel',function(e){
+    if(!photo.active) return;
+    e.preventDefault();
+    photo.dist=clamp(photo.dist+(e.deltaY>0?1.2:-1.2),4.5,30);
+  },{passive:false});
+}
+
 /* ================= 初期化 ================= */
 getExpLight();   // 爆発ライトを常駐させ、初回爆発時のシェーダー再コンパイルを防ぐ
 applySkyMode();
@@ -9972,6 +10948,21 @@ updateWalletUI();
       +'（報酬も付与済み）', 5200);
   }
 })();
+bindReplayPhotoUI();
+(function(){
+  var g1=$('gacha1Btn'), g10=$('gacha10Btn');
+  function doGacha(n){
+    initAudio();
+    var res=pullGacha(n);
+    renderGarage(); renderGachaResult(res);
+    if(res.ok){ beep(1047,0.2,0.24,'triangle');
+      setTimeout(function(){beep(1568,0.3,0.24,'triangle');},160); }
+    else beep(220,0.2,0.2,'square');
+  }
+  if(g1) g1.addEventListener('click',function(){ doGacha(1); });
+  if(g10) g10.addEventListener('click',function(){ doGacha(10); });
+})();
+ensureV20(); setupFor(currentCarId()); syncLegacySetup();
 applyWeatherVisual();
 syncSettingsUI();
 syncGodUI();
@@ -10187,8 +11178,31 @@ window.__RACE__={
       equipped:profile.carParts.equipped, bonus:partBonus() }; },
   grantPart:function(id){ var r=grantPart(id); saveProfile(); if(currentTab==='garage') renderGarage(); return r; },
   equipPart:function(cat,id){ ensureStoryParts();
-    if(id) profile.carParts.equipped[cat]=id; else delete profile.carParts.equipped[cat];
+    var st3=setupFor(currentCarId());
+    if(id) st3.parts[cat]=id; else delete st3.parts[cat];
+    syncLegacySetup();
     saveProfile(); if(currentTab==='garage') renderGarage(); return partBonus(); },
+  gacha:function(n){ var r=pullGacha(n||1); if(currentTab==='garage'){renderGarage();renderGachaResult(r);} return r; },
+  enhancePart:enhancePart, synthPart:synthPart,
+  partLevels:function(){ ensureV20(); return {levels:profile.partLevels,mats:profile.partMats}; },
+  addMats:function(n){ ensureV20(); profile.partMats+=n; saveProfile(); return profile.partMats; },
+  carSetup:function(id){ return JSON.parse(JSON.stringify(setupFor(id||currentCarId()))); },
+  setPaint:function(p){ var st4=setupFor(currentCarId());
+    Object.keys(p||{}).forEach(function(k){ st4.paint[k]=p[k]; });
+    profile.stats.paintChanges++; saveProfile(); setupCars();
+    if(currentTab==='garage') renderGarage();
+    return st4.paint; },
+  recommendations:function(){ return recommendations(); },
+  runRecommendation:runRecommendation,
+  replay:function(){ return { frames:replay.frames.length, dur:replay.dur,
+      t:replay.t, playing:replay.playing, active:replay.active,
+      camMode:replay.camMode, speed:replay.speed, state:race.state,
+      barVisible:!$('replayBar').classList.contains('hidden') }; },
+  startReplay:startReplay, endReplay:endReplay,
+  seekReplay:function(t){ replay.t=t; replayApply(t); return replay.t; },
+  enterPhoto:enterPhoto, exitPhoto:exitPhoto,
+  photo:function(){ return { active:photo.active, state:race.state,
+      barVisible:!$('photoBar').classList.contains('hidden') }; },
   achievements:function(){
     return { total:ACHIEVEMENTS.length, got:achCount(),
       ids:Object.keys(profile.achievements),
