@@ -889,7 +889,7 @@
       <b>ブーストゲージ</b>はドリフトと、前の車の真後ろにつく<b>スリップストリーム</b>で溜まる。芝生に出ると減速するので注意！<br><br>
       <b>アイテム</b>: コース上の<b>✦アイテムボックス</b>を取るとルーレットでアイテムGET！ <b>Eキー</b>（タッチは右の丸ボタン）で使用。爆弾💣・追尾ロケット🚀・雷雲⚡・キラキラ無敵✨など全12種。順位が後ろほど強力なアイテムが出やすい。NPCも容赦なく使ってくる！<br>
       <b>アイテム枠は2つ</b>！ 最大2個まで持てる。<b>Eキーを押すたびに、取った順に両枠を使える</b>（Qキーで2枠目だけ、各枠タップでも使用可）。2個持ってる時はボックスを取れないので、使って空きを作ろう。<br>
-      <b>🚀追尾ロケットのロックオン</b>: 所持中は戦闘機風HUDが表示される。追跡できる相手がいない時は<b>緑の照準</b>で探索中、前方の相手が射程に入ると<b>赤い照準</b>が相手に吸い付いて「ピピピピピ」とロックオン進行。<b>追跡準備OK</b>になったら発射でその相手を確実に追尾する。ロックなしで発射した場合は従来通り前方へ飛ぶ。<br>
+      <b>🚀追尾ロケットのロックオン</b>: 所持中は戦闘機風HUDが表示される。追跡できる相手がいない時は<b>緑の照準</b>で探索中、前方の相手が射程に入ると<b>赤い照準</b>が相手に吸い付いて「ピピピピピ」とロックオン進行。<b>追跡準備OK</b>になったら発射でその相手を確実に追尾する。1位でも<b>周回遅れの相手</b>が前方にいればロックできる（後方の相手は撃てない。それはICBMの仕事！）。ロックなしで発射した場合は従来通り前方へ飛ぶ。<br>
       <b>🛸オートロケット</b>は一定時間、車がロケットに包まれて<b>自動操縦</b>になる。レーシングライン取りがめっちゃ上手くて、アイテムボックスやコインも拾いに行く。後方の順位ほど出やすく長く続く。無敵ではないので爆弾には注意！<br>
       <b>☄️ICBM</b>は発射すると空高く上がり、<b>自分より1つ上位の相手</b>（1位の時は2位）を上空から爆撃する優良アイテム。標的には警告マーカーが出る。自分が狙われると画面の端に<b>黄黒テープ</b>と赤い警告が出る！自分は巻き込まれない。<br>
       爆弾は<b>ブレーキを押しながら</b>使うと後ろに置ける。爆発は白い閃光とキノコ雲が立ち上る、もはや核爆弾級の大げさ演出です💥（威力自体は従来通り。GOD MODEの爆発エフェクト規模は見た目と音だけ変わります）<br>
@@ -3833,22 +3833,46 @@ function lockBeep(freq,dur,vol){
   lockHud.lastFreq=Math.round(freq);
   lockHud.lastVol=Math.round(vol*100)/100;
 }
-function rocketLockCandidate(pc){
-  // 発射時の標的選定（前方3〜110mで最も近い相手）と整合させる
-  var target=null, bestGap=1e9;
+/* コース上の物理的な前方距離(m)。progress差を1周分(Nサンプル)で剰余計算するので、
+   周回遅れの車が前方にいれば小さい正の値になる。後方の車はコース長に近い大きな値になり、
+   射程判定で自然に除外される（後方ロックはしない＝ICBMの個性を残す） */
+function physAheadGapM(from,to){
+  var raw=to.progress-from.progress;
+  var wrapped=((raw%N)+N)%N;
+  return wrapped*track.ds;
+}
+/* 追尾ロケットの標的選定（ロックオンHUD・発射時・飛翔中の再ロックで共通）。
+   物理的に前方 minGap〜maxGap m の相手が対象。順位が上の相手（progressが前）を優先し、
+   いなければ周回遅れの相手（progressは後ろだが物理的に前方）を標的にする */
+function rocketTargetFor(car,maxGap,minGap){
+  if(minGap==null) minGap=3;
+  var target=null, bestGap=1e9, lapTarget=null, lapGap=1e9;
   cars.forEach(function(o){
-    if(o===pc||o.finished) return;
-    var gap=(o.progress-pc.progress)*track.ds;
-    if(gap>3 && gap<110 && gap<bestGap){ bestGap=gap; target=o; }
+    if(o===car||o.finished) return;
+    var gap=physAheadGapM(car,o);
+    if(gap<=minGap||gap>=maxGap) return;
+    if(o.progress>car.progress){
+      if(gap<bestGap){ bestGap=gap; target=o; }
+    } else if(gap<lapGap){ lapGap=gap; lapTarget=o; }
   });
+  if(target) return { car:target, gap:bestGap, lapped:false };
+  if(lapTarget) return { car:lapTarget, gap:lapGap, lapped:true };
+  return null;
+}
+function rocketLockCandidate(pc){
+  // 発射時の標的選定（前方3〜110m、周回遅れも含む）と整合させる
+  var cand=rocketTargetFor(pc,110);
   // 粘着ロック: 集団の中で標的がコロコロ変わらないよう、今の標的を優先する
   var cur=lockHud.target;
-  if(cur && cur!==target && !cur.finished && (lockHud.locked||lockHud.progress>0.05)){
-    var curGap=(cur.progress-pc.progress)*track.ds;
-    if(curGap>3 && curGap<110 && bestGap>curGap-18)
-      return { car:cur, gap:curGap };
+  if(cur && (!cand||cur!==cand.car) && !cur.finished && (lockHud.locked||lockHud.progress>0.05)){
+    var curGap=physAheadGapM(pc,cur);
+    var curLapped=cur.progress<=pc.progress;
+    // ロック未完了で通常の前方ライバルが現れたら、周回遅れよりそちらを優先する
+    var preferNew=cand && !cand.lapped && curLapped && !lockHud.locked;
+    if(!preferNew && curGap>3 && curGap<110 && (!cand || cand.gap>curGap-18))
+      return { car:cur, gap:curGap, lapped:curLapped };
   }
-  return target?{ car:target, gap:bestGap }:null;
+  return cand;
 }
 function resetLockHud(){
   lockHud.active=false; lockHud.state='off'; lockHud.target=null;
@@ -3934,7 +3958,7 @@ function updateLockHud(dt){
   var pct=Math.round(lockHud.progress*100);
   $('lockDataBody').innerHTML='SPD '+kmh+' KM/H<br>'
     +(cand
-      ? '<span class="lockRedTxt">TGT '+escHtml(cand.car.name)+'</span><br>'
+      ? '<span class="lockRedTxt">TGT '+escHtml(cand.car.name)+(cand.lapped?'（周回遅れ）':'')+'</span><br>'
         +'RNG '+Math.round(cand.gap)+' m<br>LOCK '+pct+'%'
       : 'RNG --- m<br>LOCK 0%');
   $('lockBar').style.width=pct+'%';
@@ -3964,7 +3988,7 @@ function updateLockHud(dt){
     tgtEl.style.left=sx+'px'; tgtEl.style.top=sy+'px';
     tgtEl.style.width=size+'px'; tgtEl.style.height=size+'px';
     $('lockTargetLabel').innerHTML=(lockHud.locked?'TARGET LOCKED':'LOCKING '+pct+'%')
-      +'<br>'+escHtml(cand.car.name)+'　RANGE '+Math.round(cand.gap)+'m';
+      +'<br>'+escHtml(cand.car.name)+(cand.lapped?'（周回遅れ）':'')+'　RANGE '+Math.round(cand.gap)+'m';
   } else {
     tgtEl.classList.add('hidden');
   }
@@ -5573,15 +5597,12 @@ function useItem(car, slotIdx){
     spawnParticles(car.pos.x,car.pos.y+0.8,car.pos.z,26,7,
       [[0.4,0.85,1],[1,1,1],[1,0.85,0.3]],0.4);
   } else if(item==='rocket'){
-    var target=null, bestGap=1e9;
-    cars.forEach(function(o){
-      if(o===car||o.finished) return;
-      var gap=(o.progress-car.progress)*track.ds;
-      if(gap>3 && gap<110 && gap<bestGap){ bestGap=gap; target=o; }
-    });
+    // 前方3〜110mの相手を標的にする（周回遅れも含む。後方は撃てない）
+    var rcand=rocketTargetFor(car,110);
+    var target=rcand?rcand.car:null;
     // ロックオン完了時はその相手を確実に追尾する
     if(car.isPlayer && lockHud.locked && lockHud.target && !lockHud.target.finished){
-      var lockGap=(lockHud.target.progress-car.progress)*track.ds;
+      var lockGap=physAheadGapM(car,lockHud.target);
       if(lockGap>0 && lockGap<160) target=lockHud.target;
     }
     if(car.isPlayer){ lockHud.progress=0; lockHud.locked=false; lockHud.beepNext=0; }
@@ -5783,9 +5804,10 @@ function npcItemThink(car, dt){
   var ahead=null, behind=null, gapA=1e9, gapB=1e9;
   cars.forEach(function(o){
     if(o===car) return;
-    var gap=(o.progress-car.progress)*track.ds;
-    if(gap>0&&gap<gapA){ gapA=gap; ahead=o; }
-    if(gap<0&&-gap<gapB){ gapB=-gap; behind=o; }
+    // 物理的な前後で判定する（周回遅れが前方にいればロケットの標的になる）
+    var gap=physAheadGapM(car,o);
+    if(gap>0&&gap<track.length/2){ if(gap<gapA){ gapA=gap; ahead=o; } }
+    else { var gb=track.length-gap; if(gb<gapB){ gapB=gb; behind=o; } }
   });
   for(var slot=0;slot<2;slot++){
     var item=car.items[slot];
@@ -5964,12 +5986,8 @@ function updateItems(dt){
       var tgt=pr.target;
       // 標的がいない/ゴールしたら、前方の車を再ロック
       if(!tgt || tgt.finished){
-        var bestGap2=1e9; tgt=null;
-        cars.forEach(function(o){
-          if(o===pr.owner||o.finished) return;
-          var gap=(o.progress-pr.owner.progress)*track.ds;
-          if(gap>-5 && gap<130 && gap<bestGap2){ bestGap2=gap; tgt=o; }
-        });
+        var rcand2=rocketTargetFor(pr.owner,130,0);
+        tgt=rcand2?rcand2.car:null;
         pr.target=tgt;
       }
       var speed=Math.min(66, Math.hypot(pr.vx,pr.vz)+55*dt);
