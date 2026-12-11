@@ -214,6 +214,73 @@
   #icbmWarnText { position:absolute; top:64px; left:50%; transform:translateX(-50%);
     font-size:min(6.5vw,32px); font-weight:900; color:#ff5252; white-space:nowrap;
     text-shadow:0 0 14px rgba(255,0,0,.9), 0 3px 6px #000; animation:blink .3s infinite alternate; }
+  /* 追尾ロケット ロックオンHUD（戦闘機風） */
+  #lockHud { position:fixed; inset:0; z-index:12; pointer-events:none;
+    font-family:"Consolas","Menlo","Hiragino Kaku Gothic ProN",monospace; color:#39ff6a;
+    text-shadow:0 0 8px rgba(57,255,106,.85), 0 2px 4px rgba(0,0,0,.8); }
+  #lockHud .lockFrame { position:absolute; width:54px; height:54px; opacity:.55;
+    border:3px solid #39ff6a; }
+  #lockHud .lfTL { top:14px; left:14px; border-right:none; border-bottom:none; }
+  #lockHud .lfTR { top:14px; right:14px; border-left:none; border-bottom:none; }
+  #lockHud .lfBL { bottom:14px; left:14px; border-right:none; border-top:none; }
+  #lockHud .lfBR { bottom:14px; right:14px; border-left:none; border-top:none; }
+  #lockCompass { position:absolute; top:106px; left:50%; transform:translateX(-50%);
+    width:min(52vw,380px); text-align:center; font-size:13px; font-weight:900; letter-spacing:2px; }
+  #lockCompassBar { height:16px; border:2px solid rgba(57,255,106,.8); border-radius:3px;
+    background:repeating-linear-gradient(90deg, rgba(57,255,106,.95) 0 2px, transparent 2px 26px);
+    background-color:rgba(0,40,14,.35); box-shadow:0 0 12px rgba(57,255,106,.45); }
+  #lockCompassTxt { margin-top:2px; }
+  #lockHorizon { position:absolute; left:50%; top:50%; width:min(74vw,760px); height:0;
+    transform:translate(-50%,-50%); opacity:.5; }
+  #lockHorizon .hzLine { position:absolute; top:0; height:2px; background:#39ff6a;
+    box-shadow:0 0 8px rgba(57,255,106,.8); }
+  #lockHorizon .hzL { left:0; width:32%; } #lockHorizon .hzR { right:0; width:32%; }
+  #lockHorizon .hzTick { position:absolute; top:-7px; width:2px; height:14px; background:#39ff6a; }
+  #lockData { position:absolute; left:16px; bottom:196px; font-size:14px; font-weight:900;
+    line-height:1.75; letter-spacing:1px; background:rgba(0,32,12,.42);
+    border:2px solid rgba(57,255,106,.65); border-radius:6px; padding:7px 12px; }
+  #lockData .lockRedTxt { color:#ff5252; text-shadow:0 0 8px rgba(255,60,60,.9), 0 2px 4px #000; }
+  #lockReticle { position:absolute; left:50%; top:50%; width:150px; height:150px;
+    transform:translate(-50%,-50%); transition:opacity .15s; }
+  #lockReticle .retCircle { position:absolute; inset:0; border:3px solid #39ff6a; border-radius:50%;
+    box-shadow:0 0 16px rgba(57,255,106,.65), inset 0 0 16px rgba(57,255,106,.35); }
+  #lockReticle .retLine { position:absolute; background:#39ff6a; box-shadow:0 0 8px rgba(57,255,106,.9); }
+  #lockReticle .retH { left:-34px; right:-34px; top:50%; height:2px; margin-top:-1px; }
+  #lockReticle .retV { top:-34px; bottom:-34px; left:50%; width:2px; margin-left:-1px; }
+  #lockReticle .retDot { position:absolute; left:50%; top:50%; width:7px; height:7px; border-radius:50%;
+    background:#39ff6a; transform:translate(-50%,-50%); box-shadow:0 0 10px #39ff6a; }
+  #lockHud.locking #lockReticle, #lockHud.locked #lockReticle { opacity:.28; }
+  #lockTarget { position:absolute; left:0; top:0; width:110px; height:110px;
+    transform:translate(-50%,-50%); will-change:left,top,width,height; }
+  #lockTarget .ltCorner { position:absolute; width:30%; height:30%;
+    border:4px solid #ff2d2d; filter:drop-shadow(0 0 7px rgba(255,45,45,.95)); }
+  #lockTarget .ltTL { top:0; left:0; border-right:none; border-bottom:none; }
+  #lockTarget .ltTR { top:0; right:0; border-left:none; border-bottom:none; }
+  #lockTarget .ltBL { bottom:0; left:0; border-right:none; border-top:none; }
+  #lockTarget .ltBR { bottom:0; right:0; border-left:none; border-top:none; }
+  #lockTarget .ltDiamond { position:absolute; left:50%; top:-30px; width:20px; height:20px;
+    transform:translateX(-50%) rotate(45deg); background:rgba(255,45,45,.28);
+    border:3px solid #ff2d2d; box-shadow:0 0 14px rgba(255,45,45,.95); }
+  #lockHud.locked #lockTarget .ltDiamond { background:#ff2d2d; animation:blink .22s infinite alternate; }
+  #lockTargetLabel { position:absolute; left:50%; top:calc(100% + 8px); transform:translateX(-50%);
+    white-space:nowrap; text-align:center; font-size:14px; font-weight:900; color:#ff6e6e;
+    text-shadow:0 0 9px rgba(255,45,45,.95), 0 2px 4px #000; line-height:1.35; }
+  #lockStatus { position:absolute; left:50%; bottom:11%; transform:translateX(-50%);
+    text-align:center; min-width:min(78vw,380px); }
+  #lockStatusTxt { font-size:min(6.4vw,30px); font-weight:900; letter-spacing:3px; }
+  #lockStatusSub { font-size:13px; font-weight:900; letter-spacing:2px; opacity:.92; margin-top:1px; }
+  #lockHud.locking #lockStatusTxt { color:#ff5252;
+    text-shadow:0 0 14px rgba(255,45,45,.95), 0 2px 5px #000; }
+  #lockHud.locked #lockStatusTxt { color:#39ff6a; animation:blink .3s infinite alternate; }
+  #lockBarOuter { height:12px; margin-top:6px; border:2px solid rgba(57,255,106,.85);
+    border-radius:4px; background:rgba(0,30,10,.55); overflow:hidden; }
+  #lockBar { height:100%; width:0%; background:linear-gradient(90deg,#ff2d2d,#ffb300,#39ff6a);
+    box-shadow:0 0 12px rgba(57,255,106,.8); }
+  @media (max-width:600px) {
+    #lockData { bottom:178px; font-size:12px; padding:5px 9px; }
+    #lockReticle { width:112px; height:112px; }
+    #lockCompass { top:128px; }
+  }
   @media (max-width:600px) {
     #itemSlot { top:104px; width:140px; left:10px; }
     #starWrap { top:224px; left:10px; width:140px; }
@@ -658,6 +725,31 @@
   <div class="tape tapeL"></div><div class="tape tapeR"></div>
   <div id="icbmWarnText">⚠ ICBM接近中！ ⚠</div>
 </div>
+<div id="lockHud" class="hidden">
+  <div class="lockFrame lfTL"></div><div class="lockFrame lfTR"></div>
+  <div class="lockFrame lfBL"></div><div class="lockFrame lfBR"></div>
+  <div id="lockCompass"><div id="lockCompassBar"></div><div id="lockCompassTxt">HDG 000°</div></div>
+  <div id="lockHorizon">
+    <div class="hzLine hzL"></div><div class="hzLine hzR"></div>
+    <div class="hzTick" style="left:18%"></div><div class="hzTick" style="left:82%"></div>
+  </div>
+  <div id="lockData">🚀 TRACKING ROCKET<br><span id="lockDataBody">SPD 0 KM/H</span></div>
+  <div id="lockReticle">
+    <div class="retCircle"></div><div class="retLine retH"></div>
+    <div class="retLine retV"></div><div class="retDot"></div>
+  </div>
+  <div id="lockTarget" class="hidden">
+    <div class="ltDiamond"></div>
+    <div class="ltCorner ltTL"></div><div class="ltCorner ltTR"></div>
+    <div class="ltCorner ltBL"></div><div class="ltCorner ltBR"></div>
+    <div id="lockTargetLabel"></div>
+  </div>
+  <div id="lockStatus">
+    <div id="lockStatusTxt">SEARCHING…</div>
+    <div id="lockStatusSub">追尾ロケット装填中</div>
+    <div id="lockBarOuter"><div id="lockBar"></div></div>
+  </div>
+</div>
 
 
 <!-- オンラインロビー -->
@@ -797,6 +889,7 @@
       <b>ブーストゲージ</b>はドリフトと、前の車の真後ろにつく<b>スリップストリーム</b>で溜まる。芝生に出ると減速するので注意！<br><br>
       <b>アイテム</b>: コース上の<b>✦アイテムボックス</b>を取るとルーレットでアイテムGET！ <b>Eキー</b>（タッチは右の丸ボタン）で使用。爆弾💣・追尾ロケット🚀・雷雲⚡・キラキラ無敵✨など全12種。順位が後ろほど強力なアイテムが出やすい。NPCも容赦なく使ってくる！<br>
       <b>アイテム枠は2つ</b>！ 最大2個まで持てる。<b>Eキーを押すたびに、取った順に両枠を使える</b>（Qキーで2枠目だけ、各枠タップでも使用可）。2個持ってる時はボックスを取れないので、使って空きを作ろう。<br>
+      <b>🚀追尾ロケットのロックオン</b>: 所持中は戦闘機風HUDが表示される。追跡できる相手がいない時は<b>緑の照準</b>で探索中、前方の相手が射程に入ると<b>赤い照準</b>が相手に吸い付いて「ピピピピピ」とロックオン進行。<b>追跡準備OK</b>になったら発射でその相手を確実に追尾する。ロックなしで発射した場合は従来通り前方へ飛ぶ。<br>
       <b>🛸オートロケット</b>は一定時間、車がロケットに包まれて<b>自動操縦</b>になる。レーシングライン取りがめっちゃ上手くて、アイテムボックスやコインも拾いに行く。後方の順位ほど出やすく長く続く。無敵ではないので爆弾には注意！<br>
       <b>☄️ICBM</b>は発射すると空高く上がり、<b>自分より1つ上位の相手</b>（1位の時は2位）を上空から爆撃する優良アイテム。標的には警告マーカーが出る。自分が狙われると画面の端に<b>黄黒テープ</b>と赤い警告が出る！自分は巻き込まれない。<br>
       爆弾は<b>ブレーキを押しながら</b>使うと後ろに置ける。爆発は白い閃光とキノコ雲が立ち上る、もはや核爆弾級の大げさ演出です💥（威力自体は従来通り。GOD MODEの爆発エフェクト規模は見た目と音だけ変わります）<br>
@@ -3523,7 +3616,21 @@ function noiseBurst(dur, vol, freq){
    アラーム: 880Hzゆっくり→速く高い二連→直前高速連打→落下サイレン
            （接近に合わせて間隔が短く・音程が高くなる） */
 var icbmSnd = { launchCount:0, lastLaunchVol:0, buses:[],
-  alarmCount:0, alarmActive:false, lastFreq:0, lastInterval:0, nextAt:0 };
+  alarmCount:0, alarmActive:false, lastFreq:0, lastInterval:0, nextAt:0,
+  lastAlarmVol:0, whistle:null, whistleGain:0, whistleFreq:0 };
+var icbmWarnActive=false;
+function stopIcbmWhistle(){
+  if(icbmSnd.whistle){
+    var w=icbmSnd.whistle; icbmSnd.whistle=null;
+    try{
+      var t=audio.ctx?audio.ctx.currentTime:0;
+      w.gain.gain.cancelScheduledValues(t);
+      w.gain.gain.setTargetAtTime(0.0001,t,0.03);
+      w.osc.stop(t+0.18);
+    }catch(e){}
+  }
+  icbmSnd.whistleGain=0; icbmSnd.whistleFreq=0;
+}
 function icbmDistortionCurve(amount){
   var n=512, curve=new Float32Array(n);
   for(var i=0;i<n;i++){
@@ -3536,6 +3643,7 @@ function stopIcbmSounds(){
   icbmSnd.buses.forEach(function(b){ try{ b.disconnect(); }catch(e){} });
   icbmSnd.buses=[];
   icbmSnd.alarmActive=false; icbmSnd.nextAt=0;
+  stopIcbmWhistle();
 }
 function icbmLaunchSound(volScale){
   if(!audio.ctx || !settings.sound) return;
@@ -3637,44 +3745,229 @@ function beepAt(freq,dur,vol,type,when){
    中盤は二連ビープ、直前は高速連打＋落下サイレン */
 function icbmAlarmStep(pr, intensity){
   if(!audio.ctx || !settings.sound || !pr){
-    icbmSnd.alarmActive=false; icbmSnd.nextAt=0; return;
+    icbmSnd.alarmActive=false; icbmSnd.nextAt=0;
+    stopIcbmWhistle();
+    return;
   }
   icbmSnd.alarmActive=true;
   var now=audio.ctx.currentTime;
-  if(now<icbmSnd.nextAt) return;
-  var interval, freq;
+  var interval, freq, hFrac=null;
   if(pr.phase==='up'){
     var upFrac=clamp(pr.t/1.5,0,1);
     interval=0.55-upFrac*0.21;              // 0.55→0.34秒
     freq=880+upFrac*220;                    // 880→1100Hz
+    stopIcbmWhistle();
   } else {
-    var hFrac=clamp((pr.y-pr.target.pos.y)/78,0,1);
+    hFrac=clamp((pr.y-pr.target.pos.y)/78,0,1);
     interval=0.07+hFrac*0.23;               // 0.30→0.07秒
     freq=1760-hFrac*580;                    // 1180→1760Hz
+    // 降下ホイッスル: 着弾まで途切れず聞こえる接近音（音程が下がり音量が上がる）
+    var wFreq=650+hFrac*1550;               // 2200→650Hz
+    var wVol=0.10+(1-hFrac)*0.42;           // 0.10→0.52
+    if(!icbmSnd.whistle){
+      var wctx=audio.ctx, wo=wctx.createOscillator(), wg=wctx.createGain();
+      wo.type='sine'; wo.frequency.value=wFreq;
+      wg.gain.value=0.0001;
+      wo.connect(wg); wg.connect(audio.master);
+      wo.start();
+      icbmSnd.whistle={ osc:wo, gain:wg };
+    }
+    icbmSnd.whistle.osc.frequency.setTargetAtTime(wFreq,now,0.04);
+    icbmSnd.whistle.gain.gain.setTargetAtTime(wVol,now,0.05);
+    icbmSnd.whistleFreq=Math.round(wFreq);
+    icbmSnd.whistleGain=Math.round(wVol*100)/100;
     if(hFrac<0.28 && !pr.alarmSirenDone){
       pr.alarmSirenDone=true;
-      // 落下サイレン
+      // 落下サイレン（デカめ）
       var ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
       o.type='sine';
       o.frequency.setValueAtTime(1650,now);
       o.frequency.exponentialRampToValueAtTime(480,now+0.5);
       g.gain.setValueAtTime(0.0001,now);
-      g.gain.exponentialRampToValueAtTime(0.16,now+0.04);
+      g.gain.exponentialRampToValueAtTime(0.55,now+0.04);
       g.gain.exponentialRampToValueAtTime(0.001,now+0.55);
       o.connect(g); g.connect(audio.master);
       o.start(now); o.stop(now+0.6);
     }
   }
-  var vol=0.13+intensity*0.10;
-  beepAt(freq,0.09,vol,'square',now);
+  if(now<icbmSnd.nextAt) return;
+  // エンジン/BGMに埋もれないよう大幅増量（旧: 0.13〜0.23）
+  var vol=0.42+intensity*0.30;              // 0.42→0.72
+  beepAt(freq,0.10,vol,'square',now);
+  beepAt(freq*2,0.10,vol*0.35,'sine',now);  // 倍音で抜けを良くする
   icbmSnd.alarmCount++;
   if(intensity>0.62 && interval>0.12){
-    beepAt(freq*1.12,0.09,vol,'square',now+0.11);   // 二連ビープ
+    beepAt(freq*1.12,0.10,vol,'square',now+0.11);   // 二連ビープ
+    beepAt(freq*2.24,0.10,vol*0.35,'sine',now+0.11);
     icbmSnd.alarmCount++;
   }
+  icbmSnd.lastAlarmVol=Math.round(vol*100)/100;
   icbmSnd.lastFreq=Math.round(freq);
   icbmSnd.lastInterval=Math.round(interval*1000)/1000;
   icbmSnd.nextAt=now+interval;
+}
+/* ================= 追尾ロケット ロックオンHUD =================
+   所持中のみ表示。緑照準=探索中、赤照準が相手に吸い付いてロック進行、
+   完了で「追跡準備OK」。音はエンジン/BGMに埋もれないようデカめ＋ダッキング */
+var lockHud={ active:false, state:'off', target:null, progress:0, locked:false,
+  range:0, beepNext:0, beepCount:0, searchCount:0, readyCount:0,
+  lastFreq:0, lastInterval:0, lastVol:0, duck:1 };
+function updateDuckFactor(){
+  var want=1;
+  if(settings.sound){
+    if(icbmWarnActive) want=0.32;
+    else if(lockHud.state==='locking'||lockHud.state==='locked') want=0.42;
+    else if(lockHud.active) want=0.68;
+  }
+  if(Math.abs(want-lockHud.duck)>0.01){
+    lockHud.duck=want;
+    if(typeof bgm!=='undefined'){ bgm.duckFactor=want; applyBgmSettings(); }
+  }
+}
+function lockBeep(freq,dur,vol){
+  if(!audio.ctx || !settings.sound) return;
+  var now=audio.ctx.currentTime;
+  beepAt(freq,dur,vol,'square',now);
+  beepAt(freq*2,dur,vol*0.32,'sine',now);
+  lockHud.beepCount++;
+  lockHud.lastFreq=Math.round(freq);
+  lockHud.lastVol=Math.round(vol*100)/100;
+}
+function rocketLockCandidate(pc){
+  // 発射時の標的選定（前方3〜110mで最も近い相手）と整合させる
+  var target=null, bestGap=1e9;
+  cars.forEach(function(o){
+    if(o===pc||o.finished) return;
+    var gap=(o.progress-pc.progress)*track.ds;
+    if(gap>3 && gap<110 && gap<bestGap){ bestGap=gap; target=o; }
+  });
+  // 粘着ロック: 集団の中で標的がコロコロ変わらないよう、今の標的を優先する
+  var cur=lockHud.target;
+  if(cur && cur!==target && !cur.finished && (lockHud.locked||lockHud.progress>0.05)){
+    var curGap=(cur.progress-pc.progress)*track.ds;
+    if(curGap>3 && curGap<110 && bestGap>curGap-18)
+      return { car:cur, gap:curGap };
+  }
+  return target?{ car:target, gap:bestGap }:null;
+}
+function resetLockHud(){
+  lockHud.active=false; lockHud.state='off'; lockHud.target=null;
+  lockHud.progress=0; lockHud.locked=false; lockHud.range=0; lockHud.beepNext=0;
+  var el=$('lockHud'); if(el) el.classList.add('hidden');
+  updateDuckFactor();
+}
+var lockProjV=null;
+function updateLockHud(dt){
+  var pc=playerCar();
+  var el=$('lockHud');
+  if(!el) return;
+  var hasRocket=!!pc && pc.items && pc.items.indexOf('rocket')>=0;
+  var on=hasRocket && race.state==='racing' && !pc.finished && pc.autoTimer<=0;
+  if(!on){
+    if(lockHud.active) resetLockHud();
+    return;
+  }
+  lockHud.active=true;
+  el.classList.remove('hidden');
+  var cand=rocketLockCandidate(pc);
+  var nowMs=performance.now();
+  if(cand){
+    if(lockHud.target!==cand.car){
+      // 標的が変わったらロックは最初から（少しだけ引き継ぐ）
+      lockHud.target=cand.car;
+      lockHud.progress=Math.min(lockHud.progress,0.35);
+      lockHud.locked=false;
+      lockHud.beepNext=0;
+    }
+    lockHud.range=cand.gap;
+    if(!lockHud.locked){
+      // 近いほど速くロック（約0.7〜1.3秒）
+      lockHud.progress=clamp(lockHud.progress
+        +dt*(0.78+(1-cand.gap/110)*0.65),0,1);
+      if(lockHud.progress>=1){
+        lockHud.locked=true;
+        lockHud.readyCount++;
+        // ロック完了: 連続音＋チャイム（デカめ）
+        if(audio.ctx && settings.sound){
+          var t0=audio.ctx.currentTime;
+          beepAt(1760,0.85,0.52,'sine',t0);
+          beepAt(3520,0.85,0.18,'sine',t0);
+          beepAt(880,0.5,0.30,'square',t0);
+          lockHud.lastFreq=1760; lockHud.lastVol=0.52;
+        }
+        lockHud.beepNext=nowMs+1100;
+      }
+    }
+  } else {
+    lockHud.target=null; lockHud.range=0;
+    lockHud.progress=Math.max(0,lockHud.progress-dt*2.2);
+    lockHud.locked=false;
+  }
+  lockHud.state=lockHud.locked?'locked':(cand?'locking':'searching');
+  el.className=lockHud.state;
+  updateDuckFactor();
+  // --- 音（デカめ） ---
+  if(audio.ctx && settings.sound && nowMs>=lockHud.beepNext){
+    if(lockHud.state==='searching'){
+      lockBeep(990,0.12,0.40);
+      lockHud.searchCount++;
+      lockHud.lastInterval=0.7;
+      lockHud.beepNext=nowMs+700;
+    } else if(lockHud.state==='locking'){
+      var iv=0.34-(0.34-0.11)*lockHud.progress;   // ピピピピピと加速
+      lockBeep(1320,0.09,0.52);
+      lockHud.lastInterval=Math.round(iv*1000)/1000;
+      lockHud.beepNext=nowMs+iv*1000;
+    } else if(lockHud.state==='locked'){
+      lockBeep(1760,0.14,0.38);                    // 完了後のリマインド
+      lockHud.lastInterval=1.1;
+      lockHud.beepNext=nowMs+1100;
+    }
+  }
+  // --- 表示 ---
+  var kmh=Math.round(Math.abs(pc.speedF)*3.6);
+  var hdg=Math.round(((pc.heading*180/Math.PI)%360+360)%360);
+  $('lockCompassTxt').textContent='HDG '+('00'+hdg).slice(-3)+'°';
+  $('lockCompassBar').style.backgroundPosition=(-hdg*2)+'px 0';
+  $('lockHorizon').style.transform='translate(-50%,-50%) rotate('
+    +(-(pc.steer||0)*7).toFixed(1)+'deg)';
+  var pct=Math.round(lockHud.progress*100);
+  $('lockDataBody').innerHTML='SPD '+kmh+' KM/H<br>'
+    +(cand
+      ? '<span class="lockRedTxt">TGT '+escHtml(cand.car.name)+'</span><br>'
+        +'RNG '+Math.round(cand.gap)+' m<br>LOCK '+pct+'%'
+      : 'RNG --- m<br>LOCK 0%');
+  $('lockBar').style.width=pct+'%';
+  if(lockHud.state==='locked'){
+    $('lockStatusTxt').textContent='追跡準備OK';
+    $('lockStatusSub').textContent='TARGET LOCKED — 発射で確実に追尾！';
+  } else if(lockHud.state==='locking'){
+    $('lockStatusTxt').textContent='LOCKING '+pct+'%';
+    $('lockStatusSub').textContent='標的を追跡中…';
+  } else {
+    $('lockStatusTxt').textContent='SEARCHING…';
+    $('lockStatusSub').textContent='追尾ロケット装填中 — 前方の相手を探しています';
+  }
+  // 赤照準を相手の車に吸い付かせる（3D→2D投影）
+  var tgtEl=$('lockTarget');
+  if(cand && typeof camera!=='undefined' && camera){
+    if(!lockProjV) lockProjV=new THREE.Vector3();
+    lockProjV.set(cand.car.pos.x, cand.car.pos.y+1.25+(cand.car.airY||0), cand.car.pos.z);
+    lockProjV.project(camera);
+    var sx=(lockProjV.x*0.5+0.5)*window.innerWidth;
+    var sy=(-lockProjV.y*0.5+0.5)*window.innerHeight;
+    if(lockProjV.z>1){ sx=window.innerWidth-sx; sy=window.innerHeight*0.92; }
+    sx=clamp(sx,60,window.innerWidth-60);
+    sy=clamp(sy,90,window.innerHeight-120);
+    var size=clamp(15000/(cand.gap+22),58,158);
+    tgtEl.classList.remove('hidden');
+    tgtEl.style.left=sx+'px'; tgtEl.style.top=sy+'px';
+    tgtEl.style.width=size+'px'; tgtEl.style.height=size+'px';
+    $('lockTargetLabel').innerHTML=(lockHud.locked?'TARGET LOCKED':'LOCKING '+pct+'%')
+      +'<br>'+escHtml(cand.car.name)+'　RANGE '+Math.round(cand.gap)+'m';
+  } else {
+    tgtEl.classList.add('hidden');
+  }
 }
 function fanfare(){
   [523,659,784,1047,784,1047].forEach(function(f,i){
@@ -3685,7 +3978,7 @@ function fanfare(){
 /* ================= BGM（Web Audio生成のオリジナルループ） =================
    ロビー: BPM92 Fmaj7→Em7→Dm7→Cmaj7（夕焼けシティポップ風）
    レース: BPM152 Am→F→C→G（疾走シンセ）最終ラップでBPM160＋レイヤー追加 */
-var bgm = { want:null, intensity:0, notes:0, timer:null, ducked:false,
+var bgm = { want:null, intensity:0, notes:0, timer:null, ducked:false, duckFactor:1,
   lobby:{ step:0, nextTime:0, bpm:92 },
   race:{ step:0, nextTime:0, bpm:152 } };
 function mf(m){ return 440*Math.pow(2,(m-69)/12); }
@@ -3820,7 +4113,7 @@ function applyBgmSettings(instant){
   if(!audio.ctx) return;
   var t=audio.ctx.currentTime;
   var target=(settings.bgm && !bgm.ducked)
-    ? Math.max(0,Math.min(1,settings.bgmVol))*0.55 : 0;
+    ? Math.max(0,Math.min(1,settings.bgmVol))*0.55*(bgm.duckFactor==null?1:bgm.duckFactor) : 0;
   audio.bgmGain.gain.cancelScheduledValues(t);
   audio.bgmGain.gain.setValueAtTime(audio.bgmGain.gain.value,t);
   audio.bgmGain.gain.linearRampToValueAtTime(target,t+(instant?0.3:0.12));
@@ -3839,7 +4132,9 @@ function updateEngineSound(speedRatio, throttle, active){
   audio.engineOsc.frequency.setTargetAtTime(freq, t, 0.03);
   audio.engineOsc2.frequency.setTargetAtTime(freq*0.5+2, t, 0.03);
   audio.engineFilter.frequency.setTargetAtTime(500+rpm*2200, t, 0.05);
-  audio.engineGain.gain.setTargetAtTime(0.05+Math.abs(throttle)*0.045, t, 0.06);
+  // 警告音/ロックオン音が埋もれないようエンジンも少し下げる
+  var engDuck=icbmWarnActive?0.5:((lockHud.active&&lockHud.state!=='searching')?0.62:(lockHud.active?0.8:1));
+  audio.engineGain.gain.setTargetAtTime((0.05+Math.abs(throttle)*0.045)*engDuck, t, 0.06);
 }
 
 /* ================= レース状態 ================= */
@@ -5284,6 +5579,12 @@ function useItem(car, slotIdx){
       var gap=(o.progress-car.progress)*track.ds;
       if(gap>3 && gap<110 && gap<bestGap){ bestGap=gap; target=o; }
     });
+    // ロックオン完了時はその相手を確実に追尾する
+    if(car.isPlayer && lockHud.locked && lockHud.target && !lockHud.target.finished){
+      var lockGap=(lockHud.target.progress-car.progress)*track.ds;
+      if(lockGap>0 && lockGap<160) target=lockHud.target;
+    }
+    if(car.isPlayer){ lockHud.progress=0; lockHud.locked=false; lockHud.beepNext=0; }
     if(car.netTargetId){ var nt=carByNetId(car.netTargetId); if(nt) target=nt; car.netTargetId=null; }
     car.netUsedTargetId=target?target.netId:null;
     var rMesh=new THREE.Group();
@@ -5536,6 +5837,7 @@ function resetItems(){
     c.shrinkTimer=0; c.dashTimer=0; c.magnetTimer=0; c.starTimer=0; c.airY=0; c.vy=0;
     c.airborne=false; c.scaleCur=1;
   });
+  resetLockHud();
   updateItemSlot();
 }
 function updateItems(dt){
@@ -7515,6 +7817,7 @@ function updateIcbmWarn(){
     if(q.kind==='icbm' && q.target && q.target.isPlayer && !q.target.finished){ pr=q; break; }
   }
   var active=!!pr && race.state==='racing';
+  if(active!==icbmWarnActive){ icbmWarnActive=active; updateDuckFactor(); }
   // フェードインは速め、フェードアウトはゆっくり
   icbmWarnFade=clamp(icbmWarnFade + (active?dt*2.6:-dt*1.7), 0, 1);
   if(icbmWarnFade<=0.01 && !active){
@@ -7570,6 +7873,7 @@ function loop(now){
   updateSmoke(dt);
   updateWeatherParticles(dt);
   updateCamera(dt, elapsed);
+  updateLockHud(dt);
   if(race.state!=='home') updateHUD(dt);
   var pc=playerCar();
   if(pc){
@@ -8439,7 +8743,20 @@ window.__RACE__={
   icbmSound:function(){ return { launchCount:icbmSnd.launchCount,
     lastLaunchVol:icbmSnd.lastLaunchVol, alarmCount:icbmSnd.alarmCount,
     alarmActive:icbmSnd.alarmActive, lastFreq:icbmSnd.lastFreq,
-    lastInterval:icbmSnd.lastInterval, soundOn:settings.sound }; },
+    lastInterval:icbmSnd.lastInterval, soundOn:settings.sound,
+    lastAlarmVol:icbmSnd.lastAlarmVol, whistleGain:icbmSnd.whistleGain,
+    whistleFreq:icbmSnd.whistleFreq, warnActive:icbmWarnActive,
+    duck:lockHud.duck, bgmGain:audio.bgmGain?Math.round(audio.bgmGain.gain.value*100)/100:0 }; },
+  lockOn:function(){ return { active:lockHud.active, state:lockHud.state,
+    target:lockHud.target?lockHud.target.name:null,
+    progress:Math.round(lockHud.progress*100)/100, locked:lockHud.locked,
+    range:Math.round(lockHud.range), beepCount:lockHud.beepCount,
+    searchCount:lockHud.searchCount, readyCount:lockHud.readyCount,
+    lastFreq:lockHud.lastFreq, lastInterval:lockHud.lastInterval,
+    lastVol:lockHud.lastVol, duck:lockHud.duck,
+    hudVisible:!$('lockHud').classList.contains('hidden'),
+    statusText:$('lockStatusTxt').textContent,
+    targetVisible:!$('lockTarget').classList.contains('hidden') }; },
   setSound:function(b){ settings.sound=!!b;
     if(settings.sound) initAudio(); else stopIcbmSounds();
     saveSettings(); syncSettingsUI(); return settings.sound; },
