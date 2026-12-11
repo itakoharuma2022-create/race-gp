@@ -10,6 +10,26 @@
   #gameCanvas { position:fixed; inset:0; display:block; }
   .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:20; }
   .hidden { display:none !important; }
+  /* ---------- ストーリー / カーパーツ ---------- */
+  .storyChapter{margin-bottom:18px}.storyChTitle{font-size:21px;font-weight:900;color:#ffd54f;margin:8px 0 4px}
+  .storyChDesc{font-size:13px;color:#cfd8dc;margin-bottom:10px;line-height:1.6}
+  .storyGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .storyCard{background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.22);border-radius:14px;padding:11px;cursor:pointer;text-align:left;color:#fff}
+  .storyCard.selected{border-color:#ffd54f;background:rgba(255,213,79,.18)}
+  .storyCard.locked{opacity:.45;cursor:default}.storyCard.cleared{border-color:#69f0ae}
+  .storyCard .stNo{font-size:11px;font-weight:900;color:#90caf9}.storyCard .stName{font-weight:900;margin:3px 0;line-height:1.35}
+  .storyCard .stMeta{font-size:11px;color:#cfd8dc;line-height:1.55}.storyStars{color:#ffd54f;font-size:17px;letter-spacing:2px}
+  .storyComing{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(40,20,80,.9),rgba(5,10,30,.95));border:3px dashed #b388ff;border-radius:16px;padding:26px;text-align:center}
+  .storyComing .sil{font-size:64px;filter:brightness(0) drop-shadow(0 0 18px rgba(179,136,255,.9));opacity:.85}
+  .storyComing .cs{font-size:30px;font-weight:900;letter-spacing:5px;color:#e1bee7;text-shadow:0 0 18px #7e57c2}
+  .partRow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:13px}
+  .partRow .pCat{width:112px;font-weight:900}.partRow select{flex:1;min-width:0;font-size:14px;padding:8px;border-radius:9px;border:none;font-weight:800}
+  .partGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:10px}
+  .partCard{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.2);border-radius:11px;padding:8px;font-size:11px;line-height:1.5}
+  .partCard.locked{opacity:.48}.partCard .pName{font-size:12px;font-weight:900}
+  .rar1{color:#cfd8dc}.rar2{color:#69f0ae}.rar3{color:#40c4ff}.rar4{color:#e040fb}.rar5{color:#ffd54f}
+  #storyDlgBox{width:min(94vw,620px)}#storyDlgWho{font-size:15px;font-weight:900;color:#90caf9}
+  #storyDlgText{font-size:19px;font-weight:800;line-height:1.8;min-height:104px;margin:10px 0}
   /* ---------- ホーム ---------- */
   #homeScreen { background:linear-gradient(180deg, rgba(10,20,50,.25), rgba(10,20,50,.55) 70%, rgba(5,10,30,.8)); overflow-y:auto; padding:16px 10px; justify-content:flex-start; }
   #gameTitle { font-size:min(13vw,84px); font-weight:900; font-style:italic; letter-spacing:2px; margin-top:2vh;
@@ -581,6 +601,7 @@
             <button class="optBtn" data-mode="gp">🏆 グランプリ（4戦）</button>
             <button class="optBtn" data-mode="ta">👻 タイムアタック</button>
             <button class="optBtn" data-mode="online">🌐 オンライン対戦</button>
+            <button class="optBtn" data-mode="story">📖 ストーリー</button>
           </div>
           <div id="modeDesc" style="font-size:12px;color:#cfd8dc;">好きなコースでNPC7台と1レース</div>
           <h3>🗺️ コース</h3>
@@ -641,6 +662,13 @@
           <button class="closeBtn" id="tuneResetBtn" style="background:#37474f;color:#fff;">↩ 振り分けを全部リセット（pt返却）</button>
         </div>
         <div class="fnCard">
+          <h3>🧩 カーパーツ（ストーリー報酬）</h3>
+          <p style="font-size:12px;color:#b0bec5;">ストーリーモードでゲットしたエンジン・サスペンション等をカテゴリごとに装備。チューンpt振り分けと合算で効きます。</p>
+          <div id="partRows"></div>
+          <h3 style="margin-top:16px;">📚 パーツ図鑑</h3>
+          <div id="partCollection"></div>
+        </div>
+        <div class="fnCard">
           <h3>🛒 ショップ（見た目パーツ）</h3>
           <div id="shopRows"></div>
         </div>
@@ -651,6 +679,14 @@
           <div id="garagePlateName">スポーツ</div>
           <div id="garagePlateDesc"></div></div>
       </div>
+      </div>
+    </section>
+    <!-- ストーリー -->
+    <section id="tab-story" class="tabPage hidden">
+      <div class="pageInner" style="max-width:1180px;">
+        <div class="pageTitle">📖 ストーリーモード<small>ベル＆タピと転戦する全6章・48ステージの長編。クリアで車パーツをゲット！</small></div>
+        <div class="fnCard" id="storyDetail"></div>
+        <div id="storyChapters"></div>
       </div>
     </section>
     <!-- バトルパス -->
@@ -712,6 +748,15 @@
         </div>
       </div>
     </section>
+  </div>
+</div>
+
+<div id="storyDlg" class="modal hidden">
+  <div class="modalBox" id="storyDlgBox">
+    <h2 id="storyDlgTitle">📖 ストーリー</h2>
+    <div id="storyDlgWho"></div><div id="storyDlgText"></div>
+    <button class="closeBtn" id="storyDlgNext">▶ つぎへ</button>
+    <button class="closeBtn" id="storyDlgSkip" style="background:#37474f;color:#fff;">⏩ スキップしてレース開始</button>
   </div>
 </div>
 
@@ -972,6 +1017,7 @@
       <b>♾️8の字サーキット</b>: 橋で立体交差する8の字レイアウト。S字連続・ヘアピン・スプーン風複合コーナーと長いホームストレート。橋の上から下のコースが見える！<br><br>
       <b>🚗車種13種</b>: 軽自動車からF1風フォーミュラ、バス、ベル＆タピのねこカーまで。重さ・ブースト・アイテム運も車ごとに違う。NPCもいろんな車に乗ってくる。<br>
       <b>🔧チューン</b>: レース結果でチューンptとコインGET。ガレージでエンジン/加速/タイヤ/ブーストタンク/アーマー/アイテム運に振り分けて強化しよう（リセットでpt返却）。<br>
+      <b>📖ストーリー</b>: 全6章・48ステージの長編。ベル＆タピと転戦し、ステージクリアでエンジンやサスペンション等の車パーツをゲットしてガレージで装備しよう。第7章はCOMING SOON…！<br>
       <b>🏆グランプリ</b>: サーキット→森林→雪山→8の字サーキットの4戦合計ポイントで総合優勝を競う。<br>
       <b>👻タイムアタック</b>: NPCなしでベストラップに挑戦。自分のベストラップのゴースト車と競える。<br>
       <b>🌦️天候</b>: 雨は滑って水しぶき、霧は視界が悪い。雪山は吹雪。<br>
@@ -1012,6 +1058,7 @@
     </table>
     <div id="resultReward"></div>
     <button class="closeBtn hidden" id="nextGpBtn" style="background:linear-gradient(180deg,#69f0ae,#00c853);color:#063;">▶ 次のレースへ</button>
+    <button class="closeBtn hidden" id="nextStoryBtn" style="background:linear-gradient(180deg,#69f0ae,#00c853);color:#063;">📖 次のステージへ</button>
     <button class="closeBtn" id="againBtn">🔁 もう一度レース</button>
     <button class="closeBtn" id="resultHomeBtn" style="background:#37474f;color:#fff;">🏠 ホームへ</button>
   </div>
@@ -1133,7 +1180,7 @@ var DIFFS = {
   oni:    { label:'💀 鬼',       top:1.09,  corner:1.17, accel:1.26, mistakeSec:120,item:1.55, rubber:0.4,  reward:2.0,
             desc:'チューン済みでも苦戦する鬼NPC。報酬×2！' }
 };
-function diffDef(){ return DIFFS[settings.difficulty]||DIFFS.normal; }
+function diffDef(){ if(typeof race!=='undefined' && race.mode==='story' && typeof story!=='undefined' && story.current) return DIFFS[story.current.diff]||DIFFS.normal; return DIFFS[settings.difficulty]||DIFFS.normal; }
 function saveSettings(){
   var o={}; for(var k in settings)o[k]=settings[k]; o.god=god;
   // ホームの選択状態も一緒に保存（再読み込みで戻らないように）
@@ -1443,6 +1490,7 @@ function defaultProfile(){
     ownedColors:[], ownedParts:[], unlockedCars:['sport'],
     part:{ spoiler:'normal', tire:'normal', neon:null },
     achievements:{}, xp:0, bpClaimed:[],
+    story:{ cleared:{}, chapterBonus:{} }, carParts:{ owned:{}, equipped:{} },
     profileUi:{ name:'', icon:'racer', banner:'sunset', title:'rookie' },
     stats:{ races:0, wins:0, driftTime:0, coinsCollected:0, gpWins:0, bombHits:0,
       podiums:0, winsByCourse:{}, winsByCar:{}, finishedCars:{},
@@ -1479,6 +1527,7 @@ if(savedProfile){
     profile.achievements={};
 }
 migrateProfileExtras(!!savedProfile, !!(savedProfile && savedProfile.xp===undefined));
+ensureStoryParts();
 ensureAchStats();
 function saveProfile(){ return saveSlot('race_gp_profile', profile); }
 /* 全データをまとめて保存（定期・ページ離脱・レース終了時） */
@@ -1493,12 +1542,309 @@ function saveAll(){
   updateSaveStatusUI();
 }
 function tuneLv(id){ return (profile.tune && profile.tune[id])||0; }
+
+/* ================= ストーリーモード & カーパーツ =================
+   章データは配列 STORY_CHAPTERS で持つ。将来の章追加は、comingSoon の章に
+   stages を入れて comingSoon を外すか、新しい章オブジェクトを配列に足すだけ。 */
+var PART_CATS=[
+ {id:'engine',icon:'🔥',name:'エンジン',names:['ストリートエンジン','スポーツエンジン','ハイチューンエンジン','レーシングエンジン','幻のV型エンジン'],vals:[.01,.02,.035,.05,.07],desc:function(v){return '最高速 +'+(v*100).toFixed(1)+'%';}},
+ {id:'turbo',icon:'🌀',name:'ターボ',names:['小型ターボ','スポーツターボ','ビッグターボ','ツインターボ','星屑ターボ'],vals:[.015,.03,.045,.065,.09],desc:function(v){return '加速 +'+(v*100).toFixed(1)+'%';}},
+ {id:'suspension',icon:'🛠️',name:'サスペンション',names:['ストリートサス','スポーツサス','調整式サス','レーシングサス','ねこ足サス'],vals:[.01,.02,.03,.045,.06],desc:function(v){return 'グリップ +'+(v*100).toFixed(1)+'%';}},
+ {id:'tire',icon:'🛞',name:'タイヤ',names:['グリップタイヤ','スポーツタイヤ','ハイグリップタイヤ','スリックタイヤ','虹色タイヤ'],vals:[.01,.018,.028,.04,.055],desc:function(v){return 'グリップ +'+(v*100).toFixed(1)+'%';}},
+ {id:'brake',icon:'🛑',name:'ブレーキ',names:['強化ブレーキ','スポーツブレーキ','大径ブレーキ','カーボンブレーキ','絶対止まるブレーキ'],vals:[.03,.06,.09,.13,.18],desc:function(v){return 'ブレーキ +'+Math.round(v*100)+'%';}},
+ {id:'gearbox',icon:'⚙️',name:'ギアボックス',names:['クロスギア','スポーツギア','レーシングギア','シーケンシャルギア','光速ギア'],vals:[.01,.02,.03,.04,.055],desc:function(v){return '加速 +'+(v*100).toFixed(1)+'%・最高速 +'+(v*55).toFixed(1)+'%';}},
+ {id:'aero',icon:'🪽',name:'エアロ',names:['リップスポイラー','GTウイング','カーボンエアロ','フルエアロ','空を切る翼'],vals:[.005,.01,.018,.026,.035],desc:function(v){return '最高速 +'+(v*100).toFixed(1)+'%・ブースト溜まり +'+Math.round(v*220)+'%';}},
+ {id:'ecu',icon:'💻',name:'ECU',names:['チューンECU','スポーツECU','レーシングECU','AI制御ECU','ベル＆タピECU'],vals:[4,8,12,18,25],desc:function(v){return 'ブースト上限 +'+v;}}
+];
+var PART_RARITY=['','ノーマル','ノーマル','レア','エピック','レジェンド'];
+var PARTS=[];
+PART_CATS.forEach(function(cat){ cat.names.forEach(function(nm,i){
+  PARTS.push({id:cat.id+(i+1),cat:cat.id,tier:i+1,name:nm,val:cat.vals[i],
+    rarity:PART_RARITY[i+1],icon:cat.icon,desc:cat.desc(cat.vals[i])});
+});});
+function partById(id){ for(var i=0;i<PARTS.length;i++) if(PARTS[i].id===id) return PARTS[i]; return null; }
+function ensureStoryParts(){
+  if(!profile.story||typeof profile.story!=='object') profile.story={cleared:{},chapterBonus:{}};
+  if(!profile.story.cleared) profile.story.cleared={};
+  if(!profile.story.chapterBonus) profile.story.chapterBonus={};
+  if(!profile.carParts||typeof profile.carParts!=='object') profile.carParts={owned:{},equipped:{}};
+  if(!profile.carParts.owned) profile.carParts.owned={};
+  if(!profile.carParts.equipped) profile.carParts.equipped={};
+}
+function partBonus(){
+  ensureStoryParts();
+  var b={top:0,accel:0,grip:0,brake:0,boostCap:0,boostGain:0,luck:0};
+  PART_CATS.forEach(function(cat){
+    var p=partById(profile.carParts.equipped[cat.id]);
+    if(!p||!profile.carParts.owned[p.id]) return;
+    if(cat.id==='engine') b.top+=p.val;
+    else if(cat.id==='turbo') b.accel+=p.val;
+    else if(cat.id==='suspension'||cat.id==='tire') b.grip+=p.val;
+    else if(cat.id==='brake') b.brake+=p.val;
+    else if(cat.id==='gearbox'){ b.accel+=p.val; b.top+=p.val*0.55; }
+    else if(cat.id==='aero'){ b.top+=p.val; b.boostGain+=p.val*2.2; }
+    else if(cat.id==='ecu'){ b.boostCap+=p.val; b.luck+=Math.max(0,p.tier-2); }
+  });
+  return b;
+}
+function grantPart(id){
+  ensureStoryParts(); var p=partById(id); if(!p) return '';
+  if(profile.carParts.owned[id]){
+    var coins=[0,100,180,350,700,1200][p.tier];
+    profile.coins+=coins;
+    return '🧩 '+p.icon+' '+p.name+'（'+p.rarity+'）は所持済み → 🪙+'+coins+' に変換！';
+  }
+  profile.carParts.owned[id]=1;
+  var cur=partById(profile.carParts.equipped[p.cat]);
+  var auto=false;
+  if(!cur||p.tier>cur.tier){ profile.carParts.equipped[p.cat]=id; auto=true; }
+  return '🧩 パーツGET！ '+p.icon+' <b>'+p.name+'</b>（'+p.rarity+'／'+p.desc+'）'+(auto?' → 自動で装備した！':' → ガレージで装備できるよ');
+}
+var STORY_CHAPTERS=[
+ {title:'第1章 始まりのサーキット',course:'circuit',desc:'新人レーサー板子と相棒ベル＆タピの初陣。夕焼けのサーキットで、伝説の第一歩を踏み出そう。',
+  intro:[['ベル','にゃーん！（今日からレースデビューだよ！）'],['タピ','にゃっ！（あたちも応援する！）'],['板子','よし、まずはサーキットを制覇だ。ベル、タピ、一緒に行こう！'],['ミオ','新人さん、私が最初の壁よ。簡単には勝たせないから！']],
+  stages:['デビュー戦','夕焼けストレート','ドリフト入門','コイン集め大作戦','アイテム修行','無傷の走り','ミオへの挑戦','サーキット王決定戦']},
+ {title:'第2章 森の試練',course:'forest',desc:'土と砂利、木々の間を駆ける森林ラリー。滑る路面をねこ足サスペンションで乗りこなせ。',
+  intro:[['タク','森は滑るぜ。グリップを信じすぎるなよ'],['ベル','にゃんにゃん！（木にぶつからないでね）'],['板子','ラリーの走り、見せてやる！']],
+  stages:['森への入口','砂利道ダッシュ','木漏れ日ドリフト','川辺のコイン','ジャンプ台注意','泥だらけの決闘','タクの罠','森林ラリー決勝']},
+ {title:'第3章 雪山決戦',course:'snow',desc:'凍った湖と吹雪の雪山。ツルツル路面で冷静さを保てるかが勝負を分ける。',
+  intro:[['サクラ','雪山は心が試される場所よ'],['タピ','にゃ…（さむいけどがんばる）'],['板子','寒さに負けるか！エンジン全開だ！']],
+  stages:['雪の登山口','凍った湖','吹雪ドリフト','雪だるま街道','氷上バトル','ホワイトアウト','サクラの氷壁','雪山決戦']},
+ {title:'第4章 夕焼けの8の字',course:'figure8',desc:'橋で立体交差する8の字サーキット。S字とヘアピンの連続に、テクニックが問われる。',
+  intro:[['ジン','8の字はライン取りが全てだ'],['ベル','にゃー！（橋の上、気持ちいい！）'],['板子','テクニック勝負なら負けない！']],
+  stages:['8の字デビュー','S字の舞踏会','ヘアピン特訓','橋の上のコイン','複合コーナー','夕焼けアタック','ジンのライン','8の字グランプリ']},
+ {title:'第5章 ロング直線の王者',course:'long',desc:'1周3.3kmの大周回と740mのロングストレート。最高速の世界で王者を目指せ。',
+  intro:[['レオ','直線の先に、王者の景色がある'],['タピ','にゃにゃーん！（はやーい！）'],['板子','全開だ！ロングストレートを制する！']],
+  stages:['大周回のはじまり','740m全開','山登りアタック','橋を渡れ','トンネル抜けて','距離標識の先へ','レオとの一騎打ち','ロング直線の王者']},
+ {title:'第6章 最終決戦 夕焼けグランプリ',course:'mixed',desc:'全コースを転戦する最終決戦。仲間とライバル全員が集う夕焼けグランプリで頂点を掴め。',
+  intro:[['ミオ','ここまで来たのね、新人さん'],['タク','いや、もう新人じゃねえな'],['ベル＆タピ','にゃーん！！（いっけー！）'],['板子','みんなで掴んだこの舞台、絶対に勝つ！']],
+  stages:['決戦の幕開け','森の最終試験','雪山リベンジ','8の字の真髄','直線の彼方','全員集合バトル','王座への挑戦','夕焼けグランプリ決勝']},
+ {title:'第7章 ???',comingSoon:true,desc:'新たなコース、新たなライバル、そして新たなパーツ…。物語はまだ終わらない。'}
+];
+var STORY_COURSES={circuit:['circuit'],forest:['forest'],snow:['snow'],figure8:['figure8'],long:['long'],
+  mixed:['circuit','forest','snow','figure8','long','circuit','figure8','long']};
+var STORY_CONDS=[
+ {type:'rank',val:3,label:'3位以内でゴール'}, {type:'drift',val:5,label:'ドリフト累計5秒'},
+ {type:'coins',val:6,label:'コインを6枚集める'}, {type:'hits',val:1,label:'アイテムを1回命中させる'},
+ {type:'rank',val:1,label:'1位でゴール'}, {type:'nodamage',val:0,label:'ノーダメージでゴール'},
+ {type:'boosts',val:3,label:'ドリフトブースト3回'}, {type:'rank',val:1,label:'1位でゴール'}];
+var STORY_STAGES=[];
+(function buildStoryStages(){
+  var partOrder=[];
+  for(var tier=1;tier<=5;tier++)
+    ['engine','suspension','tire','turbo','brake','gearbox','aero','ecu'].forEach(function(c){ partOrder.push(c+tier); });
+  var partIdx=0, gi=0;
+  STORY_CHAPTERS.forEach(function(ch,ci){
+    if(ch.comingSoon) return;
+    ch.stages.forEach(function(name,si){
+      var course=(STORY_COURSES[ch.course]||['circuit'])[si%8]||ch.course;
+      var cond=JSON.parse(JSON.stringify(STORY_CONDS[si]));
+      if(ci===0&&si===0) cond.val=5; // デビュー戦は5位以内でOK（入口を優しく）
+      if(cond.type==='drift') cond.val=4+ci*2;
+      if(cond.type==='coins') cond.val=(course==='long'?10:6)+Math.floor(ci/2);
+      if(cond.type==='hits') cond.val=1+Math.floor(ci/3);
+      if(cond.type==='boosts') cond.val=2+Math.floor(ci/2);
+      cond.label=cond.type==='rank'?cond.val+'位以内でゴール':
+        cond.type==='drift'?'ドリフト累計'+cond.val+'秒':
+        cond.type==='coins'?'コインを'+cond.val+'枚集める':
+        cond.type==='hits'?'アイテムを'+cond.val+'回命中させる':
+        cond.type==='boosts'?'ドリフトブースト'+cond.val+'回':'ノーダメージでゴール';
+      var laps=course==='long'?1:(si===7?3:(si%3===2?3:2));
+      var diff=ci===0?(si<4?'easy':'normal'):ci===1?'normal':ci===2?(si<4?'normal':'hard'):
+        ci===3?'hard':ci===4?(si<5?'hard':'oni'):(si<4?'hard':'oni');
+      var weather=course==='snow'?'snow':['sunny','cloudy','sunny','rain','sunny','fog','cloudy','sunny'][si];
+      if(ci===0&&si<3) weather='sunny';
+      var rewardPart=(gi%6!==5&&partIdx<partOrder.length)?partOrder[partIdx++]:null;
+      STORY_STAGES.push({id:'st'+gi,idx:gi,chapter:ci,stageInChapter:si,name:name,
+        course:course,laps:laps,diff:diff,weather:weather,cond:cond,rewardPart:rewardPart,
+        rewardCoins:200+ci*120+si*30,rewardPt:2+Math.floor(ci/2)});
+      gi++;
+    });
+  });
+})();
+var story={current:null,selected:0,lastResult:null,dlg:null};
+function storyUnlocked(idx){
+  ensureStoryParts();
+  return idx===0||!!profile.story.cleared[STORY_STAGES[idx-1].id];
+}
+function storyProgress(){
+  ensureStoryParts();
+  var cleared=STORY_STAGES.filter(function(s2){return profile.story.cleared[s2.id];}).length;
+  var stars=STORY_STAGES.reduce(function(a,s2){return a+(profile.story.cleared[s2.id]||0);},0);
+  return {cleared:cleared,total:STORY_STAGES.length,stars:stars};
+}
+function storyCondText(st){ return st.cond.label; }
+function storyRewardText(st){
+  if(st.rewardPart){ var p=partById(st.rewardPart);
+    return '🧩 '+p.icon+' '+p.name+'（'+p.rarity+'）'; }
+  return '🪙'+st.rewardCoins+' ＋ 🔧'+st.rewardPt+'pt';
+}
+function renderStory(){
+  ensureStoryParts();
+  var prog=storyProgress();
+  if(story.selected>=STORY_STAGES.length) story.selected=STORY_STAGES.length-1;
+  var sel=STORY_STAGES[story.selected], selCh=STORY_CHAPTERS[sel.chapter];
+  var courseName=(COURSES.filter(function(c){return c.id===sel.course;})[0]||{}).name||sel.course;
+  $('storyDetail').innerHTML='<h3>📖 '+selCh.title+' ／ ステージ'+(sel.stageInChapter+1)+'「'+sel.name+'」</h3>'
+    +'<div style="line-height:1.8;font-size:14px;">進行度: '+prog.cleared+' / '+prog.total+' ステージ　⭐'+prog.stars+' / '+(prog.total*3)+'<br>'
+    +'🗺️ '+courseName+'　🔁 '+sel.laps+'周　🤖 '+DIFFS[sel.diff].label+'　🌦️ '+WEATHER_LABEL[sel.weather]+'<br>'
+    +'🎯 クリア条件: <b>'+storyCondText(sel)+'</b><br>🎁 初回報酬: '+storyRewardText(sel)
+    +(profile.story.cleared[sel.id]?'　<span class="storyStars">'+'★'.repeat(profile.story.cleared[sel.id])+'☆'.repeat(3-profile.story.cleared[sel.id])+'</span> クリア済み':'')
+    +'</div><button class="bigBtn" id="storyStartBtn" style="margin-top:10px;font-size:22px;padding:12px 36px;">▶ このステージに挑戦</button>';
+  $('storyStartBtn').addEventListener('click',function(){ initAudio(); openStoryDialogue(sel); });
+  var wrap=$('storyChapters'); wrap.innerHTML='';
+  STORY_CHAPTERS.forEach(function(ch,ci){
+    var div=document.createElement('div'); div.className='fnCard storyChapter';
+    if(ch.comingSoon){
+      div.innerHTML='<div class="storyComing"><div class="sil">🏎️🐱</div>'
+        +'<div class="storyChTitle">'+ch.title+'</div><div class="cs">COMING SOON</div>'
+        +'<div class="storyChDesc">'+ch.desc+'<br>続編開発中…お楽しみに！</div></div>';
+      wrap.appendChild(div); return;
+    }
+    var html='<div class="storyChTitle">'+ch.title+'</div><div class="storyChDesc">'+ch.desc+'</div><div class="storyGrid">';
+    STORY_STAGES.filter(function(s2){return s2.chapter===ci;}).forEach(function(st){
+      var cleared=profile.story.cleared[st.id]||0, unlocked=storyUnlocked(st.idx);
+      var cn=(COURSES.filter(function(c){return c.id===st.course;})[0]||{}).name||st.course;
+      html+='<button class="storyCard'+(st.idx===story.selected?' selected':'')+(cleared?' cleared':'')+(unlocked?'':' locked')+'" data-story="'+st.idx+'">'
+        +'<div class="stNo">ステージ '+(st.stageInChapter+1)+(unlocked?'':' 🔒')+'</div>'
+        +'<div class="stName">'+st.name+'</div>'
+        +'<div class="storyStars">'+'★'.repeat(cleared)+'☆'.repeat(3-cleared)+'</div>'
+        +'<div class="stMeta">🗺️ '+cn+' '+st.laps+'周<br>🎯 '+storyCondText(st)+'<br>🎁 '+storyRewardText(st)+'</div></button>';
+    });
+    div.innerHTML=html+'</div>'; wrap.appendChild(div);
+  });
+  wrap.querySelectorAll('[data-story]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var idx=parseInt(btn.getAttribute('data-story'),10);
+      if(!storyUnlocked(idx)){ beep(220,0.2,0.2,'square'); return; }
+      story.selected=idx; renderStory(); beep(660,0.08,0.15,'triangle');
+    });
+  });
+}
+function storyDialogueLines(st){
+  var ch=STORY_CHAPTERS[st.chapter], lines=[];
+  if(st.stageInChapter===0) lines=lines.concat(ch.intro);
+  else if(st.stageInChapter===7) lines=[['板子','この章の決勝だ。ベル、タピ、行くぞ！'],['ベル＆タピ','にゃーん！！'],['ライバル','王座は渡さない。かかってこい！']];
+  else lines=[['ベル','にゃん！（がんばって！）'],['板子','条件は「'+storyCondText(st)+'」だね。よし、行こう！']];
+  if(st.idx===STORY_STAGES.length-1)
+    lines=lines.concat([['全員','夕焼けグランプリ決勝、スタート！']]);
+  return lines;
+}
+function openStoryDialogue(st){
+  story.dlg={stage:st,lines:storyDialogueLines(st),i:0};
+  $('storyDlgTitle').textContent='📖 '+STORY_CHAPTERS[st.chapter].title+'「'+st.name+'」';
+  $('storyDlg').classList.remove('hidden'); showStoryDlgLine();
+}
+function showStoryDlgLine(){
+  var d=story.dlg; if(!d) return;
+  var line=d.lines[d.i];
+  $('storyDlgWho').textContent=line[0]; $('storyDlgText').textContent=line[1];
+  $('storyDlgNext').textContent=d.i>=d.lines.length-1?'🏁 レース開始！':'▶ つぎへ';
+}
+function beginStoryRace(st){
+  story.current=st; story.selected=st.idx; race.mode='story';
+  $('storyDlg').classList.add('hidden');
+  activateCourse(st.course); race.totalLaps=st.laps;
+  startRace();
+}
+function storyEval(pc){
+  var st=story.current; if(!st) return null;
+  var c=st.cond, metric=0, clear=false, ratio=0;
+  if(c.type==='rank'){ metric=pc.rank; clear=pc.rank<=c.val; ratio=c.val/Math.max(pc.rank,1); }
+  else if(c.type==='drift'){ metric=raceStats.drift; clear=metric>=c.val; ratio=metric/c.val; }
+  else if(c.type==='coins'){ metric=raceStats.coinCount||0; clear=metric>=c.val; ratio=metric/c.val; }
+  else if(c.type==='hits'){ metric=raceStats.bombHits; clear=metric>=c.val; ratio=metric/c.val; }
+  else if(c.type==='boosts'){ metric=raceStats.driftBoosts||0; clear=metric>=c.val; ratio=metric/c.val; }
+  else if(c.type==='nodamage'){ metric=raceStats.damageTaken||0; clear=metric===0; ratio=clear?1.5:0; }
+  var stars=0;
+  if(clear){ stars=1;
+    if(pc.rank<=2||ratio>=1.4) stars=2;
+    if(pc.rank===1&&((raceStats.damageTaken||0)===0||ratio>=1.8)) stars=3;
+    if(c.type==='rank'&&c.val===1&&pc.rank===1&&stars<2) stars=2;
+  }
+  return {clear:clear,stars:stars,metric:metric,ratio:ratio};
+}
+function processStoryResult(pc){
+  if(race.mode!=='story'||!story.current) return '';
+  ensureStoryParts();
+  var st=story.current, ev=storyEval(pc), lines=[];
+  story.lastResult={stage:st,clear:ev.clear,stars:ev.stars};
+  if(!ev.clear){
+    lines.push('📖 ストーリー「'+st.name+'」条件未達成…（🎯 '+storyCondText(st)+'）もう一度挑戦しよう！');
+    return lines.join('<br>');
+  }
+  var prev=profile.story.cleared[st.id]||0, first=!prev;
+  if(ev.stars>prev) profile.story.cleared[st.id]=ev.stars;
+  lines.push('📖 ストーリークリア！「'+st.name+'」 <span class="storyStars">'+'★'.repeat(ev.stars)+'☆'.repeat(3-ev.stars)+'</span>');
+  if(first){
+    if(st.rewardPart) lines.push(grantPart(st.rewardPart));
+    else { profile.coins+=st.rewardCoins; profile.tunePt+=st.rewardPt;
+      lines.push('🎁 初回報酬 🪙+'+st.rewardCoins+' 🔧+'+st.rewardPt+'pt'); }
+    var chStages=STORY_STAGES.filter(function(s2){return s2.chapter===st.chapter;});
+    var chDone=chStages.every(function(s2){return profile.story.cleared[s2.id];});
+    if(chDone&&!profile.story.chapterBonus[st.chapter]){
+      profile.story.chapterBonus[st.chapter]=1;
+      var bc=500+st.chapter*250, bp2=4+st.chapter;
+      profile.coins+=bc; profile.tunePt+=bp2; profile.xp+=300+st.chapter*100;
+      lines.push('🎉 '+STORY_CHAPTERS[st.chapter].title+' 制覇！ 章クリア報酬 🪙+'+bc+' 🔧+'+bp2+'pt ⭐+'+(300+st.chapter*100));
+    }
+    if(st.idx===STORY_STAGES.length-1){
+      lines.push('🌅 夕焼けグランプリ優勝！ ベル＆タピと掴んだ頂点だ！');
+      lines.push('📖 物語は続く… 第7章「???」COMING SOON — 新たなコースとライバルが待っている。続編をお楽しみに！');
+    } else if(st.stageInChapter===7){
+      lines.push('📖 次の章が解放された！ 物語はまだまだ続く…');
+    }
+  } else if(ev.stars>prev){
+    var sc=100*(ev.stars-prev); profile.coins+=sc;
+    lines.push('⭐ 評価アップ報酬 🪙+'+sc);
+  }
+  return lines.join('<br>');
+}
+function partSourceHint(partId){
+  for(var i=0;i<STORY_STAGES.length;i++)
+    if(STORY_STAGES[i].rewardPart===partId)
+      return '第'+(STORY_STAGES[i].chapter+1)+'章 ステージ'+(STORY_STAGES[i].stageInChapter+1);
+  return 'ストーリー報酬';
+}
+function renderParts(){
+  ensureStoryParts();
+  var rows=$('partRows'); if(!rows) return;
+  rows.innerHTML='';
+  PART_CATS.forEach(function(cat){
+    var owned=PARTS.filter(function(p2){return p2.cat===cat.id&&profile.carParts.owned[p2.id];});
+    var row=document.createElement('div'); row.className='partRow';
+    var opts='<option value="">なし</option>'+owned.map(function(p2){
+      return '<option value="'+p2.id+'"'+(profile.carParts.equipped[cat.id]===p2.id?' selected':'')+'>'
+        +p2.name+'（'+p2.rarity+'／'+p2.desc+'）</option>'; }).join('');
+    row.innerHTML='<div class="pCat">'+cat.icon+' '+cat.name+'</div>'
+      +'<select data-part-cat="'+cat.id+'"'+(owned.length?'':' disabled')+'>'+opts+'</select>'
+      +'<div style="font-size:11px;color:#b0bec5;width:52px;">'+owned.length+' / 5</div>';
+    rows.appendChild(row);
+  });
+  rows.querySelectorAll('[data-part-cat]').forEach(function(sel){
+    sel.addEventListener('change',function(){
+      var cat=sel.getAttribute('data-part-cat');
+      if(sel.value) profile.carParts.equipped[cat]=sel.value;
+      else delete profile.carParts.equipped[cat];
+      saveProfile(); renderGarage(); beep(880,0.1,0.18,'triangle');
+    });
+  });
+  var ownedCount=PARTS.filter(function(p2){return profile.carParts.owned[p2.id];}).length;
+  $('partCollection').innerHTML='<div style="font-weight:900;color:#ffe082;">🧩 '+ownedCount+' / '+PARTS.length+' 種類所持</div>'
+    +'<div class="partGrid">'+PARTS.map(function(p2){
+      var has=!!profile.carParts.owned[p2.id];
+      var eq=profile.carParts.equipped[p2.cat]===p2.id;
+      return '<div class="partCard'+(has?'':' locked')+'"><div class="pName">'+p2.icon+' '+(has?p2.name:'？？？')+(eq?' ✓装備中':'')+'</div>'
+        +'<span class="rar'+p2.tier+'">'+p2.rarity+'</span> '+(has?p2.desc:'入手: '+partSourceHint(p2.id))+'</div>';
+    }).join('')+'</div>';
+}
+
 function boostCap(car){
-  return 100 + (car && car.isPlayer ? tuneLv('boost')*6 : 0);
+  return 100 + (car && car.isPlayer ? tuneLv('boost')*6 + partBonus().boostCap : 0);
 }
 function addBoost(car, amt){
   var mul=(car.type.boostPow||1);
-  if(car.isPlayer) mul*=1+tuneLv('boost')*0.04;
+  if(car.isPlayer) mul*=(1+tuneLv('boost')*0.04)*(1+partBonus().boostGain);
   car.boost=Math.min(boostCap(car), car.boost+amt*mul);
 }
 /* ---- ドリフトブースト3段階（青→赤→虹色） ----
@@ -5091,7 +5437,7 @@ function stepCar(car, inp, dt){
   var diff=diffDef();
   var topMul = isP ? god.topSpeed : god.npc*diff.top;
   var accMul = isP ? god.accel : (0.92+car.aggr*0.12)*Math.min(god.npc,1.15)*diff.accel;
-  if(isP){ topMul*=1+tuneLv('engine')*0.012; accMul*=1+tuneLv('accel')*0.02; }
+  if(isP){ var pb=partBonus(); topMul*=(1+tuneLv('engine')*0.012)*(1+pb.top); accMul*=(1+tuneLv('accel')*0.02)*(1+pb.accel); }
   var vmax = type.topSpeed * (isP?1:car.skillTop) * topMul;
   if(car.dashTimer>0){ vmax+=17; accMul*=1.7; }
   if(car.invincTimer>0){ vmax+=11; accMul*=1.35; }
@@ -5133,7 +5479,7 @@ function stepCar(car, inp, dt){
     if(car.onIce) surfGrip*=0.42;   // 氷の上は超滑る
   }
   var gripMul = god.grip * type.grip * surfGrip * (car.starTimer>0?1.3:1);
-  if(isP) gripMul*=1+tuneLv('tire')*0.025;
+  if(isP) gripMul*=(1+tuneLv('tire')*0.025)*(1+partBonus().grip);
   var yawMax = 2.25 * type.yaw * Math.min(gripMul,1.6);
   // 低速でもアクセル中はある程度ハンドルが効く（前の車に詰まった時に横へ逃げられるように）
   var effSpeed = Math.abs(speedF) + (inp.throttle>0 ? 3.2 : 0);
@@ -5206,7 +5552,7 @@ function stepCar(car, inp, dt){
     if(speedF<0) acc = type.brake*0.8;
     speedF += Math.max(acc, speedF>vmax? -6:0.6)*inp.throttle*dt;
   } else if(inp.throttle<0){
-    if(speedF>0.6) speedF -= type.brake*dt;
+    if(speedF>0.6) speedF -= type.brake*(isP?1+partBonus().brake:1)*dt;
     else speedF = Math.max(speedF - 11*dt, -13); // バック
   }
   if(car.boosting) speedF += 19*god.boost*dt;
@@ -5670,7 +6016,7 @@ function weightedItem(rank, car, slotIdx){
   else if(rank<=5) table=[['dash',15],['bomb',14],['rocket',13],['oil',10],['barrier',10],['magnet',8],['giant',11],['star',3],['icbm',10],['autorocket',6]];
   else             table=[['thunder',12],['invinc',10],['star',7],['rocket',13],['bomb',11],['giant',10],['dash',13],['icbm',10],['autorocket',14]];
   var luck=0;
-  if(car){ luck=(car.type.luck||0)+(car.isPlayer?tuneLv('luck'):0); }
+  if(car){ luck=(car.type.luck||0)+(car.isPlayer?tuneLv('luck')+partBonus().luck:0); }
   if(luck>0){
     var strong={star:1,thunder:1,invinc:1,giant:1,rocket:1,bomb:1,icbm:1,autorocket:1};
     table=table.map(function(t){
@@ -6946,6 +7292,8 @@ function startRace(){
       +'　'+WEATHER_LABEL[weatherCur], 2600);
   else if(race.mode==='ta')
     showSubMsg('👻 タイムアタック！ '+(ghost.data?'ゴースト（'+fmtTime(ghost.data.time)+'）と勝負！':'まずはベストラップを作ろう！'),2600);
+  else if(race.mode==='story'&&story.current)
+    showSubMsg('📖 '+STORY_CHAPTERS[story.current.chapter].title+'「'+story.current.name+'」🎯 '+storyCondText(story.current),3200);
   else if(race.mode==='online')
     showSubMsg('🌐 オンライン対戦！ '+activeCourse.emoji+' '+activeCourse.name+'　'+WEATHER_LABEL[weatherCur],2600);
   else
@@ -6972,7 +7320,7 @@ function goHome(){
   $('resultScreen').classList.add('hidden');
   $('pauseModal').classList.add('hidden');
   $('homeScreen').classList.remove('hidden');
-  hideCenterMsg(); buildHomeUI(); switchTab('lobby');
+  hideCenterMsg(); buildHomeUI(); switchTab(race.mode==='story'?'story':'lobby');
 }
 function pauseRace(){
   if(race.mode==='online' && typeof NET!=='undefined' && NET.active){
@@ -7092,7 +7440,11 @@ function showResults(){
   $('nextGpBtn').classList.toggle('hidden', !isGpMid);
   $('againBtn').classList.toggle('hidden', isGpMid);
   $('againBtn').textContent=(race.mode==='gp')?'🔁 もう一度グランプリ'
-    :(race.mode==='online'?'🌐 ロビーに戻る':'🔁 もう一度レース');
+    :(race.mode==='online'?'🌐 ロビーに戻る':(race.mode==='story'?'🔁 もう一度挑戦':'🔁 もう一度レース'));
+  var showNextStory=race.mode==='story'&&story.lastResult&&story.lastResult.clear
+    &&story.current&&story.current.idx<STORY_STAGES.length-1;
+  $('nextStoryBtn').classList.toggle('hidden',!showNextStory);
+  $('resultHomeBtn').textContent=race.mode==='story'?'📖 ステージ一覧へ':'🏠 ホームへ';
   $('resultScreen').classList.remove('hidden');
 }
 
@@ -7449,8 +7801,9 @@ function weatherGripMul(){
     (weatherCur==='cloudy'?0.98:(weatherCur==='snow'?0.96:1)));
 }
 function chooseWeather(){
-  if(courseId==='snow'){ weatherCur=(weatherSel==='fog')?'fog':'snow'; }
-  else if(weatherSel!=='random'){ weatherCur=weatherSel; }
+  var wSel=(race.mode==='story'&&typeof story!=='undefined'&&story.current)?story.current.weather:weatherSel;
+  if(courseId==='snow'){ weatherCur=(wSel==='fog')?'fog':'snow'; }
+  else if(wSel!=='random'){ weatherCur=wSel; }
   else {
     var r=Math.random();
     weatherCur=r<0.45?'sunny':(r<0.7?'cloudy':(r<0.9?'rain':'fog'));
@@ -7776,6 +8129,7 @@ function awardRewards(pc, sorted){
   var lvBefore=lvBeforeAll, tierBefore=tierBeforeAll;
   var lvAfter=levelInfo(profile.xp), tierAfter=bpTier(profile.xp);
   race.xpGain=xpGain;
+  var storyLine=processStoryResult(pc);
   saveAll(); updateWalletUI();
   lines.push('🪙 コイン +'+(rewardCoins+raceStats.coins)
     +'（順位報酬 '+rewardCoins+' ＋ コース上 '+raceStats.coins+'）'
@@ -7791,6 +8145,7 @@ function awardRewards(pc, sorted){
   if(tierAfter>tierBefore)
     lines.push('🎁 バトルパス Tier '+tierAfter+' 到達！ ホームのバトルパスタブで報酬を受け取ろう');
   if(gpLine) lines.push(gpLine);
+  if(storyLine) lines.push(storyLine);
   if(achToastQueue.length){
     lines.push('🏅 実績解除: '+achToastQueue.map(function(a){
       return a.icon+' '+a.name; }).join('、'));
@@ -7845,11 +8200,12 @@ function switchTab(tab){
   document.querySelectorAll('#mainNav .navTab').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-tab')===tab);
   });
-  ['lobby','garage','battlepass','profile','settings'].forEach(function(id){
+  ['lobby','garage','battlepass','profile','settings','story'].forEach(function(id){
     $('tab-'+id).classList.toggle('hidden', id!==tab);
   });
   if(tab==='garage'){ renderGarage(); updateGaragePlate(); }
   if(tab==='battlepass') renderBattlePass();
+  if(tab==='story') renderStory();
   if(tab==='profile') renderProfile();
   if(tab==='settings'){
     var mount=$('settingsBoxMount'), box=$('settingsBox');
@@ -8076,7 +8432,8 @@ var MODE_DESC={
   free:'好きなコースでNPC7台と1レース',
   gp:'🏆 サーキット→森林ラリー→雪山→8の字サーキットの4戦合計ポイントで総合優勝を競う（コース選択は自動）',
   ta:'👻 NPCなしでベストラップに挑戦。自分のベストラップのゴースト車と競える',
-  online:'🌐 ルームコードで友達と最大8人対戦！ 車種と色を選んでからロビーへ'
+  online:'🌐 ルームコードで友達と最大8人対戦！ 車種と色を選んでからロビーへ',
+  story:'📖 全6章・48ステージの長編！ ベル＆タピと転戦して車パーツを集めよう（第7章 COMING SOON）'
 };
 function buildHomeUI(){
   buildCourseUI();
@@ -8092,7 +8449,7 @@ function buildHomeUI(){
   $('modeDesc').textContent=MODE_DESC[race.mode];
   $('startBtn').textContent=race.mode==='gp'?'🏆 グランプリ開始'
     :(race.mode==='ta'?'👻 タイムアタック開始'
-    :(race.mode==='online'?'🌐 オンラインロビーへ':'▶ プレイ'));
+    :(race.mode==='online'?'🌐 オンラインロビーへ':(race.mode==='story'?'📖 ストーリーを開く':'▶ プレイ')));
   var wrap=$('carCards'); wrap.innerHTML='';
   var statNames=['最高速','加速','グリップ','ブースト','重さ','アイテム運'];
   CAR_TYPES.forEach(function(t,i){
@@ -8204,14 +8561,15 @@ function renderGarage(){
   });
   // 性能バー（選択中の車＋チューン）
   var t=CAR_TYPES[race.playerType];
-  $('garagePerfTitle').textContent='📊 性能（'+t.emoji+' '+t.name+'＋チューン）';
+  var pb=partBonus();
+  $('garagePerfTitle').textContent='📊 性能（'+t.emoji+' '+t.name+'＋チューン＋パーツ）';
   var perf=[
-    ['最高速', clamp(t.topSpeed*(1+tuneLv('engine')*0.012)/80,0,1),
-      Math.round(t.topSpeed*(1+tuneLv('engine')*0.012)*3.6)+' km/h'],
-    ['加速', clamp(t.accel*(1+tuneLv('accel')*0.02)/23,0,1), ''],
-    ['グリップ', clamp(t.grip*(1+tuneLv('tire')*0.025)/1.7,0,1), ''],
-    ['ブースト', clamp((100+tuneLv('boost')*6)/165,0,1),
-      'ゲージ上限 '+(100+tuneLv('boost')*6)],
+    ['最高速', clamp(t.topSpeed*(1+tuneLv('engine')*0.012)*(1+pb.top)/80,0,1),
+      Math.round(t.topSpeed*(1+tuneLv('engine')*0.012)*(1+pb.top)*3.6)+' km/h'],
+    ['加速', clamp(t.accel*(1+tuneLv('accel')*0.02)*(1+pb.accel)/23,0,1), ''],
+    ['グリップ', clamp(t.grip*(1+tuneLv('tire')*0.025)*(1+pb.grip)/1.7,0,1), ''],
+    ['ブースト', clamp((100+tuneLv('boost')*6+pb.boostCap)/190,0,1),
+      'ゲージ上限 '+(100+tuneLv('boost')*6+pb.boostCap)],
     ['アーマー', clamp(0.35+(t.armor||0)+tuneLv('armor')*0.06,0,1), ''],
     ['アイテム運', clamp(((t.luck||0)+tuneLv('luck'))/14,0,1),
       '運 ' + ((t.luck||0)+tuneLv('luck'))]
@@ -8222,6 +8580,7 @@ function renderGarage(){
       +Math.round(p2[1]*100)+'%"></i></div>'
       +'<span style="width:110px;text-align:left;color:#ffe082;">'+p2[2]+'</span></div>';
   }).join('');
+  renderParts();
   // ショップ
   var shop=$('shopRows'); shop.innerHTML='';
   SHOP_ITEMS.forEach(function(item){
@@ -8356,12 +8715,19 @@ document.querySelectorAll('#modeOpts .optBtn').forEach(function(btn){
     race.mode=btn.getAttribute('data-mode');
     gp.active=false; gp.finished=false;
     setupCars(); buildHomeUI(); beep(660,0.08,0.15,'triangle');
+    if(race.mode==='story') switchTab('story');
   });
 });
 $('weatherSelect').addEventListener('change', function(){
   weatherSel=this.value; chooseWeather();
 });
 function onStartButton(){
+  if(race.mode==='story'){
+    if(race.state==='finished'&&story.current){ beginStoryRace(story.current); return; }
+    $('resultScreen').classList.add('hidden'); $('hud').classList.remove('hidden');
+    $('hud').classList.add('hidden'); $('homeScreen').classList.remove('hidden');
+    race.state='home'; switchTab('story'); return;
+  }
   if(race.mode==='online'){
     if(typeof NET!=='undefined' && NET.active && race.state==='finished'){
       netBackToLobby(); return;
@@ -8381,6 +8747,18 @@ $('nextGpBtn').addEventListener('click', function(){
   gp.round=Math.min(gp.round+1, GP_COURSES.length-1);
   activateCourse(GP_COURSES[gp.round]);
   startRace();
+});
+$('nextStoryBtn').addEventListener('click', function(){
+  if(story.current&&story.current.idx<STORY_STAGES.length-1)
+    openStoryDialogue(STORY_STAGES[story.current.idx+1]);
+});
+$('storyDlgNext').addEventListener('click', function(){
+  initAudio(); var d=story.dlg; if(!d) return;
+  if(d.i>=d.lines.length-1) beginStoryRace(d.stage);
+  else { d.i++; showStoryDlgLine(); beep(760,0.07,0.12,'triangle'); }
+});
+$('storyDlgSkip').addEventListener('click', function(){
+  initAudio(); if(story.dlg) beginStoryRace(story.dlg.stage);
 });
 $('hornBtn').addEventListener('click', function(){ initAudio(); horn(); });
 $('resultHomeBtn').addEventListener('click', goHome);
@@ -8447,6 +8825,7 @@ function importSaveCode(code){
       if(isFinite(bundle.settings.god[g])) god[g]=bundle.settings.god[g];
     savedSettings=bundle.settings;
   }
+  ensureStoryParts();
   if(bundle.best && typeof bundle.best==='object') saveBest(bundle.best);
   if(bundle.ghosts) Object.keys(bundle.ghosts).forEach(function(cid){
     var g=bundle.ghosts[cid];
@@ -9553,7 +9932,7 @@ initCourses();
     activateCourse(ui.courseId);
   if(isFinite(ui.playerType) && CAR_TYPES[ui.playerType]) race.playerType=ui.playerType;
   if(isFinite(ui.playerColor)) race.playerColor=ui.playerColor;
-  if(['free','gp','ta','online'].indexOf(ui.mode)>=0) race.mode=ui.mode;
+  if(['free','gp','ta','online','story'].indexOf(ui.mode)>=0) race.mode=ui.mode;
   if([1,3,5].indexOf(ui.totalLaps)>=0){
     race.totalLaps=ui.totalLaps;
     document.querySelectorAll('#lapOpts .optBtn').forEach(function(b){
@@ -9796,6 +10175,20 @@ window.__RACE__={
   addCoins:function(n){ profile.coins+=n; saveProfile(); updateWalletUI(); buildHomeUI(); },
   buyShop:function(id){ return buyOrEquipShop(id); },
   horn:horn,
+  story:function(){ return { progress:storyProgress(), stages:STORY_STAGES.length,
+      chapters:STORY_CHAPTERS.length, comingSoon:STORY_CHAPTERS.filter(function(c){return c.comingSoon;}).length,
+      current:story.current?story.current.id:null, lastResult:story.lastResult,
+      cleared:profile.story.cleared }; },
+  openStory:function(){ race.mode='story'; buildHomeUI(); switchTab('story'); },
+  startStory:function(idx,skip){ var st=STORY_STAGES[idx]; if(!st) return null;
+    if(skip) beginStoryRace(st); else openStoryDialogue(st); return st.id; },
+  parts:function(){ ensureStoryParts(); return { total:PARTS.length,
+      owned:Object.keys(profile.carParts.owned).length,
+      equipped:profile.carParts.equipped, bonus:partBonus() }; },
+  grantPart:function(id){ var r=grantPart(id); saveProfile(); if(currentTab==='garage') renderGarage(); return r; },
+  equipPart:function(cat,id){ ensureStoryParts();
+    if(id) profile.carParts.equipped[cat]=id; else delete profile.carParts.equipped[cat];
+    saveProfile(); if(currentTab==='garage') renderGarage(); return partBonus(); },
   achievements:function(){
     return { total:ACHIEVEMENTS.length, got:achCount(),
       ids:Object.keys(profile.achievements),
