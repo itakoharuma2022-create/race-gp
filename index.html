@@ -1013,7 +1013,7 @@
     <div class="setRow"><span>画質</span>
       <select id="qualitySelect">
         <option value="low">低</option><option value="mid">中</option><option value="high">高</option>
-        <option value="ultra">ウルトラ</option><option value="god">神</option>
+        <option value="ultra">ウルトラ</option><option value="godOpt">神（最適化）</option><option value="god">神（最上位・ベンチマーク）</option>
       </select></div>
     <div class="setRow"><span>空</span>
       <select id="skySelect">
@@ -1169,7 +1169,10 @@ var QUALITY = {
   mid:  { scale:1.0, shadow:1024, trees:120, label:'中' },
   high: { scale:1.5, shadow:2048, trees:200, label:'高' },
   ultra:{ scale:2.5, shadow:2048, trees:300, label:'ウルトラ' },
-  god:  { scale:4.5, shadow:4096, trees:420, label:'神' }
+  /* 神（最適化）: 解像度倍率・木の本数・車詳細は神と同等。
+     ブルーム半解像度化と影範囲の集中（近距離の影密度はほぼ同等）で軽くする */
+  godOpt:{ scale:4.5, shadow:2048, trees:420, label:'神（最適化）', shadowRange:38, optimized:true },
+  god:  { scale:4.5, shadow:4096, trees:420, label:'神（最上位・ベンチマーク）', shadowRange:70 }
 };
 /* ================= セーブ（メイン＋バックアップ二重保存） =================
    旧仕様は1スロットのみで、読み込みに失敗すると初期データのまま
@@ -2282,7 +2285,7 @@ var roadMats=[];               // 路面マテリアル登録（雨で濡れ反�
 var cloudMatRef=null;
 function gfxEnvMul(){
   if(!settings.reflect) return 0;
-  return { low:0.25, mid:0.6, high:1, ultra:1.15, god:1.3 }[settings.quality] || 1;
+  return { low:0.25, mid:0.6, high:1, ultra:1.15, godOpt:1.3, god:1.3 }[settings.quality] || 1;
 }
 function canvasTexture(w,h,draw,repeat){
   var c=document.createElement('canvas'); c.width=w; c.height=h;
@@ -2567,7 +2570,9 @@ var postUniforms={
   uTime:{ value:0 },
   uBloom:{ value:0.85 },
   uChroma:{ value:0 },
-  uSpeed:{ value:0 }
+  uSpeed:{ value:0 },
+  tBloom:{ value:null },
+  uUseBloomTex:{ value:0 }
 };
 var postMat=new THREE.ShaderMaterial({
   uniforms:postUniforms, depthTest:false, depthWrite:false,
@@ -2575,6 +2580,7 @@ var postMat=new THREE.ShaderMaterial({
   fragmentShader:[
     'uniform sampler2D tDiffuse; uniform vec2 uRes;',
     'uniform float uTime; uniform float uBloom; uniform float uChroma; uniform float uSpeed;',
+    'uniform sampler2D tBloom; uniform float uUseBloomTex;',
     'varying vec2 vUv;',
     'vec3 bright(vec3 c){ float l=max(c.r,max(c.g,c.b)); return c*smoothstep(0.62,1.05,l); }',
     'void main(){',
@@ -2594,7 +2600,9 @@ var postMat=new THREE.ShaderMaterial({
     '    col.r=texture2D(tDiffuse,uv+off).r;',
     '    col.b=texture2D(tDiffuse,uv-off).b;',
     '  }',
-    '  if(uBloom>0.003){',
+    '  if(uBloom>0.003 && uUseBloomTex>0.5){',
+    '    col+=texture2D(tBloom,uv).rgb*uBloom;',
+    '  } else if(uBloom>0.003){',
     '    vec3 glow=vec3(0.0);',
     '    vec2 px=1.0/uRes;',
     '    for(int i=0;i<8;i++){',
@@ -2616,6 +2624,31 @@ var postMat=new THREE.ShaderMaterial({
   ].join('\n')
 });
 postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), postMat));
+/* 神（最適化）用: ブルームだけ半解像度で計算する別パス。
+   光のにじみは低周波成分なので、半解像度でも見た目はほぼ変わらない */
+var bloomRT=null, bloomScene=new THREE.Scene();
+var bloomUniforms={ tDiffuse:{ value:null }, uRes:{ value:new THREE.Vector2(1,1) } };
+var bloomMat=new THREE.ShaderMaterial({
+  uniforms:bloomUniforms, depthTest:false, depthWrite:false,
+  vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
+  fragmentShader:[
+    'uniform sampler2D tDiffuse; uniform vec2 uRes;',
+    'varying vec2 vUv;',
+    'vec3 bright(vec3 c){ float l=max(c.r,max(c.g,c.b)); return c*smoothstep(0.62,1.05,l); }',
+    'void main(){',
+    '  vec3 glow=vec3(0.0); vec2 px=1.0/uRes;',
+    '  for(int i=0;i<8;i++){',
+    '    float a=float(i)*0.7854;',
+    '    vec2 d=vec2(cos(a),sin(a));',
+    '    glow+=bright(texture2D(tDiffuse,vUv+d*px*1.5).rgb)*0.5;',
+    '    glow+=bright(texture2D(tDiffuse,vUv+d*px*4.5).rgb)*0.32;',
+    '    glow+=bright(texture2D(tDiffuse,vUv+d*px*11.0).rgb)*0.2;',
+    '  }',
+    '  gl_FragColor=vec4(glow/8.0,1.0);',
+    '}'
+  ].join('\n')
+});
+bloomScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), bloomMat));
 function resizePost(){
   var size=new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
@@ -2628,19 +2661,41 @@ function resizePost(){
     postUniforms.tDiffuse.value=postRT.texture;
   } else postRT.setSize(size.x,size.y);
   postUniforms.uRes.value.set(size.x,size.y);
+  var bw=Math.max(2,Math.floor(size.x/2)), bh=Math.max(2,Math.floor(size.y/2));
+  if(!bloomRT){
+    bloomRT=new THREE.WebGLRenderTarget(bw,bh,{
+      minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter,
+      format:THREE.RGBAFormat, depthBuffer:false });
+    postUniforms.tBloom.value=bloomRT.texture;
+  } else bloomRT.setSize(bw,bh);
+  bloomUniforms.uRes.value.set(bw,bh);
 }
 /* 自動画質調整の状態（重い時に解像度→ブルームの順で一段ずつ落とす） */
 var dynScale=1, dynBloomOff=false, dynParticleMul=1;
+function flushParticleUploads(){
+  if(particlePool && particlePool.dirty){
+    particlePool.points.geometry.attributes.position.needsUpdate=true;
+    particlePool.points.geometry.attributes.color.needsUpdate=true;
+    particlePool.dirty=false;
+  }
+}
 function renderFrame(speedFactor, boostFactor){
+  flushParticleUploads();
   var usePost=settings.bloom && !dynBloomOff && settings.quality!=='low';
   if(!usePost){ renderer.render(scene,camera); return; }
   if(!postRT) resizePost();
   postUniforms.uTime.value=elapsed;
-  postUniforms.uBloom.value={ mid:0.5, high:0.8, ultra:0.95, god:1.1 }[settings.quality]||0.8;
+  postUniforms.uBloom.value={ mid:0.5, high:0.8, ultra:0.95, godOpt:1.1, god:1.1 }[settings.quality]||0.8;
   postUniforms.uSpeed.value=speedFactor||0;
   postUniforms.uChroma.value=boostFactor||0;
   renderer.setRenderTarget(postRT);
   renderer.render(scene,camera);
+  if(settings.quality==='godOpt' && bloomRT){
+    bloomUniforms.tDiffuse.value=postRT.texture;
+    renderer.setRenderTarget(bloomRT);
+    renderer.render(bloomScene,postCam);
+    postUniforms.uUseBloomTex.value=1;
+  } else postUniforms.uUseBloomTex.value=0;
   renderer.setRenderTarget(null);
   renderer.render(postScene,postCam);
 }
@@ -2688,6 +2743,12 @@ function applyQuality(){
   camera.aspect = window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
   sun.castShadow = settings.shadows;
+  var shRange=q.shadowRange||70;
+  if(sun.shadow.camera.right!==shRange){
+    sun.shadow.camera.left=-shRange; sun.shadow.camera.right=shRange;
+    sun.shadow.camera.top=shRange; sun.shadow.camera.bottom=-shRange;
+    sun.shadow.camera.updateProjectionMatrix();
+  }
   if(sun.shadow.mapSize.x !== q.shadow){
     sun.shadow.mapSize.set(q.shadow, q.shadow);
     if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
@@ -4089,7 +4150,7 @@ function buildCarMesh(type, colorHex, opts){
   var car=new THREE.Group();
   var envMul=gfxEnvMul();
   var detail=opts.detail!=null?opts.detail:
-    (settings.quality==='low'?1:((settings.quality==='ultra'||settings.quality==='god')?3:2));
+    (settings.quality==='low'?1:((settings.quality==='ultra'||settings.quality==='god'||settings.quality==='godOpt')?3:2));
   var shape=type.shape||'sport';
   var L=type.len, W=type.bodyW, WR=type.wheelR||0.37;
   /* 車種ごとの実寸感（全高・車高・ホイールベース比） */
@@ -4901,7 +4962,16 @@ function buildCarMesh(type, colorHex, opts){
     if(wp[1]>0) steerGroups.push(grp);
   });
   car.rotation.order='YXZ';
-  return { group:car, wheels:wheels, steerGroups:steerGroups, driftGlowMats:driftGlowMats,
+  /* 遠距離LOD用: 小さい部品に印を付ける（神（最適化）で遠方の車だけ間引く） */
+  var lodParts=[];
+  car.traverse(function(o){
+    if(o.isMesh && o.geometry){
+      if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      var bs=o.geometry.boundingSphere;
+      if(bs && bs.radius<0.3){ o.userData.lodSmall=true; lodParts.push(o); }
+    }
+  });
+  return { group:car, lodParts:lodParts, wheels:wheels, steerGroups:steerGroups, driftGlowMats:driftGlowMats,
            brakeMat:brakeMat, brakeGlowMat:brakeGlowMat, flame:flame, flame2:flame2,
            flameMat:flameMat, bodyMat:bodyMat };
 }
@@ -6582,11 +6652,10 @@ function spawnParticles(x,y,z,count,speed,colors,up,lifeMul){
     pp.col[i*3]=c[0]; pp.col[i*3+1]=c[1]; pp.col[i*3+2]=c[2];
     pp.life[i]=(0.7+Math.random()*1.1)*(lifeMul||1);
   }
-  pp.points.geometry.attributes.position.needsUpdate=true;
-  pp.points.geometry.attributes.color.needsUpdate=true;
+  pp.dirty=true;   // GPUアップロードは描画直前に1回へ集約（見た目は同一）
 }
 function qualityParticleMul(){
-  return ({ low:0.35, mid:0.6, high:1, ultra:1.4, god:1.8 }[settings.quality] || 1)
+  return ({ low:0.35, mid:0.6, high:1, ultra:1.4, godOpt:1.8, god:1.8 }[settings.quality] || 1)
     * (dynParticleMul||1);
 }
 /* ---- キノコ雲用スモーク（専用プール） ---- */
@@ -7957,6 +8026,17 @@ function updateCamera(dt, t){
 /* ================= 車メッシュ更新 ================= */
 function syncCarMesh(car, dt){
   var g=car.mesh.group;
+  if(car.mesh.lodParts && car.mesh.lodParts.length){
+    var dxL=car.pos.x-camera.position.x, dzL=car.pos.z-camera.position.z;
+    var farLod=settings.quality==='godOpt' && (dxL*dxL+dzL*dzL)>130*130;
+    if(car.mesh._lodFar!==farLod){
+      car.mesh._lodFar=farLod;
+      car.mesh.lodParts.forEach(function(o){
+        if(farLod){ o.userData.lodWasVisible=o.visible; o.visible=false; }
+        else if(o.userData.lodWasVisible!==undefined) o.visible=o.userData.lodWasVisible;
+      });
+    }
+  }
   var targetScale=car.giantTimer>0?1.65:(car.shrinkTimer>0?0.55:1);
   car.scaleCur=lerp(car.scaleCur||1, targetScale, 1-Math.exp(-dt*6));
   g.scale.setScalar(car.scaleCur);
@@ -10978,6 +11058,9 @@ window.__RACE__={
       course:courseId, mode:race.mode, weather:weatherCur,
       gfx:{ quality:settings.quality, sky:settings.sky, reflect:settings.reflect,
         bloom:settings.bloom, dynScale:dynScale, dynBloomOff:dynBloomOff,
+        drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles,
+        shadowMap:sun.shadow.mapSize.x, shadowRange:sun.shadow.camera.right,
+        bloomHalf:!!(settings.quality==='godOpt'&&bloomRT),
         frameEma:Math.round(frameEma*10)/10,
         bridgeIdx:figure8BridgeIdx, underIdx:figure8UnderIdx,
         speechVisible:!$('speechBubble').classList.contains('hidden') },
