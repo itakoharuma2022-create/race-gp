@@ -132,18 +132,19 @@
   #hudTopCenter { position:absolute; top:10px; left:50%; transform:translateX(-50%); text-align:center; text-shadow:0 2px 5px rgba(0,0,0,.7); }
   #raceTime { font-size:min(6vw,28px); font-weight:900; font-variant-numeric:tabular-nums; }
   #lapTimes { font-size:min(3.6vw,15px); font-weight:700; color:#e3f2fd; font-variant-numeric:tabular-nums; }
-  #standings { position:absolute; top:10px; right:12px; background:rgba(8,14,34,.55); border-radius:10px; padding:8px 12px; font-size:13px; min-width:128px; }
+  :root { --mm:min(300px,52vw,40vh); }
+  /* 順位表示は右上のミニマップの左隣（重ならないようミニマップ幅ぶん左へ） */
+  #standings { position:absolute; top:10px; right:calc(var(--mm) + 38px); background:rgba(8,14,34,.55); border-radius:10px; padding:8px 12px; font-size:13px; min-width:128px; }
   #standings div { display:flex; gap:7px; align-items:center; padding:1.5px 0; font-weight:700; }
   #standings .dot { width:11px; height:11px; border-radius:50%; border:1.5px solid #fff; flex:none; }
   #standings .me { color:#ffd54f; }
   /* ミニマップは爆風・フラッシュ・ICBM警告より前面（z35）に固定し常時読める */
-  /* 順位表示（右上）の対角＝左下。デフォルト300px級に拡大 */
-  #minimapWrap { position:fixed; left:14px; bottom:14px; z-index:35; pointer-events:none;
+  /* 右上に配置。順位表示・HUDボタンはその左隣へ逃がして重ねない。
+     表示はレース中（カウントダウン/走行中）のみ。結果・ロビー・リプレイ・フォトでは非表示 */
+  #minimapWrap { position:fixed; right:12px; top:12px; z-index:35; pointer-events:none; display:none;
     background:rgba(4,10,28,.88); border:3px solid rgba(255,255,255,.8);
     border-radius:16px; padding:8px; box-shadow:0 4px 22px rgba(0,0,0,.65); }
-  #minimap { display:block; width:min(300px,52vw,46vh); height:min(300px,52vw,46vh); }
-  #minimapWrap[data-size="small"] #minimap { width:min(220px,40vw,36vh); height:min(220px,40vw,36vh); }
-  #minimapWrap[data-size="large"] #minimap { width:min(380px,62vw,58vh); height:min(380px,62vw,58vh); }
+  #minimap { display:block; width:var(--mm); height:var(--mm); }
   #hudBottomRight { position:absolute; right:16px; bottom:14px; text-align:right; text-shadow:0 2px 5px rgba(0,0,0,.7); }
   #speedDisplay { font-size:min(13vw,64px); font-weight:900; font-style:italic; line-height:1; font-variant-numeric:tabular-nums; }
   #speedDisplay small { font-size:.3em; color:#ffd54f; }
@@ -164,10 +165,10 @@
   #wrongWay { position:absolute; top:20%; left:50%; transform:translateX(-50%); font-size:min(7vw,34px); font-weight:900; color:#ff5252;
     text-shadow:0 2px 6px #000; animation:blink .5s infinite alternate; }
   @keyframes blink { from{opacity:1} to{opacity:.35} }
-  #hudBtns { position:absolute; top:196px; right:12px; display:flex; flex-direction:column; gap:8px; pointer-events:auto; }
+  #hudBtns { position:absolute; top:196px; right:calc(var(--mm) + 38px); display:flex; flex-direction:column; gap:8px; pointer-events:auto; }
   .hudBtn { width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.5); background:rgba(8,14,34,.6);
     color:#fff; font-size:20px; cursor:pointer; }
-  #fpsCounter { position:absolute; top:10px; right:150px; font-size:12px; font-weight:700; background:rgba(0,0,0,.45);
+  #fpsCounter { position:absolute; top:10px; right:calc(var(--mm) + 198px); font-size:12px; font-weight:700; background:rgba(0,0,0,.45);
     padding:3px 9px; border-radius:8px; color:#a5d6a7; }
   /* ---------- タッチ ---------- */
   #touchControls { position:fixed; inset:0; z-index:15; pointer-events:none; }
@@ -175,8 +176,8 @@
     background:rgba(10,20,50,.45); border:3px solid rgba(255,255,255,.55); color:#fff; font-size:30px; font-weight:900;
     display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; }
   .touchBtn.active { background:rgba(255,213,79,.65); color:#333; }
-  #btnLeft { left:calc(min(300px,52vw,46vh) + 34px); bottom:120px; }
-  #btnRight { left:calc(min(300px,52vw,46vh) + 128px); bottom:120px; }
+  #btnLeft { left:18px; bottom:120px; }
+  #btnRight { left:112px; bottom:120px; }
   #btnGas { right:18px; bottom:196px; width:92px; height:92px; font-size:17px; background:rgba(46,125,50,.5); }
   #btnBrake { right:124px; bottom:176px; font-size:15px; background:rgba(183,28,28,.5); }
   #btnBoost { right:30px; bottom:300px; width:70px; height:70px; font-size:14px; background:rgba(106,27,154,.55); }
@@ -208,9 +209,9 @@
   .itemIcon { font-size:36px; line-height:1.05; min-height:40px; }
   .itemName { font-size:10px; white-space:nowrap; font-weight:900; color:#ffe082; text-shadow:0 1px 3px #000; line-height:1.25; }
   #itemKey { font-size:10px; color:#cfd8dc; font-weight:700; }
-  #btnItem { left:calc(min(300px,52vw,46vh) + 38px); bottom:216px; width:82px; height:82px; font-size:36px;
+  #btnItem { left:18px; bottom:216px; width:82px; height:82px; font-size:36px;
     background:rgba(255,143,0,.55); border-color:#ffd54f; }
-  #btnRocket { left:calc(min(300px,52vw,46vh) + 132px); bottom:216px; width:82px; height:82px; font-size:34px;
+  #btnRocket { left:112px; bottom:216px; width:82px; height:82px; font-size:34px;
     background:rgba(183,28,28,.55); border-color:#ff8a80; }
   #btnRocket.noRocket { opacity:.35; }
   #flashOverlay { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:30; }
@@ -328,16 +329,31 @@
   }
   @media (max-height:500px) { #btnItem,#btnRocket { bottom:196px; } #itemSlot { top:96px; } }
   @media (max-width:600px) {
-    #standings { font-size:11px; min-width:102px; padding:6px 9px; }
-    #hudBtns { top:172px; }
+    #standings { font-size:11px; min-width:102px; padding:6px 9px; right:calc(var(--mm) + 30px); }
+    #hudBtns { top:172px; right:calc(var(--mm) + 30px); }
+    #fpsCounter { right:calc(var(--mm) + 152px); }
     .hudBtn { width:40px; height:40px; font-size:17px; }
     #lapTimes { font-size:12px; }
     .touchBtn { width:68px; height:68px; }
     #btnGas { width:82px; height:82px; }
   }
+  @media (max-height:700px) {
+    /* 右上ミニマップの下に右側タッチボタン群を収める（重なり防止） */
+    #btnGas { bottom:70px; } #btnBrake { bottom:54px; }
+    #btnBoost { bottom:174px; } #btnDrift { bottom:150px; }
+    body:has(#touchControls:not(.hidden)) #hudBottomRight { right:238px; bottom:10px; }
+  }
   @media (max-height:500px) {
-    #btnLeft,#btnRight { bottom:120px; } #btnGas { bottom:126px; } #btnBrake { bottom:106px; }
-    #btnBoost { bottom:228px; } #btnDrift { bottom:196px; }
+    #btnLeft,#btnRight { bottom:104px; } #btnGas { bottom:12px; } #btnBrake { bottom:12px; }
+    #btnBoost { bottom:108px; } #btnDrift { bottom:84px; }
+    /* 縦が短い時はHUDボタンを順位表示の下に横並び（ミニマップ・タッチと干渉しない） */
+    #hudBtns { flex-direction:row; top:202px; }
+  }
+  @media (max-width:600px) and (orientation:portrait) {
+    /* 縦画面は順位表示・HUDボタンをミニマップの下へ（横幅不足の重なり防止） */
+    #standings { top:calc(var(--mm) + 36px); right:12px; }
+    #hudBtns { top:calc(var(--mm) + 196px); right:12px; }
+    #fpsCounter { top:76px; left:12px; right:auto; }
   }
   /* ---------- 結果 ---------- */
   #resultScreen { background:rgba(5,10,30,.55); }
@@ -860,7 +876,7 @@
     <div id="autoLabel">🛸 オートロケット！</div>
     <div id="autoBarOuter"><div id="autoBar"></div></div>
   </div>
-  <div id="minimapWrap" data-size="normal"><canvas id="minimap" width="560" height="560"></canvas></div>
+  <div id="minimapWrap" data-size="normal" style="display:none"><canvas id="minimap" width="560" height="560"></canvas></div>
   <div id="hudBottomRight">
     <div id="speedDisplay">0<small> km/h</small></div>
     <div id="boostWrap"><div id="boostBar"></div></div>
@@ -5344,7 +5360,8 @@ var lockHud={ active:false, state:'off', target:null, progress:0, locked:false,
 function updateDuckFactor(){
   var want=1;
   if(settings.sound){
-    if(icbmWarnActive) want=0.12;   // 警報中はBGMをほぼ消す
+    if(typeof icbmSilenceT!=='undefined' && icbmSilenceT>0) want=0.03; // 着弾直前の一瞬の静寂
+    else if(icbmWarnActive) want=0.12;   // 警報中はBGMをほぼ消す
     else if(lockHud.state==='locking'||lockHud.state==='locked') want=0.42;
     else if(lockHud.active) want=0.68;
   }
@@ -5686,7 +5703,8 @@ function updateEngineSound(speedRatio, throttle, active){
   audio.engineOsc2.frequency.setTargetAtTime(freq*0.5+2, t, 0.03);
   audio.engineFilter.frequency.setTargetAtTime(500+rpm*2200, t, 0.05);
   // 警告音/ロックオン音が埋もれないようエンジンも少し下げる
-  var engDuck=icbmWarnActive?0.22:((lockHud.active&&lockHud.state!=='searching')?0.62:(lockHud.active?0.8:1));
+  var engDuck=(typeof icbmSilenceT!=='undefined'&&icbmSilenceT>0)?0.05
+    :(icbmWarnActive?0.22:((lockHud.active&&lockHud.state!=='searching')?0.62:(lockHud.active?0.8:1)));
   audio.engineGain.gain.setTargetAtTime((0.05+Math.abs(throttle)*0.045)*engDuck, t, 0.06);
 }
 
@@ -6818,16 +6836,17 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
       blending:THREE.AdditiveBlending, depthWrite:false })));
   core.position.copy(fire.position);
   // キノコ雲の柱（ステム）と傘（キャップ）
+  var icbmSunset=!!(opts && opts.kind==='icbm' && settings.sky==='sunset');
   var stem=addMesh(new THREE.Mesh(EG.stem,
-    new THREE.MeshBasicMaterial({ color:0x54402e, transparent:true, opacity:0,
+    new THREE.MeshBasicMaterial({ color:icbmSunset?0x6e4a33:0x54402e, transparent:true, opacity:0,
       side:THREE.DoubleSide, depthWrite:false })));
   stem.position.set(x,y,z);
   var cap=addMesh(new THREE.Mesh(EG.cap,
-    new THREE.MeshBasicMaterial({ color:0x4e3b2a, transparent:true, opacity:0,
+    new THREE.MeshBasicMaterial({ color:icbmSunset?0x8a5a3c:0x4e3b2a, transparent:true, opacity:0,
       depthWrite:false })));
   cap.position.set(x,y+Rvis*0.8,z);
   var capTop=addMesh(new THREE.Mesh(EG.capTop,
-    new THREE.MeshBasicMaterial({ color:0x6b543e, transparent:true, opacity:0,
+    new THREE.MeshBasicMaterial({ color:icbmSunset?0xc98d5a:0x6b543e, transparent:true, opacity:0,
       depthWrite:false })));
   capTop.position.copy(cap.position);
   // 衝撃波リング3重（地面をコース全体へ）
@@ -6860,7 +6879,7 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
   embers.scale.set(Rvis*0.34,Rvis*0.34,1);
   effects.push({ kind:'crater', t:0, dur:12, meshes:[crater,embers],
     crater:crater, embers:embers });
-  effects.push({ kind:'explosion', t:0, dur:7, R:R, Rvis:Rvis, fxScale:fxScale,
+  effects.push({ kind:'explosion', t:0, dur:7, R:R, Rvis:Rvis, fxScale:fxScale, sunset:icbmSunset,
     qmul:qmul, fire:fire, fire2:fire2, core:core, stem:stem, cap:cap,
     capTop:capTop, ring:ring, ring2:ring2, ring3:ring3, light:light,
     meshes:meshes.filter(function(m){ return m!==crater && m!==embers; }),
@@ -6870,7 +6889,8 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
     30+fxScale*7,
     [[1,1,1],[1,0.85,0.3],[1,0.55,0.1],[1,0.32,0.03],[0.85,0.15,0.02]], 1.7, 1.9);
   // キノコ雲スモーク初期バースト（柱＋傘）
-  var smokeCols=[0x453324,0x5a4632,0x6e5942,0x38291c,0x7d6a54];
+  var smokeCols=icbmSunset?[0x7a4a30,0x96603c,0xb57a4e,0x5d3a28,0xc98d5a]
+    :[0x453324,0x5a4632,0x6e5942,0x38291c,0x7d6a54];
   var nSmoke=Math.floor(46*qmul)+10;
   for(var s2=0;s2<nSmoke;s2++){
     var ang=Math.random()*Math.PI*2, rr=Math.random()*Rvis*0.42;
@@ -6949,6 +6969,11 @@ function explodeAt(x,y,z,owner,scaleMul,opts){
   return R;
 }
 function updateEffects(dt){
+  // ICBM着弾直前の静寂タイマー（切れたらダッキングを戻す）
+  if(icbmSilenceT>0){
+    icbmSilenceT-=dt;
+    if(icbmSilenceT<=0){ icbmSilenceT=0; updateDuckFactor(); }
+  }
   // 閃光オーバーレイ減衰
   if(flashLevel>0){
     flashLevel=Math.max(0,flashLevel-dt*1.35);   // 白い閃光がしばらく残る
@@ -7050,7 +7075,8 @@ function updateEffects(dt){
       // 柱と傘へスモークを供給し続ける＋爆心地の残り火
       if(t<3.6){
         ef.spawnAcc+=dt*(85*ef.qmul+14);
-        var smokeCols2=[0x453324,0x5a4632,0x6e5942,0x38291c,0x7d6a54];
+        var smokeCols2=ef.sunset?[0x7a4a30,0x96603c,0xb57a4e,0x5d3a28,0xc98d5a]
+          :[0x453324,0x5a4632,0x6e5942,0x38291c,0x7d6a54];
         while(ef.spawnAcc>=1){
           ef.spawnAcc-=1;
           var a3=Math.random()*Math.PI*2;
@@ -7103,9 +7129,199 @@ function updateEffects(dt){
         ef.vy*=-0.42; ef.vx*=0.65; ef.vz*=0.65; ef.rx*=0.5; ef.rz*=0.5;
       }
       if(ef.t>=ef.dur){ disposeEffectMeshes(ef.meshes||[ef.mesh]); effects.splice(e,1); }
+    } else if(ef.kind==='icbmRing'){
+      // 発射時の煙リングが地面を這って広がる
+      var rk=ef.t/ef.dur, rr4=2+rk*rk*26;
+      ef.mesh.scale.set(rr4,rr4,1);
+      ef.mesh.material.opacity=0.55*(1-rk)*(1-rk);
+      if(ef.t>=ef.dur){ disposeEffectMeshes(ef.meshes||[ef.mesh]); effects.splice(e,1); }
     } else if(ef.kind==='lightning'){
       ef.mesh.material.opacity=Math.max(0,1-ef.t/ef.dur);
       if(ef.t>=ef.dur){ disposeEffectMeshes(ef.meshes||[ef.mesh]); effects.splice(e,1); }
+    }
+  }
+}
+
+/* ================= ICBM演出（デモ映像の方向性。威力・命中仕様は不変） =================
+   発射: 地面を這う煙リング＋画面の震え＋逆噴射の炎の光
+   上昇: 白い飛行機雲が空に残る
+   再突入: 弾頭が赤熱して光の尾を引き、標的に光の筋と影が落ちる
+   着弾: 直前の一瞬の静寂（BGM/エンジンを絞る）→閃光→衝撃波、夕焼け色のキノコ雲
+   粒子は既存プール（mushPool/smokePool/particlePool）を画質倍率で間引いて使う。
+   オンラインは既存のアイテム使用イベント再現で相手側にも同じ演出が出る。 */
+var icbmFxStats={ launches:0, launchRings:0, contrail:0, reentryTrail:0,
+  silences:0, impacts:0 };
+var icbmSilenceT=0;
+/* 逆噴射/再突入の光。常駐プール（追加/削除によるシェーダー再コンパイル回避） */
+var icbmLight=new THREE.PointLight(0xffa040,0,95,1.6);
+icbmLight.position.set(0,-120,0); scene.add(icbmLight);
+var icbmLightOwner=null;
+var icbmFxGeo=null;
+function icbmGeos(){
+  if(icbmFxGeo) return icbmFxGeo;
+  icbmFxGeo={
+    ring:new THREE.RingGeometry(0.82,1,56),
+    beam:new THREE.CylinderGeometry(0.16,0.85,1,10,1,true),
+    shadow:new THREE.CircleGeometry(1,32),
+    glow:new THREE.SphereGeometry(1,18,12),
+    trail:new THREE.ConeGeometry(1.05,10,14,1,true)
+  };
+  return icbmFxGeo;
+}
+function icbmLaunchFx(car){
+  icbmFxStats.launches++;
+  var qmul=qualityParticleMul();
+  var x=car.pos.x, y=car.pos.y, z=car.pos.z;
+  // 地面を這う煙リング（メッシュ）＋放射状に広がる煙
+  var ring=new THREE.Mesh(icbmGeos().ring,
+    new THREE.MeshBasicMaterial({ color:settings.sky==='sunset'?0xe8c9a8:0xf5f5f5,
+      transparent:true, opacity:0.55, side:THREE.DoubleSide, depthWrite:false }));
+  ring.rotation.x=-Math.PI/2; ring.position.set(x,y+0.4,z); ring.scale.set(2,2,1);
+  scene.add(ring);
+  effects.push({ kind:'icbmRing', mesh:ring, meshes:[ring], t:0, dur:1.25 });
+  icbmFxStats.launchRings++;
+  var nSmoke=Math.max(8,Math.min(42,Math.round(24*qmul)));
+  var cols=settings.sky==='sunset'?[0xd8b894,0xc7a37c,0xe8d3b8,0xb08c68]
+    :[0xeceff1,0xcfd8dc,0xffffff,0xb0bec5];
+  for(var i=0;i<nSmoke;i++){
+    var a=(i/nSmoke)*Math.PI*2+Math.random()*0.35;
+    var sp=9+Math.random()*9;
+    spawnMushSmoke(x+Math.cos(a)*1.6, y+0.7+Math.random()*0.8, z+Math.sin(a)*1.6,
+      Math.cos(a)*sp, 0.5+Math.random()*1.1, Math.sin(a)*sp,
+      2.6+Math.random()*2.2, 1.5+Math.random()*1.0, 0.62, cols[i%cols.length]);
+  }
+  spawnParticles(x,y+1.2,z,Math.max(10,Math.round(46*qmul)),13,
+    [[1,0.62,0.16],[1,0.85,0.32],[1,1,1],[0.85,0.72,0.58]],0.55,1.15);
+  // 画面の震え（自分/近くの発射ほど強く）
+  var pc=playerCar();
+  if(pc){
+    var dist=Math.hypot(pc.pos.x-x,pc.pos.z-z);
+    shake=Math.max(shake, clamp(1.15-dist/85,0,1.15));
+  }
+  // 逆噴射の炎が車を照らす
+  icbmLight.color.setHex(0xff9040);
+  icbmLight.position.set(x,y+3,z);
+  icbmLight.intensity=3.4; icbmLight.distance=80;
+}
+function icbmCleanupFx(pr){
+  if(pr.beam) scene.remove(pr.beam);
+  if(pr.shadow) scene.remove(pr.shadow);
+  if(pr.fxMats) pr.fxMats.forEach(function(m){ m.dispose(); });
+  pr.beam=null; pr.shadow=null; pr.fxMats=null;
+  if(icbmLightOwner===pr){ icbmLight.intensity=0; icbmLightOwner=null; }
+}
+function icbmUpdateFx(pr,dt,tNow){
+  var qmul=qualityParticleMul();
+  pr.fxT=(pr.fxT||0)+dt;
+  var sunset=settings.sky==='sunset';
+  if(pr.phase==='up'){
+    // 白い飛行機雲（コントレイル）が空に残る
+    pr.trailAcc=(pr.trailAcc||0)+dt*30*qmul;
+    while(pr.trailAcc>=1){
+      pr.trailAcc-=1;
+      spawnMushSmoke(pr.x+(Math.random()-0.5)*1.1, pr.y-4.2, pr.z+(Math.random()-0.5)*1.1,
+        (Math.random()-0.5)*1.6, -0.5-Math.random()*0.7, (Math.random()-0.5)*1.6,
+        2.3+Math.random()*1.7, 2.3+Math.random()*0.9, 0.52,
+        sunset?0xfff0dc:0xffffff);
+      icbmFxStats.contrail++;
+    }
+    pr.smokeAcc=(pr.smokeAcc||0)+dt*22*qmul;
+    while(pr.smokeAcc>=1){ pr.smokeAcc-=1; spawnSmoke(pr.x,pr.y-3.4,pr.z,true); }
+    pr.sparkAcc=(pr.sparkAcc||0)+dt*55*qmul;
+    if(pr.sparkAcc>=1){
+      var ns=Math.floor(pr.sparkAcc); pr.sparkAcc-=ns;
+      spawnParticles(pr.x,pr.y-3.6,pr.z,ns,4.5,
+        [[1,0.6,0.15],[1,0.85,0.3],[1,1,1]],0.3,0.8);
+    }
+    if(pr.glow){ pr.glow.material.opacity=0.30; pr.glow.scale.set(1.5,2.3,1.5); }
+    if(pr.trail){ pr.trail.material.opacity=0.16; pr.trail.scale.set(0.8,0.75,0.8); }
+    if(icbmLightOwner===pr || !icbmLightOwner){
+      icbmLightOwner=pr;
+      icbmLight.color.setHex(0xff9040);
+      icbmLight.position.set(pr.x,pr.y-2,pr.z);
+      icbmLight.intensity=2.6+Math.sin(tNow*47)*0.7;
+      icbmLight.distance=85;
+    }
+    return;
+  }
+  // ---- 再突入 ----
+  var itgt=pr.target;
+  var gi=nearestIdx({x:pr.x,z:pr.z}, itgt?itgt.idx:pr.owner.idx);
+  var groundY=track.pts[gi].y;
+  var alt=Math.max(0,pr.y-groundY);
+  var heat=clamp(1-alt/78,0,1);           // 地面に近いほど赤熱
+  // 光の尾＋煙の尾
+  pr.trailAcc=(pr.trailAcc||0)+dt*38*qmul;
+  while(pr.trailAcc>=1){
+    pr.trailAcc-=1;
+    spawnMushSmoke(pr.x+(Math.random()-0.5)*0.9, pr.y+3.6, pr.z+(Math.random()-0.5)*0.9,
+      (Math.random()-0.5)*2, 1.2+Math.random(), (Math.random()-0.5)*2,
+      1.7+Math.random()*1.4, 1.05+Math.random()*0.5, 0.42,
+      sunset?0xffc49a:0xffd9b0);
+    icbmFxStats.reentryTrail++;
+  }
+  pr.smokeAcc=(pr.smokeAcc||0)+dt*18*qmul;
+  while(pr.smokeAcc>=1){ pr.smokeAcc-=1; spawnSmoke(pr.x,pr.y+3.4,pr.z,false); }
+  pr.sparkAcc=(pr.sparkAcc||0)+dt*80*qmul;
+  if(pr.sparkAcc>=1){
+    var ns2=Math.floor(pr.sparkAcc); pr.sparkAcc-=ns2;
+    spawnParticles(pr.x,pr.y+2.6,pr.z,ns2,4,
+      [[1,0.55,0.12],[1,0.85,0.35],[1,1,0.9]],0.35,0.7);
+  }
+  // 弾頭の赤熱グロー＋光の尾コーン＋先端マテリアルの発光
+  if(pr.glow){
+    var gs=1.7+heat*2.5+Math.sin(tNow*39)*0.22;
+    pr.glow.scale.set(gs,gs*1.55,gs);
+    pr.glow.material.opacity=0.34+heat*0.58;
+    pr.glow.material.color.setHSL(0.07-heat*0.035,1,0.55+heat*0.24);
+  }
+  if(pr.trail){
+    pr.trail.material.opacity=0.22+heat*0.52;
+    pr.trail.scale.set(0.85+heat*0.65,0.9+heat*0.95,0.85+heat*0.65);
+  }
+  if(pr.tipMat){
+    pr.tipMat.emissive.setHSL(0.05,1,0.18+heat*0.42);
+    pr.tipMat.emissiveIntensity=0.7+heat*2.1;
+  }
+  if(icbmLightOwner===pr || !icbmLightOwner){
+    icbmLightOwner=pr;
+    icbmLight.color.setHex(0xff7a30);
+    icbmLight.position.set(pr.x,pr.y-1,pr.z);
+    icbmLight.intensity=2.0+heat*4.6;
+    icbmLight.distance=95;
+  }
+  // 標的への光の筋＋落ちる影
+  if(itgt && !itgt.finished){
+    if(pr.beam){
+      var ax=pr.x, ay=pr.y-3.2, az=pr.z;
+      var bx=itgt.pos.x, by=itgt.pos.y+0.6, bz=itgt.pos.z;
+      var dx=bx-ax, dy=by-ay, dz=bz-az;
+      var len=Math.hypot(dx,dy,dz)||1;
+      pr.beam.visible=true;
+      pr.beam.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);
+      pr.beam.scale.set(1+heat*1.6,len,1+heat*1.6);
+      pr.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+        new THREE.Vector3(dx/len,dy/len,dz/len));
+      pr.beam.material.opacity=(0.10+heat*0.30)*(0.75+0.25*Math.sin(tNow*23));
+    }
+    if(pr.shadow){
+      pr.shadow.visible=true;
+      pr.shadow.position.set(itgt.pos.x,itgt.pos.y+0.22,itgt.pos.z);
+      var sr=3.2+heat*5.2;
+      pr.shadow.scale.set(sr,sr,1);
+      pr.shadow.material.opacity=0.16+heat*0.34;
+    }
+    // 着弾直前の一瞬の静寂（自分が標的/発射者/近くの時だけ）
+    if(!pr.silenceDone && alt<24){
+      var pc2=playerCar();
+      var near=itgt.isPlayer || pr.owner.isPlayer ||
+        (pc2 && Math.hypot(pc2.pos.x-pr.x,pc2.pos.z-pr.z)<145);
+      if(near){
+        pr.silenceDone=true;
+        icbmSilenceT=Math.max(icbmSilenceT,0.4);
+        icbmFxStats.silences++;
+        updateDuckFactor();
+      }
     }
   }
 }
@@ -7305,8 +7521,9 @@ function useItem(car, slotIdx){
     var iBody=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.65,4.6,12),
       new THREE.MeshStandardMaterial({ color:0xeceff1, metalness:0.35, roughness:0.3 }));
     iMesh.add(iBody);
-    var iTip=new THREE.Mesh(new THREE.ConeGeometry(0.58,1.5,12),
-      new THREE.MeshStandardMaterial({ color:0xc62828 }));
+    var iTipMat=new THREE.MeshStandardMaterial({ color:0xc62828,
+      emissive:0xff3d00, emissiveIntensity:0 });
+    var iTip=new THREE.Mesh(new THREE.ConeGeometry(0.58,1.5,12), iTipMat);
     iTip.position.y=3.0; iMesh.add(iTip);
     var iBand=new THREE.Mesh(new THREE.CylinderGeometry(0.67,0.67,0.7,12),
       new THREE.MeshStandardMaterial({ color:0x37474f }));
@@ -7322,6 +7539,16 @@ function useItem(car, slotIdx){
       new THREE.MeshBasicMaterial({ color:0xff9100, transparent:true, opacity:0.92,
         blending:THREE.AdditiveBlending, depthWrite:false }));
     iFlame.rotation.x=Math.PI; iFlame.position.y=-3.9; iMesh.add(iFlame);
+    // 赤熱グロー（再突入で強くなる）＋光の尾コーン
+    var iGlowMat=new THREE.MeshBasicMaterial({ color:0xff8a30, transparent:true,
+      opacity:0.3, blending:THREE.AdditiveBlending, depthWrite:false });
+    var iGlow=new THREE.Mesh(icbmGeos().glow, iGlowMat);
+    iGlow.position.y=3.1; iGlow.scale.set(1.5,2.3,1.5); iMesh.add(iGlow);
+    var iTrailMat=new THREE.MeshBasicMaterial({ color:0xffa040, transparent:true,
+      opacity:0.16, blending:THREE.AdditiveBlending, depthWrite:false,
+      side:THREE.DoubleSide });
+    var iTrail=new THREE.Mesh(icbmGeos().trail, iTrailMat);
+    iTrail.rotation.x=Math.PI; iTrail.position.y=-8.6; iMesh.add(iTrail);
     iMesh.position.set(car.pos.x, car.pos.y+2.6+(car.airY||0), car.pos.z);
     scene.add(iMesh);
     // 標的の警告マーカー（赤いリング）
@@ -7331,10 +7558,24 @@ function useItem(car, slotIdx){
     marker.rotation.x=-Math.PI/2;
     marker.visible=false;
     scene.add(marker);
+    // 標的への光の筋＋落ちる影（再突入フェーズで表示）
+    var iBeamMat=new THREE.MeshBasicMaterial({ color:0xffb060, transparent:true,
+      opacity:0, blending:THREE.AdditiveBlending, depthWrite:false,
+      side:THREE.DoubleSide });
+    var iBeam=new THREE.Mesh(icbmGeos().beam, iBeamMat);
+    iBeam.visible=false; scene.add(iBeam);
+    var iShadowMat=new THREE.MeshBasicMaterial({ color:0x120806, transparent:true,
+      opacity:0, depthWrite:false });
+    var iShadow=new THREE.Mesh(icbmGeos().shadow, iShadowMat);
+    iShadow.rotation.x=-Math.PI/2; iShadow.visible=false; scene.add(iShadow);
     projectiles.push({ kind:'icbm', mesh:iMesh, flame:iFlame, marker:marker,
+      beam:iBeam, shadow:iShadow, glow:iGlow, trail:iTrail, tipMat:iTipMat,
+      fxMats:[iGlowMat,iTrailMat,iBeamMat,iShadowMat,marker.material],
+      trailAcc:0, smokeAcc:0, sparkAcc:0, fxT:0, silenceDone:false,
       owner:car, target:icbmTarget, phase:'up', warnT:0,
       x:iMesh.position.x, y:iMesh.position.y, z:iMesh.position.z,
       vx:car.vx*0.3, vy:16, vz:car.vz*0.3, t:0, life:12 });
+    icbmLaunchFx(car);
     // 発射音（自分はフル、NPCは距離で減衰）
     var launchVol=1;
     if(!car.isPlayer){
@@ -7424,7 +7665,9 @@ function resetItems(){
   projectiles.forEach(function(pr){
     scene.remove(pr.mesh);
     if(pr.marker) scene.remove(pr.marker);
+    if(pr.kind==='icbm') icbmCleanupFx(pr);
   });
+  icbmSilenceT=0; icbmLight.intensity=0; icbmLightOwner=null;
   traps.forEach(function(tr){ scene.remove(tr.mesh); });
   projectiles=[]; traps=[];
   effects.forEach(function(ef){
@@ -7633,9 +7876,7 @@ function updateItems(dt){
         pr.mesh.position.set(pr.x,pr.y,pr.z);
         pr.mesh.rotation.set(0,0,0);
         pr.flame.scale.set(1,0.9+Math.random()*0.9,1);
-        spawnSmoke(pr.x,pr.y-3.4,pr.z,true);
-        spawnParticles(pr.x,pr.y-3.4,pr.z,3,4,
-          [[1,0.6,0.15],[1,0.85,0.3],[1,1,1]],0.35);
+        icbmUpdateFx(pr,dt,tNow);
         if(pr.t>=1.5){
           // 標的の上空へワープして急降下フェーズへ
           pr.phase='down'; pr.t=0;
@@ -7668,9 +7909,7 @@ function updateItems(dt){
         pr.mesh.rotation.x=Math.PI;   // 弾頭を下へ
         pr.mesh.rotation.z=clamp(-pr.vx*0.012,-0.4,0.4);
         pr.flame.scale.set(1,0.7+Math.random()*0.6,1);
-        spawnSmoke(pr.x,pr.y+3.4,pr.z,false);
-        spawnParticles(pr.x,pr.y+2.5,pr.z,2,3,
-          [[1,0.6,0.15],[1,0.9,0.4]],0.3);
+        icbmUpdateFx(pr,dt,tNow);
         var igi=nearestIdx({x:pr.x,z:pr.z},
           itgt?itgt.idx:pr.owner.idx);
         var iground=track.pts[igi].y;
@@ -7680,10 +7919,12 @@ function updateItems(dt){
         if(pr.y<=iground+1.2 || nearTarget || pr.t>4){
           // 核爆弾級の爆発（爆弾より少し強め、自分は巻き込まれない）
           explodeAt(pr.x,iground,pr.z,pr.owner,1.28,{ ownerImmune:true, kind:'icbm' });
+          icbmFxStats.impacts++;
           if(pr.owner.isPlayer && itgt)
             showSubMsg('☄️ ICBM着弾！ '+itgt.name+'を爆撃！',2000);
           scene.remove(pr.mesh);
           if(pr.marker) scene.remove(pr.marker);
+          icbmCleanupFx(pr);
           projectiles.splice(pi,1);
         }
       }
@@ -7745,6 +7986,7 @@ function startRace(){
   $('homeScreen').classList.add('hidden');
   $('resultScreen').classList.add('hidden');
   $('hud').classList.remove('hidden');
+  updateMinimapVisibility();
   updateTouchVisibility();
   showCenterMsg('READY…','#ffe082');
   snapCamera();
@@ -7780,6 +8022,7 @@ function goHome(){
   gp.active=false; gp.finished=false;
   setupCars();
   resetItems();
+  updateMinimapVisibility();
   $('hud').classList.add('hidden');
   $('touchControls').classList.add('hidden');
   $('resultScreen').classList.add('hidden');
@@ -7792,7 +8035,7 @@ function pauseRace(){
     showSubMsg('🌐 オンライン中はポーズできないよ！',1400); return;
   }
   if(race.state!=='racing' && race.state!=='countdown') return;
-  race.prevState=race.state; race.state='paused';
+  race.prevState=race.state; race.state='paused'; updateMinimapVisibility();
   bgm.ducked=true; applyBgmSettings();
   $('pauseModal').classList.remove('hidden');
 }
@@ -7800,6 +8043,7 @@ function resumeRace(){
   bgm.ducked=false; applyBgmSettings();
   $('pauseModal').classList.add('hidden');
   race.state=race.prevState||'racing';
+  updateMinimapVisibility();
 }
 function updateRanks(){
   var sorted=cars.slice().sort(function(a,b){
@@ -7850,7 +8094,7 @@ function checkLap(car){
   }
 }
 function onPlayerFinish(){
-  race.state='finished'; race.finishTimer=1.6;
+  race.state='finished'; race.finishTimer=1.6; updateMinimapVisibility();
   bgmSetIntensity(0); bgmSetScene('lobby');
   var pc=playerCar();
   showCenterMsg('🏁 FINISH!', '#ffd54f');
@@ -7910,6 +8154,7 @@ function showResults(){
     &&story.current&&story.current.idx<STORY_STAGES.length-1;
   $('nextStoryBtn').classList.toggle('hidden',!showNextStory);
   $('resultHomeBtn').textContent=race.mode==='story'?'📖 ステージ一覧へ':'🏠 ホームへ';
+  updateMinimapVisibility();
   $('resultScreen').classList.remove('hidden');
 }
 
@@ -8143,11 +8388,21 @@ function calcMm(){
   });
   mmBounds={minX:minX,maxX:maxX,minZ:minZ,maxZ:maxZ};
 }
-function drawMinimap(){
+/* ミニマップはレース中（カウントダウン/走行中）だけ表示。
+   結果画面・ロビー・リプレイ・フォト・ポーズでは確実に消す。
+   ループから毎フレーム呼ばれるので、どの遷移経路でも残らない。 */
+var mmVisibleCache=null;
+function updateMinimapVisibility(){
+  var show=(race.state==='countdown'||race.state==='racing');
+  if(show===mmVisibleCache) return show;
+  mmVisibleCache=show;
   var wrap=$('minimapWrap');
   if(wrap.parentNode!==document.body) document.body.appendChild(wrap); // 最前面へ
-  wrap.style.display=(race.state==='home')?'none':'block';
-  if(race.state==='home' || !mmBounds) return;
+  wrap.style.display=show?'block':'none';
+  return show;
+}
+function drawMinimap(){
+  if(!updateMinimapVisibility() || !mmBounds) return;
   var w=mmCanvas.width, h=mmCanvas.height, b=mmBounds, pad=42;
   var bw=Math.max(1,b.maxX-b.minX), bh=Math.max(1,b.maxZ-b.minZ);
   var s=Math.min((w-pad*2)/bw,(h-pad*2)/bh);
@@ -9380,6 +9635,10 @@ function syncSettingsUI(){
   setToggle('touchToggle', settings.touch);
   $('minimapSelect').value=settings.minimapSize||'normal';
   $('minimapWrap').setAttribute('data-size', settings.minimapSize||'normal');
+  document.documentElement.style.setProperty('--mm',
+    settings.minimapSize==='small'?'min(220px,40vw,32vh)'
+    :(settings.minimapSize==='large'?'min(380px,62vw,48vh)'
+    :'min(300px,52vw,40vh)'));
   $('fpsCounter').classList.toggle('hidden', !settings.fpsCounter);
 }
 function setToggle(id,on){
@@ -9547,6 +9806,7 @@ function startDashGo(){
 /* ================= メインループ ================= */
 var lastTime=performance.now(), lastRender=0, fpsCount=0, fpsTimer=0, elapsed=0;
 function simulate(dt){
+  updateMinimapVisibility();
   if(race.state==='replay'){ if(typeof replayStep==='function') replayStep(dt); return; }
   if(race.state==='photo') return;
   if(race.state==='countdown'){
@@ -9716,6 +9976,7 @@ function loop(now){
     fpsCount=0; fpsTimer=0;
   }
   simulate(dt);
+  updateMinimapVisibility();
   updateIcbmWarn();
   updateEffects(dt);
   clouds.forEach(function(cl){ cl.position.x+=dt*1.6; if(cl.position.x>560) cl.position.x=-560; });
@@ -10829,7 +11090,7 @@ function startReplay(){
   if(replay.frames.length<5){ showSubMsg('🎬 リプレイがまだありません',1600); return false; }
   replay.dur=replay.frames[replay.frames.length-1][0];
   replay.t=0; replay.playing=true; replay.active=true; replay.speed=1;
-  race.state='replay';
+  race.state='replay'; updateMinimapVisibility();
   $('resultScreen').classList.add('hidden');
   $('homeScreen').classList.add('hidden');
   $('hud').classList.add('hidden');
@@ -10845,7 +11106,7 @@ function endReplay(toHome){
   replay.active=false; replay.playing=false;
   $('replayBar').classList.add('hidden');
   if(toHome){ goHome(); return; }
-  race.state='finished';
+  race.state='finished'; updateMinimapVisibility();
   $('resultScreen').classList.remove('hidden');
 }
 function replayStep(dt){
@@ -10884,7 +11145,7 @@ function enterPhoto(){
   photo.prevState=race.state;
   photo.fromReplay=(race.state==='replay');
   if(photo.fromReplay) replay.playing=false;
-  photo.active=true; race.state='photo';
+  photo.active=true; race.state='photo'; updateMinimapVisibility();
   $('pauseModal').classList.add('hidden');
   $('replayBar').classList.add('hidden');
   $('photoBar').classList.remove('hidden');
@@ -10897,6 +11158,7 @@ function exitPhoto(){
   photo.active=false;
   $('photoBar').classList.add('hidden');
   race.state=photo.prevState||'paused';
+  updateMinimapVisibility();
   if(photo.fromReplay){ $('replayBar').classList.remove('hidden'); }
   else if(race.state==='paused'){ $('pauseModal').classList.remove('hidden'); }
   photo.fromReplay=false;
@@ -11086,7 +11348,15 @@ window.__RACE__={
           target:p.target?p.target.name:null,
           targetRank:p.target?p.target.rank:null,
           y:Math.round(p.y) }; }),
-        lastExplosion:itemStats.lastExplosion||null },
+        lastExplosion:itemStats.lastExplosion||null,
+        icbmFx:{ launches:icbmFxStats.launches, launchRings:icbmFxStats.launchRings,
+          contrail:icbmFxStats.contrail, reentryTrail:icbmFxStats.reentryTrail,
+          silences:icbmFxStats.silences, impacts:icbmFxStats.impacts,
+          silenceT:Math.round(icbmSilenceT*100)/100,
+          lightIntensity:Math.round(icbmLight.intensity*100)/100 } },
+      minimap:{ visible:$('minimapWrap').style.display!=='none' &&
+          $('minimapWrap').style.display!=='',
+        display:$('minimapWrap').style.display, state:race.state },
       save:{ lastSaveAt:lastSaveAt,
         status:$('saveStatus')?$('saveStatus').textContent:null },
       player: pc?{ rank:pc.rank, lap:pc.lap, speedKmh:Math.round(Math.abs(pc.speedF)*3.6),
