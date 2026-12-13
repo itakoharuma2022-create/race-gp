@@ -1029,7 +1029,7 @@
     <div class="setRow"><span>画質</span>
       <select id="qualitySelect">
         <option value="low">低</option><option value="mid">中</option><option value="high">高</option>
-        <option value="ultra">ウルトラ</option><option value="godOpt">神（最適化）</option><option value="god">神（最上位・ベンチマーク）</option>
+        <option value="ultra">ウルトラ</option><option value="godOpt">神（最適化）</option><option value="god">神（最上位・ベンチマーク）</option><option value="godPlus">神超え（RTX泣かせ）</option>
       </select></div>
     <div class="setRow"><span>空</span>
       <select id="skySelect">
@@ -1188,7 +1188,12 @@ var QUALITY = {
   /* 神（最適化）: 解像度倍率・木の本数・車詳細は神と同等。
      ブルーム半解像度化と影範囲の集中（近距離の影密度はほぼ同等）で軽くする */
   godOpt:{ scale:4.5, shadow:2048, trees:420, label:'神（最適化）', shadowRange:38, optimized:true },
-  god:  { scale:4.5, shadow:4096, trees:420, label:'神（最上位・ベンチマーク）', shadowRange:70 }
+  god:  { scale:4.5, shadow:4096, trees:420, label:'神（最上位・ベンチマーク）', shadowRange:70 },
+  /* 神超え（RTX泣かせ）: 神のさらに上。解像度・影・ポスト解像度・ブルーム
+     タップ数・粒子・反射解像度をすべて神より上に盛ったベンチマーク専用。
+     自動画質調整では下げない（autoQualityStep参照） */
+  godPlus:{ scale:6.0, shadow:8192, trees:900, label:'神超え（RTX泣かせ）', shadowRange:110,
+            postCap:6144*3456, bloomExtra:true, envSize:1024 }
 };
 /* ================= セーブ（メイン＋バックアップ二重保存） =================
    旧仕様は1スロットのみで、読み込みに失敗すると初期データのまま
@@ -2301,7 +2306,7 @@ var roadMats=[];               // 路面マテリアル登録（雨で濡れ反�
 var cloudMatRef=null;
 function gfxEnvMul(){
   if(!settings.reflect) return 0;
-  return { low:0.25, mid:0.6, high:1, ultra:1.15, godOpt:1.3, god:1.3 }[settings.quality] || 1;
+  return { low:0.25, mid:0.6, high:1, ultra:1.15, godOpt:1.3, god:1.3, godPlus:1.6 }[settings.quality] || 1;
 }
 function canvasTexture(w,h,draw,repeat){
   var c=document.createElement('canvas'); c.width=w; c.height=h;
@@ -2475,12 +2480,13 @@ function updateRoadWetness(){
   });
 }
 /* 環境マップ（プロシージャル・キューブテクスチャ） */
-function makeEnvTexture(mode){
+function makeEnvTexture(mode,size){
+  size=size||128;
   var faces=[];
   for(var f=0;f<6;f++){
-    var c=document.createElement('canvas'); c.width=c.height=128;
+    var c=document.createElement('canvas'); c.width=c.height=size;
     var g=c.getContext('2d');
-    var gr=g.createLinearGradient(0,0,0,128);
+    var gr=g.createLinearGradient(0,0,0,size);
     if(mode==='sunset'){
       gr.addColorStop(0,'#35507e'); gr.addColorStop(0.42,'#c96a4a');
       gr.addColorStop(0.58,'#ffb066'); gr.addColorStop(0.66,'#5c4a3a');
@@ -2490,21 +2496,21 @@ function makeEnvTexture(mode){
       gr.addColorStop(0.62,'#dff2ff'); gr.addColorStop(0.7,'#5d8a4c');
       gr.addColorStop(1,'#33502c');
     }
-    g.fillStyle=gr; g.fillRect(0,0,128,128);
-    if(f===2){ g.fillStyle=mode==='sunset'?'#ffd9a0':'#cfeaff'; g.fillRect(0,0,128,128); }
-    if(f===3){ g.fillStyle=mode==='sunset'?'#33291f':'#3c5a34'; g.fillRect(0,0,128,128); }
+    g.fillStyle=gr; g.fillRect(0,0,size,size);
+    if(f===2){ g.fillStyle=mode==='sunset'?'#ffd9a0':'#cfeaff'; g.fillRect(0,0,size,size); }
+    if(f===3){ g.fillStyle=mode==='sunset'?'#33291f':'#3c5a34'; g.fillRect(0,0,size,size); }
     if(f===0){ // 太陽の映り込み（+X面）
-      var sg=g.createRadialGradient(64,mode==='sunset'?72:44,2,64,mode==='sunset'?72:44,52);
+      var sg=g.createRadialGradient(size/2,mode==='sunset'?size*0.5625:size*0.34375,2,size/2,mode==='sunset'?size*0.5625:size*0.34375,size*0.40625);
       sg.addColorStop(0,'rgba(255,255,240,1)');
       sg.addColorStop(0.25,mode==='sunset'?'rgba(255,170,80,.95)':'rgba(255,246,200,.9)');
       sg.addColorStop(1,'rgba(255,160,60,0)');
-      g.fillStyle=sg; g.fillRect(0,0,128,128);
+      g.fillStyle=sg; g.fillRect(0,0,size,size);
     }
     // 地平線の木々・建物のシルエット
     g.fillStyle=mode==='sunset'?'rgba(40,30,34,.75)':'rgba(38,70,44,.7)';
-    for(var bx=0;bx<128;bx+=7){
-      var bh=8+((bx*37+f*53)%22);
-      g.fillRect(bx,86-bh,6,bh+8);
+    for(var bx=0;bx<size;bx+=Math.max(1,size/18)){
+      var bh=size*(0.0625+((bx*37+f*53)%22)/128);
+      g.fillRect(bx,size*0.671875-bh,size/21,bh+size/16);
     }
     faces.push(c);
   }
@@ -2514,7 +2520,16 @@ function makeEnvTexture(mode){
   return tex;
 }
 var envTexDay=makeEnvTexture('day'), envTexSunset=makeEnvTexture('sunset');
-scene.environment=(settings.sky==='sunset')?envTexSunset:envTexDay;
+var envTexDayHi=null, envTexSunsetHi=null;   // 神超え用1024px反射（遅延生成）
+function currentEnvTexture(){
+  var sunset=settings.sky==='sunset';
+  if(settings.quality==='godPlus'){
+    if(sunset){ if(!envTexSunsetHi) envTexSunsetHi=makeEnvTexture('sunset',1024); return envTexSunsetHi; }
+    if(!envTexDayHi) envTexDayHi=makeEnvTexture('day',1024); return envTexDayHi;
+  }
+  return sunset?envTexSunset:envTexDay;
+}
+scene.environment=currentEnvTexture();
 /* 空シェーダー＋太陽グロー */
 var skyUniforms={
   topColor:{ value:new THREE.Color(0x35507e) },
@@ -2550,7 +2565,7 @@ var sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({
 sunGlow.scale.set(250,250,1); scene.add(sunGlow);
 function applySkyMode(){
   var sunset=settings.sky==='sunset';
-  scene.environment=sunset?envTexSunset:envTexDay;
+  scene.environment=currentEnvTexture();
   if(sunset){
     skyUniforms.topColor.value.setHex(0x2e4a7d);
     skyUniforms.horizonColor.value.setHex(0xffa95e);
@@ -2588,7 +2603,8 @@ var postUniforms={
   uChroma:{ value:0 },
   uSpeed:{ value:0 },
   tBloom:{ value:null },
-  uUseBloomTex:{ value:0 }
+  uUseBloomTex:{ value:0 },
+  uBloomExtra:{ value:0 }
 };
 var postMat=new THREE.ShaderMaterial({
   uniforms:postUniforms, depthTest:false, depthWrite:false,
@@ -2596,7 +2612,7 @@ var postMat=new THREE.ShaderMaterial({
   fragmentShader:[
     'uniform sampler2D tDiffuse; uniform vec2 uRes;',
     'uniform float uTime; uniform float uBloom; uniform float uChroma; uniform float uSpeed;',
-    'uniform sampler2D tBloom; uniform float uUseBloomTex;',
+    'uniform sampler2D tBloom; uniform float uUseBloomTex; uniform float uBloomExtra;',
     'varying vec2 vUv;',
     'vec3 bright(vec3 c){ float l=max(c.r,max(c.g,c.b)); return c*smoothstep(0.62,1.05,l); }',
     'void main(){',
@@ -2629,6 +2645,17 @@ var postMat=new THREE.ShaderMaterial({
     '      glow+=bright(texture2D(tDiffuse,uv+d*px*22.0).rgb)*0.2;',
     '    }',
     '    col+=glow/8.0*uBloom;',
+    '    if(uBloomExtra>0.5){',   // 神超え: 16方向×3半径=48タップ追加（計72タップ）
+    '      vec3 glow2=vec3(0.0);',
+    '      for(int i=0;i<16;i++){',
+    '        float a=float(i)*0.3927+0.1963;',
+    '        vec2 d=vec2(cos(a),sin(a));',
+    '        glow2+=bright(texture2D(tDiffuse,uv+d*px*5.0).rgb)*0.42;',
+    '        glow2+=bright(texture2D(tDiffuse,uv+d*px*14.0).rgb)*0.28;',
+    '        glow2+=bright(texture2D(tDiffuse,uv+d*px*34.0).rgb)*0.16;',
+    '      }',
+    '      col+=glow2/16.0*uBloom;',
+    '    }',
     '  }',
     '  float lum=dot(col,vec3(0.299,0.587,0.114));',
     '  col=mix(vec3(lum),col,1.14);',
@@ -2668,7 +2695,7 @@ bloomScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), bloomMat));
 function resizePost(){
   var size=new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  var cap=2560*1440, px=size.x*size.y;
+  var cap=(QUALITY[settings.quality]&&QUALITY[settings.quality].postCap)||2560*1440, px=size.x*size.y;
   if(px>cap){ var k=Math.sqrt(cap/px); size.x=Math.floor(size.x*k); size.y=Math.floor(size.y*k); }
   if(!postRT){
     postRT=new THREE.WebGLRenderTarget(size.x,size.y,{
@@ -2701,7 +2728,8 @@ function renderFrame(speedFactor, boostFactor){
   if(!usePost){ renderer.render(scene,camera); return; }
   if(!postRT) resizePost();
   postUniforms.uTime.value=elapsed;
-  postUniforms.uBloom.value={ mid:0.5, high:0.8, ultra:0.95, godOpt:1.1, god:1.1 }[settings.quality]||0.8;
+  postUniforms.uBloom.value={ mid:0.5, high:0.8, ultra:0.95, godOpt:1.1, god:1.1, godPlus:1.25 }[settings.quality]||0.8;
+  postUniforms.uBloomExtra.value=(settings.quality==='godPlus')?1:0;
   postUniforms.uSpeed.value=speedFactor||0;
   postUniforms.uChroma.value=boostFactor||0;
   renderer.setRenderTarget(postRT);
@@ -2754,7 +2782,7 @@ function updateWindLines(dt, speedFactor, heading){
 function applyQuality(){
   var q = QUALITY[settings.quality] || QUALITY.high;
   var base = Math.min(window.devicePixelRatio||1, 1.5);
-  renderer.setPixelRatio(Math.min(base*q.scale*(dynScale||1), 6));
+  renderer.setPixelRatio(Math.min(base*q.scale*(dynScale||1), settings.quality==='godPlus'?10:6));
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
@@ -2770,6 +2798,7 @@ function applyQuality(){
     if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
   }
   updateTreeCount(q.trees);
+  if(typeof currentEnvTexture==='function') scene.environment=currentEnvTexture();
   if(typeof resizePost==='function') resizePost();
   var envMul=gfxEnvMul();
   scene.traverse(function(o){
@@ -2777,6 +2806,10 @@ function applyQuality(){
     if(m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)){
       if(m.userData.envBase===undefined) m.userData.envBase=m.envMapIntensity;
       m.envMapIntensity=m.userData.envBase*envMul;
+      var aniso=(settings.quality==='godPlus')?Math.min(16,renderer.capabilities.getMaxAnisotropy()):Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      ['map','bumpMap','emissiveMap','roughnessMap','metalnessMap','normalMap'].forEach(function(k){
+        if(m[k] && m[k].anisotropy!==aniso){ m[k].anisotropy=aniso; m[k].needsUpdate=true; }
+      });
     }
   });
   updateRoadWetness();
@@ -4166,7 +4199,7 @@ function buildCarMesh(type, colorHex, opts){
   var car=new THREE.Group();
   var envMul=gfxEnvMul();
   var detail=opts.detail!=null?opts.detail:
-    (settings.quality==='low'?1:((settings.quality==='ultra'||settings.quality==='god'||settings.quality==='godOpt')?3:2));
+    (settings.quality==='low'?1:((settings.quality==='ultra'||settings.quality==='god'||settings.quality==='godOpt'||settings.quality==='godPlus')?3:2));
   var shape=type.shape||'sport';
   var L=type.len, W=type.bodyW, WR=type.wheelR||0.37;
   /* 車種ごとの実寸感（全高・車高・ホイールベース比） */
@@ -6673,7 +6706,7 @@ function spawnParticles(x,y,z,count,speed,colors,up,lifeMul){
   pp.dirty=true;   // GPUアップロードは描画直前に1回へ集約（見た目は同一）
 }
 function qualityParticleMul(){
-  return ({ low:0.35, mid:0.6, high:1, ultra:1.4, godOpt:1.8, god:1.8 }[settings.quality] || 1)
+  return ({ low:0.35, mid:0.6, high:1, ultra:1.4, godOpt:1.8, god:1.8, godPlus:3.2 }[settings.quality] || 1)
     * (dynParticleMul||1);
 }
 /* ---- キノコ雲用スモーク（専用プール） ---- */
@@ -9892,6 +9925,7 @@ function simulate(dt){
 var autoQCooldown=4, autoQSlowTime=0, frameEma=16;
 function autoQualityStep(rawMs){
   if(!settings.autoQuality) return;
+  if(settings.quality==='godPlus') return;  // 神超えはベンチマーク専用: 自動で下げない
   frameEma=frameEma*0.92+Math.min(rawMs,100)*0.08;
   if(autoQCooldown>0){ autoQCooldown-=rawMs/1000; autoQSlowTime=0; return; }
   if(race.state!=='racing'){ autoQSlowTime=0; return; }
@@ -11323,6 +11357,12 @@ window.__RACE__={
         drawCalls:renderer.info.render.calls, triangles:renderer.info.render.triangles,
         shadowMap:sun.shadow.mapSize.x, shadowRange:sun.shadow.camera.right,
         bloomHalf:!!(settings.quality==='godOpt'&&bloomRT),
+        qualityScale:(QUALITY[settings.quality]||{}).scale,
+        qualityTrees:(QUALITY[settings.quality]||{}).trees,
+        postCap:(QUALITY[settings.quality]||{}).postCap||2560*1440,
+        postSize:postRT?[postRT.width,postRT.height]:null,
+        bloomExtra:postUniforms.uBloomExtra.value,
+        pixelRatio:renderer.getPixelRatio?renderer.getPixelRatio():null,
         frameEma:Math.round(frameEma*10)/10,
         bridgeIdx:figure8BridgeIdx, underIdx:figure8UnderIdx,
         speechVisible:!$('speechBubble').classList.contains('hidden') },
