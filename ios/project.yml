@@ -1,0 +1,21 @@
+name: RaceGP
+options:
+  bundleIdPrefix: com.haruma
+targets:
+  RaceGP:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [RaceGP]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.haruma.racegp
+        INFOPLIST_KEY_UILaunchStoryboardName: ""
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
